@@ -15,7 +15,7 @@ export const mainCredentials: Credential[] = [
     "source": "LinkedIn"
   },
   {
-    "title": "SAP Certified Associate, ABAP on SAP HANA",
+    "title": "SAP Certified, Back-End Developer, ABAP Cloud",
     "issuer": "SAP",
     "year": "2026",
     "href": "https://www.linkedin.com/posts/surendravarikallu_sap-abapcloud-backenddevelopment-share-7520490464433762304-4uaa/",

@@ -13,11 +13,13 @@ export default function Portfolio() {
       <Navbar />
       <main id="main-content">
         <HeroSection />
-        <WorkSection />
-        <ExperienceSection />
-        <AboutSection />
-        <CredentialsSection />
-        <ContactSection />
+        <div className="relative">
+          <AboutSection />
+          <ExperienceSection />
+          <WorkSection />
+          <CredentialsSection />
+          <ContactSection />
+        </div>
       </main>
       <Footer />
     </>

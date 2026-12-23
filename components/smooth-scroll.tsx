@@ -3,12 +3,14 @@
 import { type ReactNode, useEffect } from "react";
 import type Lenis from "lenis";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { isLowPower } from "@/lib/device";
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    // The browser's own scrolling is smoothest on weak devices.
+    if (prefersReducedMotion || isLowPower()) return;
 
     let lenis: Lenis | undefined;
     let frame = 0;

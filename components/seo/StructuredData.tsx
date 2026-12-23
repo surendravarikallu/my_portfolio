@@ -6,8 +6,8 @@ export function StructuredData() {
     "name": "Surendra Varikallu",
     "url": "https://surendravarikallu.dev",
     "image": "https://surendravarikallu.dev/preview.png",
-    "jobTitle": "Full Stack & AI Developer",
-    "description": "Full-stack and AI developer. Creator of Skillnox, Skillnox.AI and KITAghire, the exam, interview and placement platforms used at KITS Akshar Institute of Technology.",
+    "jobTitle": "Software Engineer",
+    "description": "Surendra Varikallu is a full-stack and backend software engineer and final-year computer science student in India, open to full-time software roles.",
     "alumniOf": {
       "@type": "EducationalOrganization",
       "name": "KITS Akshar Institute of Technology",
@@ -15,9 +15,9 @@ export function StructuredData() {
     "sameAs": [
       "https://github.com/surendravarikallu",
       "https://www.linkedin.com/in/surendravarikallu/",
+      "https://leetcode.com/u/surendra-varikallu",
       "https://x.com/surendravarikallu",
       "https://www.credly.com/users/surendra-varikallu",
-      "https://www.instagram.com/_.mystic_soul.04/",
     ],
     "knowsAbout": [
       "Full Stack Development",
@@ -28,7 +28,7 @@ export function StructuredData() {
       "Django",
       "ServiceNow CSA & CAD",
       "AWS Certified AI Practitioner",
-      "SAP ABAP on SAP HANA",
+      "SAP ABAP Cloud",
       "PostgreSQL",
       "System Architecture & Scalability",
       "Large language model applications",
@@ -41,7 +41,7 @@ export function StructuredData() {
     "@id": "https://surendravarikallu.dev/#website",
     "url": "https://surendravarikallu.dev",
     "name": "Surendra Varikallu Portfolio",
-    "description": "Portfolio of Surendra Varikallu — Full Stack & AI Developer",
+    "description": "Portfolio of Surendra Varikallu — Full-Stack Software Engineer",
     "author": {
       "@id": "https://surendravarikallu.dev/#person",
     },
@@ -53,7 +53,7 @@ export function StructuredData() {
     "@type": "ProfilePage",
     "@id": "https://surendravarikallu.dev/#profilepage",
     "url": "https://surendravarikallu.dev",
-    "name": "Surendra Varikallu | Full Stack & AI Developer",
+    "name": "Surendra Varikallu | Full-Stack Software Engineer",
     "mainEntity": {
       "@id": "https://surendravarikallu.dev/#person",
     },

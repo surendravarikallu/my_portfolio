@@ -35,8 +35,8 @@ export const caseStudies: CaseStudy[] = [
     since: "Since November 2025",
     stack: ["React", "Node.js", "FastAPI", "PostgreSQL", "Redis", "Groq", "NVIDIA NIM"],
     stats: [
-      { value: "349", label: "students interviewed" },
-      { value: "226", label: "interviews completed" },
+      { value: "350", label: "registered students" },
+      { value: "364", label: "interviews held" },
       { value: "0.67 s", label: "median time for the AI to score" },
     ],
     problem:
@@ -57,7 +57,7 @@ export const caseStudies: CaseStudy[] = [
     decisions: [
       {
         title: "Dropping the local model",
-        body: "The first version ran an 8-billion-parameter model on the college server. With no usable GPU it produced under 4 tokens a second, so a short reply took about 40 seconds. I moved to cloud models with two providers behind one router. The median scoring call now takes 0.67 seconds, measured over 30 runs.",
+        body: "The first version ran Qwen 2.5, a 7-billion-parameter model, on the college server. With no usable GPU, a short reply took about 40 seconds. I moved to cloud models with two providers behind one router. The median scoring call now takes 0.67 seconds, measured over 30 runs.",
       },
       {
         title: "Scoring in the background",
@@ -77,7 +77,7 @@ export const caseStudies: CaseStudy[] = [
         { metric: "Saving an answer, slowest 1%", values: ["34.6 s", "18 ms"] },
         { metric: "Final scorecard, slowest 1%", values: ["210.5 s", "530 ms"] },
       ],
-      note: "k6, December 2026, on one six-core workstation. Before ran on one worker, after on four. AI replies were simulated at 180 to 420 ms, so this measures my system and not the model providers. Usage figures are from the production database on 17 December 2026.",
+      note: "k6, December 2026, on one six-core workstation. Before ran on one worker, after on four. AI replies were simulated at 180 to 420 ms, so this measures my system and not the model providers. Usage figures are from December 2026.",
     },
   },
   {
@@ -88,12 +88,12 @@ export const caseStudies: CaseStudy[] = [
       "An online exam and coding-contest platform with live leaderboards, sandboxed code execution and proctoring.",
     cover: { src: "/covers/skillnox.webp", alt: "Skillnox landing page: evaluate your skills with Skillnox" },
     url: "https://skillnox.kitaghire.in",
-    since: "Since August 2025",
+    since: "Since September 2025",
     stack: ["React", "Node.js", "Socket.IO", "PostgreSQL", "Redis", "Docker"],
     stats: [
+      { value: "3,000+", label: "registered candidates in 5 departments" },
       { value: "5,000", label: "virtual users in the load test" },
       { value: "0", label: "failed requests of 146,045" },
-      { value: "3.97 ms", label: "average response" },
     ],
     problem:
       "Campus exams start at a fixed minute. Everyone logs in, loads questions and submits together, and a slow page can cost a student marks. The platform also has to discourage cheating and run code written by strangers, all on a single college server.",
@@ -144,12 +144,12 @@ export const caseStudies: CaseStudy[] = [
       "The training and placement portal for KITS Akshar, covering students, alumni, recruitment drives, training and reports.",
     cover: { src: "/covers/kitaghire.webp", alt: "KITAghire sign-in page with a list of current recruitment drives" },
     url: "https://kitaghire.in",
-    since: "Since August 2025",
+    since: "Since September 2025",
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Drizzle ORM"],
     stats: [
       { value: "135", label: "job offers recorded" },
       { value: "97", label: "students placed" },
-      { value: "349", label: "current students on the portal" },
+      { value: "3,000+", label: "students and staff it is built for" },
     ],
     problem:
       "Placement records were handled by hand: who is eligible for a drive, who registered, who attended training, where alumni ended up. Each report meant collecting it all again. The office needed one place to run the whole year.",

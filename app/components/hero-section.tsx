@@ -1,70 +1,65 @@
-import { ArrowDown, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { HeroVisual } from "@/components/3d/HeroVisual";
 import { StoryStep } from "./story-step";
 
 const steps = [
   {
-    title: "5,000 students press Start.",
-    body: "Campus exams begin at a fixed minute. In June 2026 I tested Skillnox with 5,000 virtual users going through an exam on one server.",
+    title: "I build the whole product.",
+    body: "The screens people use, the server behind them and the database underneath. I design it, build it, launch it and keep it running.",
   },
   {
-    title: "Eight workers share the crowd.",
-    body: "A Node.js cluster splits the traffic. Sessions live in Redis, so any worker can pick up any student.",
+    title: "I make sure it holds up.",
+    body: "I test my work before people depend on it. One platform I built answered every request in a load test with 5,000 virtual users.",
+    links: [{ href: "/work/skillnox", label: "See how I tested it" }],
   },
   {
-    title: "Three places to find an answer.",
-    body: "Worker memory first, then Redis, then PostgreSQL. When many students ask for the same thing at once, the database is asked once.",
+    title: "I bring people along.",
+    body: "As a Google Student Ambassador I ran more than seven workshops, mentored over 300 students and grew a campus developer community from zero to over 150 members.",
   },
   {
-    title: "146,045 requests. None failed.",
-    body: "The average response took 3.97 ms over 20 minutes. Code execution was simulated for this run; the case study has the full conditions.",
-    link: { href: "/work/skillnox", label: "Read how it got there" },
+    title: "I graduate in 2027.",
+    body: "I am looking for a full-time software, full-stack or backend role, and I can relocate anywhere in India.",
+    links: [
+      { href: "/#contact", label: "Contact me" },
+      { href: "/resume", label: "View resume" },
+    ],
   },
 ];
 
 export default function HeroSection() {
   return (
     <div id="home" className="relative">
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <HeroVisual />
-      </div>
+      <HeroVisual />
 
-      <div className="relative -mt-[100svh]">
+      <div className="relative">
         <section
           aria-label="Introduction"
-          className="mx-auto flex min-h-[100svh] w-full max-w-[1400px] flex-col px-5 pb-8 pt-28 sm:px-8 lg:relative lg:justify-center lg:px-12 lg:pt-24"
+          className="mx-auto flex min-h-[100svh] w-full max-w-[1400px] flex-col px-5 pt-24 sm:px-8 sm:pt-28 lg:justify-center lg:px-12 lg:pt-16"
         >
-          <div className="max-w-[44rem] lg:max-w-[min(44rem,49vw)]">
-            <p className="text-base text-muted-foreground sm:text-lg">
-              <span className="font-medium text-foreground">Surendra Varikallu</span>, full-stack and AI developer
-            </p>
-
-            <h1 className="mt-5 text-balance font-display text-[clamp(2.75rem,6.4vw,6rem)] font-semibold leading-[0.96] tracking-[-0.035em]">
-              I build systems that stay up when everyone shows up.
+          <div data-hero-text className="max-w-[44rem] lg:max-w-[min(46rem,52vw)]">
+            <h1 className="font-display text-[clamp(3.25rem,8vw,7.5rem)] font-semibold leading-[0.9] tracking-[-0.045em]">
+              Surendra <span className="block">Varikallu</span>
             </h1>
-
-            <p className="mt-6 max-w-[34rem] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg lg:mt-8">
-              Creator of three platforms my college runs on, from exams to placements. Open to engineering roles.
+            <p className="mt-5 text-balance font-display text-[clamp(1.375rem,2.3vw,2rem)] font-medium leading-tight tracking-[-0.02em] lg:mt-8">
+              Full-stack and backend engineer who builds software people rely on.
+            </p>
+            <p className="mt-3 max-w-[32rem] text-pretty leading-relaxed text-muted-foreground sm:text-lg lg:mt-5">
+              Final-year computer science student in Guntur, India. Open to full-time roles.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 lg:mt-10">
-              <a href="#work" className="button-primary">
-                See the work
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a href="/resume.pdf" download="Surendra-Varikallu-Resume.pdf" className="text-link">
-                <Download className="h-4 w-4" aria-hidden="true" />
+            <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 lg:mt-10">
+              <a href="/resume.pdf?v=2026-12" download="Surendra-Varikallu-Resume.pdf" className="button-primary">
                 Download resume
+                <Download className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="#contact" className="text-link">
+                Contact me
               </a>
             </div>
           </div>
-
-          <p className="mt-auto max-w-[17rem] pt-60 text-sm leading-snug text-muted-foreground lg:absolute lg:bottom-10 lg:right-12 lg:pt-0 lg:text-right">
-            5,000 dots, one for each virtual user in the Skillnox load test.
-          </p>
         </section>
 
-        <section aria-label="How Skillnox handled 5,000 virtual users">
+        <section aria-label="What I bring">
           {steps.map((step) => (
             <StoryStep key={step.title} {...step} />
           ))}

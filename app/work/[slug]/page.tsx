@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { BackLink } from "../../components/back-link";
 import Footer from "@/app/components/footer";
 import Navbar from "@/app/components/navbar";
 import { ClipPlayer } from "@/components/clip-player";
@@ -52,8 +53,9 @@ export default async function CaseStudyPage({ params }: Props) {
   return (
     <>
       <Navbar />
-      <main id="main-content" className="mx-auto max-w-[1400px] px-5 pb-24 pt-32 sm:px-8 lg:px-12 lg:pt-40">
-        <header className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+      <main id="main-content" className="mx-auto max-w-[1400px] px-5 pb-24 pt-24 sm:px-8 lg:px-12 lg:pt-28">
+        <BackLink href="/#work">Back to all work</BackLink>
+        <header className="mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
             <p className="text-lg font-medium text-signal">{project.title}</p>
             <h1 className="mt-4 text-balance font-display text-[clamp(2.5rem,5.6vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em]">
@@ -226,6 +228,9 @@ export default async function CaseStudyPage({ params }: Props) {
             </span>
           </Link>
         </nav>
+        <div className="mt-14">
+          <BackLink href="/#work">Back to all work</BackLink>
+        </div>
       </main>
       <Footer />
     </>

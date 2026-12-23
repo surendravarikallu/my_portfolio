@@ -64,6 +64,128 @@
   }
 }
 
+/* Scroll reveals run in the browser's compositor, without JavaScript.
+   Browsers without support, and people who prefer less motion, see everything at once. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The name is readable from the first frame; the rest follows it in. */
+  [data-hero-text] > * {
+    animation: enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-hero-text] > h1 {
+    animation-name: lift;
+  }
+  [data-hero-text] > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  [data-hero-text] > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  [data-hero-text] > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  [data-story-text] > * {
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-story-text] > :nth-child(2) {
+    transition-delay: 0.07s;
+  }
+  [data-story-text] > :nth-child(3) {
+    transition-delay: 0.14s;
+  }
+  [data-story-text][data-visible="false"]:not(:focus-within) > * {
+    transform: translateY(1.75rem);
+  }
+
+  .text-link > svg {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .text-link:hover > svg {
+    transform: translateX(0.25rem);
+  }
+
+  @supports (animation-timeline: view()) {
+    .section .section-title,
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    /* Cards that share a row arrive one after the other. */
+    @media (min-width: 1024px) {
+      .reveal-card:nth-child(2) {
+        animation-range: entry 12% entry 102%;
+      }
+      .reveal-card:nth-child(3) {
+        animation-range: entry 24% entry 114%;
+      }
+    }
+
+    .scroll-progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .reveal-photo {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    .draw-line {
+      transform-origin: left;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes lift {
+  from {
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+
+@keyframes settle {
+  from {
+    clip-path: inset(18% 12% round 1rem);
+  }
+  to {
+    clip-path: inset(0 round 0.75rem);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* Lenis smooth scrolling */
 html.lenis,
 html.lenis body {
@@ -81,5 +203,25 @@ html.lenis body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Phones held sideways: text on the left, dots on the right. Matches isBeside in portrait-place.ts. */
+@media (min-width: 560px) and (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
+  [data-hero-text],
+  [data-story-text] {
+    max-width: 50vw;
+  }
+  [data-hero-text] {
+    margin-top: -1.25rem;
+  }
+  [data-hero-text] h1 {
+    font-size: 2.5rem;
+  }
+  [data-story-step] {
+    padding-top: 5.25rem;
+  }
+  [data-story-text] {
+    top: 5.25rem;
   }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { ParticleMark } from "@/components/particle-mark";
 import { contact } from "@/content/profile";
 
 const field =
@@ -31,14 +30,14 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section">
+    <section id="contact" aria-labelledby="contact-title" className="section min-h-[100svh] !pb-[30svh]">
       <div className="grid gap-x-20 gap-y-14 lg:grid-cols-2">
         <div>
           <h2 id="contact-title" className="section-title">
-            Hiring, or curious how something works?
+            Hiring? Let&apos;s talk.
           </h2>
           <p className="mt-6 max-w-[32rem] text-pretty text-lg leading-relaxed text-muted-foreground">
-            Write to me about a role, or ask for a walkthrough of the private code behind these projects.
+            Send me a message about a role or an interview, or reach me directly by email or phone.
           </p>
           <p className="mt-8 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
             <a href={`mailto:${contact.email}`} className="inline-link">
@@ -52,7 +51,6 @@ export default function ContactSection() {
             <br />
             {contact.location}
           </p>
-          <ParticleMark className="mt-10 hidden h-64 w-full max-w-md lg:block" />
         </div>
 
         <form onSubmit={onSubmit} className="space-y-6">

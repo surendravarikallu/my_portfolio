@@ -3,7 +3,7 @@ import { type Credential, mainCredentials, otherCredentials } from "@/content/cr
 
 function Row({ credential, small = false }: { credential: Credential; small?: boolean }) {
   return (
-    <li className="border-b border-border">
+    <li className={`border-b border-border ${small ? "" : "reveal"}`}>
       <a
         href={credential.href}
         target="_blank"
@@ -16,7 +16,7 @@ function Row({ credential, small = false }: { credential: Credential; small?: bo
         <span className="flex items-center gap-2 text-sm text-muted-foreground">
           {credential.issuer}, {credential.year}
           <span className="sr-only">, view on {credential.source}</span>
-          <ArrowUpRight className="h-4 w-4 group-hover:text-signal" aria-hidden="true" />
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal" aria-hidden="true" />
         </span>
       </a>
     </li>
@@ -25,7 +25,7 @@ function Row({ credential, small = false }: { credential: Credential; small?: bo
 
 export default function CredentialsSection() {
   return (
-    <section id="credentials" aria-labelledby="credentials-title" className="section">
+    <section id="certificates" aria-labelledby="credentials-title" className="section">
       <h2 id="credentials-title" className="section-title">
         Certifications
       </h2>

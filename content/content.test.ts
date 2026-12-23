@@ -45,6 +45,7 @@ describe("links", () => {
       ...[...mainCredentials, ...otherCredentials, ...awards].map((item) => item.href),
       contact.github,
       contact.linkedin,
+      contact.leetcode,
       contact.x,
     ];
     for (const link of links) expect(new URL(link).protocol).toBe("https:");

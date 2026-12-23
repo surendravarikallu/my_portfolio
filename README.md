@@ -2,8 +2,8 @@
 
 Portfolio of Surendra Varikallu. Next.js (App Router), TypeScript, Tailwind CSS and React Three Fiber.
 
-The home page opens with 5,000 particles, one for each virtual user in the Skillnox load test. Scrolling moves
-them through the system: the crowd, eight server workers, three cache layers, and a finished grid.
+The home page opens with a portrait made of 11,000 dots. Scrolling rearranges them to tell the story: building the
+whole product, making it hold up, bringing people along, and graduating in 2027.
 
 ## Commands
 
@@ -30,6 +30,8 @@ All text lives in `content/`:
 
 To replace the resume, overwrite `public/resume.pdf`.
 
+To change the portrait, replace `public/image.webp`, adjust the crop and outline in `scripts/portrait.py`, and run it.
+
 ## Adding project screenshots
 
 1. Put images in `screenshots/skillnox`, `screenshots/skillnox-ai` or `screenshots/kitaghire`.
@@ -45,13 +47,17 @@ To replace the resume, overwrite `public/resume.pdf`.
 app/                 Pages: home, /work/[slug], /resume, sitemap, robots
 app/components/      Home page sections, navigation, footer
 components/3d/       The particle scene (HeroScene) and its loader and fallback (HeroVisual)
-components/          Smooth scroll, the SV particle mark, structured data
+components/          Smooth scroll, video clips, structured data
+lib/device.ts        Checks for weak devices and missing graphics
 content/             All site content, with tests
 scripts/shots.mjs    Screenshot processing
+scripts/portrait.py  Turns the photo into the dot portrait
 ```
 
 ## Behaviour worth knowing
 
-- The 3D scene loads after the text is visible and pauses when it is off-screen.
+- The dots stay behind the whole home page. They load after the text is visible.
+- The scene measures its own speed and steps down through `components/3d/quality.ts` on slow devices.
+- Scroll reveals, the entrance and the scroll line are plain CSS. Browsers without support show everything at once.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.
-- Without WebGL, a still version is drawn on a plain canvas.
+- Without WebGL, a still portrait is drawn on a plain canvas.

@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const links = [
-  { name: "Work", href: "/#work" },
-  { name: "Experience", href: "/#experience" },
   { name: "About", href: "/#about" },
+  { name: "Experience", href: "/#experience" },
+  { name: "Work", href: "/#work" },
   { name: "Contact", href: "/#contact" },
 ];
 
@@ -35,7 +35,7 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        <a href="/#home" aria-label="Surendra Varikallu, home" className="font-display text-xl font-semibold tracking-tight">
+        <a href="/#home" aria-label="SV, Surendra Varikallu, home" className="font-display text-xl font-semibold tracking-tight">
           SV
         </a>
 
@@ -79,6 +79,7 @@ export default function Navbar() {
           ))}
         </nav>
       )}
+      <span aria-hidden="true" className="scroll-progress absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-signal" />
     </header>
   );
 }
