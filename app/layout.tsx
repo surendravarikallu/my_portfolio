@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google'
 import SmoothScroll from '@/components/smooth-scroll'
-import { PageLoader } from '@/components/animations/PageLoader'
 import { StructuredData } from '@/components/seo/StructuredData'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' })
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-sans' })
+const display = Bricolage_Grotesque({ subsets: ['latin'], display: 'swap', variable: '--font-display' })
+const mono = JetBrains_Mono({ subsets: ['latin'], display: 'swap', variable: '--font-mono', preload: false })
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#11110f',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -17,7 +18,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://surendravarikallu.dev'),
   title: 'Surendra Varikallu | Full Stack & AI Developer',
-  description: 'Full Stack & AI Developer building scalable platforms like Skillnox.AI and Skillnox, load-tested with 5,000+ concurrent users at 100% success rate. Certified in AWS, SAP, and ServiceNow (CSA & CAD).',
+  description: 'Full-stack and AI developer. Creator of Skillnox, Skillnox.AI and KITAghire, the exam, interview and placement platforms used at KITS Akshar Institute of Technology.',
   keywords: [
     'Surendra Varikallu',
     'Full Stack Developer',
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     'React Developer',
     'Next.js Portfolio',
     'Python Django Developer',
-    'System Scalability',
+    'KITS Akshar',
   ],
   authors: [{ name: 'Surendra Varikallu', url: 'https://surendravarikallu.dev' }],
   creator: 'Surendra Varikallu',
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Surendra Varikallu | Full Stack & AI Developer',
-    description: 'Full Stack & AI Developer building real-world platforms and scalable AI assessment engines like Skillnox.AI and Skillnox.',
+    description: 'Full-stack and AI developer. Creator of Skillnox, Skillnox.AI and KITAghire, the exam, interview and placement platforms used at KITS Akshar Institute of Technology.',
     url: 'https://surendravarikallu.dev',
     siteName: 'Surendra Varikallu Portfolio',
     type: 'website',
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Surendra Varikallu | Full Stack & AI Developer',
-    description: 'Full Stack & AI Developer building scalable platforms like Skillnox.AI and Skillnox (5,000 VUs @ 100% success rate).',
+    description: 'Full-stack and AI developer. Creator of Skillnox, Skillnox.AI and KITAghire, the exam, interview and placement platforms used at KITS Akshar Institute of Technology.',
     images: ['/preview.png'],
     creator: '@surendravarikallu',
   },
@@ -87,9 +88,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${inter.className} bg-black text-white antialiased selection:bg-cyan-500/30 selection:text-cyan-200 relative`} suppressHydrationWarning>
+      <body className={`${inter.variable} ${display.variable} ${mono.variable} relative bg-background font-sans text-foreground antialiased selection:bg-signal selection:text-background`} suppressHydrationWarning>
         <StructuredData />
-        <PageLoader />
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-foreground focus:px-5 focus:py-3 focus:text-background">
+          Skip to content
+        </a>
         <SmoothScroll>
           {children}
         </SmoothScroll>

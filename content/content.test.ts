@@ -1,0 +1,48 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { mainCredentials, otherCredentials } from "./credentials";
+import { awards, contact } from "./profile";
+import { caseStudies, otherProjects } from "./projects";
+import shots from "./shots.json";
+
+const inPublic = (file: string) => existsSync(path.join(process.cwd(), "public", file));
+
+describe("case studies", () => {
+  it("have unique slugs", () => {
+    const slugs = caseStudies.map((project) => project.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it.each(caseStudies)("$title has a cover image and complete results", (project) => {
+    expect(inPublic(project.cover.src)).toBe(true);
+    for (const row of project.results?.rows ?? []) {
+      expect(row.values).toHaveLength(project.results!.columns.length);
+    }
+  });
+
+  it("only list screenshots that exist", () => {
+    const slugs: string[] = caseStudies.map((project) => project.slug);
+    for (const [slug, images] of Object.entries(shots as Record<string, { src: string }[]>)) {
+      expect(slugs).toContain(slug);
+      for (const image of images) expect(inPublic(image.src)).toBe(true);
+    }
+  });
+});
+
+describe("links", () => {
+  it("are all https", () => {
+    const links = [
+      ...caseStudies.map((project) => project.url),
+      ...otherProjects.flatMap((project) => [project.demo, project.code].filter(Boolean)),
+      ...[...mainCredentials, ...otherCredentials, ...awards].map((item) => item.href),
+      contact.github,
+      contact.linkedin,
+      contact.x,
+    ];
+    for (const link of links) expect(new URL(link).protocol).toBe("https:");
+  });
+
+  it("include a resume that exists", () => {
+    expect(inPublic(contact.resume)).toBe(true);
+  });
+});

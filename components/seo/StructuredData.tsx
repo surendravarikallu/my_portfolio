@@ -7,7 +7,7 @@ export function StructuredData() {
     "url": "https://surendravarikallu.dev",
     "image": "https://surendravarikallu.dev/preview.png",
     "jobTitle": "Full Stack & AI Developer",
-    "description": "Full Stack Developer building scalable platforms like Skillnox.AI and Skillnox, load-tested with 5,000+ concurrent users at 100% success rate. Certified in AWS, SAP ABAP Cloud, and ServiceNow (CSA & CAD).",
+    "description": "Full-stack and AI developer. Creator of Skillnox, Skillnox.AI and KITAghire, the exam, interview and placement platforms used at KITS Akshar Institute of Technology.",
     "alumniOf": {
       "@type": "EducationalOrganization",
       "name": "KITS Akshar Institute of Technology",
@@ -31,7 +31,7 @@ export function StructuredData() {
       "SAP ABAP on SAP HANA",
       "PostgreSQL",
       "System Architecture & Scalability",
-      "Local LLMs (Qwen)",
+      "Large language model applications",
     ],
   };
 

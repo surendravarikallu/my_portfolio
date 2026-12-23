@@ -1,41 +1,47 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
-import Lenis from "lenis";
+import { type ReactNode, useEffect } from "react";
+import type Lenis from "lenis";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
-    useEffect(() => {
-        const lenis = new Lenis({
-            duration: 0.9,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            orientation: "vertical",
-            gestureOrientation: "vertical",
-            smoothWheel: true,
-            wheelMultiplier: 1,
-            touchMultiplier: 1,
-            syncTouch: false,
-        });
+  const prefersReducedMotion = useReducedMotion();
 
-        (window as any).lenis = lenis;
+  useEffect(() => {
+    if (prefersReducedMotion) return;
 
-        // Keep scroll stopped if the initial loader is still running
-        if (typeof window !== "undefined" && (window as any).__LOADER_ACTIVE__) {
-            lenis.stop();
-        }
+    let lenis: Lenis | undefined;
+    let frame = 0;
+    let disposed = false;
 
-        let rafId: number;
-        function raf(time: number) {
-            lenis.raf(time);
-            rafId = requestAnimationFrame(raf);
-        }
-        rafId = requestAnimationFrame(raf);
+    // Native scrolling works until this arrives, so it can load after the page.
+    const start = async () => {
+      const { default: LenisScroll } = await import("lenis");
+      if (disposed) return;
+      const instance = new LenisScroll({
+        duration: 0.9,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        anchors: true,
+      });
+      lenis = instance;
+      (window as any).lenis = instance;
+      frame = requestAnimationFrame(function raf(time) {
+        instance.raf(time);
+        frame = requestAnimationFrame(raf);
+      });
+    };
 
-        return () => {
-            cancelAnimationFrame(rafId);
-            lenis.destroy();
-            delete (window as any).lenis;
-        };
-    }, []);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
 
-    return <>{children}</>;
+    return () => {
+      disposed = true;
+      window.removeEventListener("load", start);
+      cancelAnimationFrame(frame);
+      lenis?.destroy();
+      delete (window as any).lenis;
+    };
+  }, [prefersReducedMotion]);
+
+  return <>{children}</>;
 }

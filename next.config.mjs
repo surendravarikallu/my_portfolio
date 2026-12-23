@@ -6,17 +6,11 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 /** @type {import('nextConfig').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'boxicons', 'framer-motion', 'date-fns'],
+    optimizePackageImports: ['lucide-react'],
   },
   async headers() {
     return [

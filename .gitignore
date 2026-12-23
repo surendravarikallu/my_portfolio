@@ -25,3 +25,6 @@ next-env.d.ts
 # backups & benchmarks
 public/_backup/
 benchmark-baseline.json
+
+# raw screenshots: may contain private data, only processed copies in public/ are published
+/screenshots/
