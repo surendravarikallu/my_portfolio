@@ -147,9 +147,9 @@ export const caseStudies: CaseStudy[] = [
     since: "Since August 2025",
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Drizzle ORM"],
     stats: [
-      { value: "3,000+", label: "students, staff and recruiters" },
-      { value: "100+", label: "concurrent users tested" },
-      { value: "23", label: "database tables" },
+      { value: "135", label: "job offers recorded" },
+      { value: "97", label: "students placed" },
+      { value: "349", label: "current students on the portal" },
     ],
     problem:
       "Placement records were handled by hand: who is eligible for a drive, who registered, who attended training, where alumni ended up. Each report meant collecting it all again. The office needed one place to run the whole year.",

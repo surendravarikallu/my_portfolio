@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { clips } from "./clips";
 import { mainCredentials, otherCredentials } from "./credentials";
 import { awards, contact } from "./profile";
 import { caseStudies, otherProjects } from "./projects";
@@ -17,6 +18,13 @@ describe("case studies", () => {
     expect(inPublic(project.cover.src)).toBe(true);
     for (const row of project.results?.rows ?? []) {
       expect(row.values).toHaveLength(project.results!.columns.length);
+    }
+  });
+
+  it("only list clips that exist, each with a poster", () => {
+    for (const clip of Object.values(clips).flat()) {
+      expect(inPublic(`clips/${clip.name}.mp4`)).toBe(true);
+      expect(inPublic(`clips/${clip.name}.webp`)).toBe(true);
     }
   });
 

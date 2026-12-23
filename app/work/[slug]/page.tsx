@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Footer from "@/app/components/footer";
 import Navbar from "@/app/components/navbar";
+import { ClipPlayer } from "@/components/clip-player";
+import { clips } from "@/content/clips";
 import { caseStudies, role } from "@/content/projects";
 import shots from "@/content/shots.json";
 
@@ -116,8 +118,17 @@ export default async function CaseStudyPage({ params }: Props) {
           </ul>
         </section>
 
+        <section className="mt-24">
+          <h2 className="case-title">See it running</h2>
+          <div className="mt-8 grid gap-12">
+            {clips[project.slug].map((clip) => (
+              <ClipPlayer key={clip.name} clip={clip} />
+            ))}
+          </div>
+        </section>
+
         {gallery.length > 0 && (
-          <section className="mt-24" aria-label="Screenshots">
+          <section className="mt-12" aria-label="Screenshots">
             <div className="grid gap-10 lg:grid-cols-2">
               {gallery.map((shot, i) => (
                 <figure key={shot.src} className={i % 3 === 0 ? "lg:col-span-2" : ""}>
