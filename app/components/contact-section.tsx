@@ -39,13 +39,13 @@ export default function ContactSection() {
           <p className="mt-6 max-w-[32rem] text-pretty text-lg leading-relaxed text-muted-foreground">
             Send me a message about a role or an interview, or reach me directly by email or phone.
           </p>
-          <p className="mt-8 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
-            <a href={`mailto:${contact.email}`} className="inline-link">
+          <p className="mt-6 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
+            <a href={`mailto:${contact.email}`} className="inline-link inline-block py-2.5">
               {contact.email}
             </a>
           </p>
-          <p className="mt-4 text-muted-foreground">
-            <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-foreground">
+          <p className="mt-2 text-muted-foreground">
+            <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="inline-flex h-11 items-center hover:text-foreground lg:inline lg:h-auto">
               {contact.phone}
             </a>
             <br />

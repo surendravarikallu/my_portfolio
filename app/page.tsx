@@ -14,9 +14,9 @@ export default function Portfolio() {
       <main id="main-content">
         <HeroSection />
         <div className="relative">
+          <WorkSection />
           <AboutSection />
           <ExperienceSection />
-          <WorkSection />
           <CredentialsSection />
           <ContactSection />
         </div>

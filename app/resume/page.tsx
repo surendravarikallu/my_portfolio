@@ -1,14 +1,88 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
 import { Download } from "lucide-react";
 import { BackLink } from "../components/back-link";
 import Footer from "../components/footer";
 import Navbar from "../components/navbar";
+import { mainCredentials } from "@/content/credentials";
+import { awards, contact, education, experience, skills } from "@/content/profile";
+import { caseStudies } from "@/content/projects";
 
 export const metadata: Metadata = {
   title: "Resume | Surendra Varikallu",
   description: "View or download the resume of Surendra Varikallu, full-stack and backend software engineer.",
   alternates: { canonical: "/resume" },
 };
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="border-b border-border pb-3 font-display text-2xl font-semibold tracking-tight">{title}</h2>
+      <div className="mt-5 space-y-6">{children}</div>
+    </section>
+  );
+}
+
+function Entry({ title, meta, children }: { title: string; meta: string; children?: ReactNode }) {
+  return (
+    <div>
+      <h3 className="font-medium">{title}</h3>
+      <p className="mt-0.5 text-sm text-muted-foreground">{meta}</p>
+      {children && <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">{children}</p>}
+    </div>
+  );
+}
+
+/** A PDF page is unreadable on a phone, so small screens get the same facts as text. */
+function PhoneResume() {
+  return (
+    <div className="md:hidden">
+      <p className="mt-6 text-pretty text-lg leading-relaxed">
+        Full-stack and backend engineer, graduating in 2027. {contact.location}.
+      </p>
+      <Part title="Experience">
+        {experience.map((job) => (
+          <Entry key={job.role} title={job.role} meta={`${job.organization}. ${job.period}`}>
+            {job.summary}
+          </Entry>
+        ))}
+      </Part>
+      <Part title="Projects">
+        {caseStudies.map((project) => (
+          <Entry key={project.slug} title={project.title} meta={project.stack.join(", ")}>
+            {project.summary}{" "}
+            <Link href={`/work/${project.slug}`} className="inline-link text-foreground">
+              Read the {project.title} case study
+            </Link>
+          </Entry>
+        ))}
+      </Part>
+      <Part title="Education">
+        <Entry title={education.degree} meta={`${education.school}. ${education.period}`}>
+          {education.summary}
+        </Entry>
+      </Part>
+      <Part title="Hackathons">
+        {awards.map((award) => (
+          <Entry key={award.title} title={`${award.place} place, ${award.title}`} meta={award.date}>
+            {award.detail}
+          </Entry>
+        ))}
+      </Part>
+      <Part title="Certifications">
+        {mainCredentials.map((item) => (
+          <Entry key={item.title} title={item.title} meta={`${item.issuer}, ${item.year}`} />
+        ))}
+      </Part>
+      <Part title="Skills">
+        {skills.map((skill) => (
+          <Entry key={skill.group} title={skill.group} meta={skill.items} />
+        ))}
+      </Part>
+    </div>
+  );
+}
 
 export default function ResumePage() {
   return (
@@ -31,12 +105,7 @@ export default function ResumePage() {
         >
           <p className="p-8 text-muted-foreground">This browser cannot show PDFs. Use the download button above.</p>
         </object>
-        <p className="mt-8 text-pretty text-muted-foreground md:hidden">
-          <a href="/resume.pdf?v=2026-12" className="inline-link text-foreground">
-            Open the PDF
-          </a>{" "}
-          to read it on this device.
-        </p>
+        <PhoneResume />
       </main>
       <Footer />
     </>

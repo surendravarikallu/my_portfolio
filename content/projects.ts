@@ -4,6 +4,10 @@ export interface CaseStudy {
   headline: string;
   summary: string;
   cover: { src: string; alt: string };
+  /** The app on a phone, shown on small screens. Public pages only. */
+  phone: { src: string; alt: string };
+  /** The one result shown on the home page. */
+  highlight: { value: string; label: string };
   url: string;
   since: string;
   stack: string[];
@@ -31,6 +35,8 @@ export const caseStudies: CaseStudy[] = [
     summary:
       "A placement-preparation platform where students sit spoken AI interviews, get a scored report, and tailor their resume to real job openings.",
     cover: { src: "/covers/skillnox-ai.webp", alt: "Skillnox.AI landing page: the AI interview platform that prepares and verifies every student" },
+    phone: { src: "/covers/skillnox-ai-phone.webp", alt: "Skillnox.AI on a phone" },
+    highlight: { value: "364", label: "AI interviews held with students" },
     url: "https://skillnoxai.kitaghire.in",
     since: "Since November 2025",
     stack: ["React", "Node.js", "FastAPI", "PostgreSQL", "Redis", "Groq", "NVIDIA NIM"],
@@ -87,6 +93,8 @@ export const caseStudies: CaseStudy[] = [
     summary:
       "An online exam and coding-contest platform with live leaderboards, sandboxed code execution and proctoring.",
     cover: { src: "/covers/skillnox.webp", alt: "Skillnox landing page: evaluate your skills with Skillnox" },
+    phone: { src: "/covers/skillnox-phone.webp", alt: "Skillnox on a phone" },
+    highlight: { value: "0", label: "failed of 146,045 requests in a load test" },
     url: "https://skillnox.kitaghire.in",
     since: "Since September 2025",
     stack: ["React", "Node.js", "Socket.IO", "PostgreSQL", "Redis", "Docker"],
@@ -143,6 +151,8 @@ export const caseStudies: CaseStudy[] = [
     summary:
       "The training and placement portal for KITS Akshar, covering students, alumni, recruitment drives, training and reports.",
     cover: { src: "/covers/kitaghire.webp", alt: "KITAghire sign-in page with a list of current recruitment drives" },
+    phone: { src: "/covers/kitaghire-phone.webp", alt: "KITAghire on a phone" },
+    highlight: { value: "97", label: "students placed" },
     url: "https://kitaghire.in",
     since: "Since September 2025",
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Drizzle ORM"],

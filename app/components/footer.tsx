@@ -10,12 +10,12 @@ const links = [
 export default function Footer() {
   return (
     <footer data-footer className="relative border-t border-border bg-background">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-5 py-8 text-sm text-muted-foreground sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-10 gap-y-2 px-5 py-6 text-sm text-muted-foreground sm:px-8 lg:px-12">
         <p>© {new Date().getFullYear()} Surendra Varikallu</p>
         <ul className="flex flex-wrap gap-x-7 gap-y-3">
           {links.map((link) => (
             <li key={link.name}>
-              <a href={link.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">
+              <a href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center transition-colors hover:text-foreground">
                 {link.name}
               </a>
             </li>

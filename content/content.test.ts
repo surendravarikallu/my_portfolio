@@ -16,6 +16,7 @@ describe("case studies", () => {
 
   it.each(caseStudies)("$title has a cover image and complete results", (project) => {
     expect(inPublic(project.cover.src)).toBe(true);
+    expect(inPublic(project.phone.src)).toBe(true);
     for (const row of project.results?.rows ?? []) {
       expect(row.values).toHaveLength(project.results!.columns.length);
     }

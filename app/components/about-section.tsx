@@ -5,14 +5,14 @@ export default function AboutSection() {
   return (
     <section id="about" aria-labelledby="about-title" className="section">
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-        <div className="relative aspect-[4/5] max-w-md reveal-photo overflow-hidden rounded-xl bg-card">
+        <div className="relative aspect-square max-w-md lg:aspect-[4/5] reveal-photo overflow-hidden rounded-xl bg-card">
           <Image
             src="/surendra-varikallu.webp"
             alt="Surendra Varikallu in a navy suit, outdoors on campus"
             fill
             quality={90}
             sizes="(max-width: 500px) 92vw, 448px"
-            className="object-cover"
+            className="object-cover object-top"
           />
         </div>
 
@@ -32,11 +32,11 @@ export default function AboutSection() {
             </p>
           </div>
 
-          <dl className="mt-12 border-t border-border">
+          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border pt-7 sm:mt-12 sm:block sm:pt-0">
             {skills.map((skill) => (
-              <div key={skill.group} className="reveal grid gap-1 border-b border-border py-4 sm:grid-cols-[9rem_1fr]">
+              <div key={skill.group} className="reveal sm:grid sm:grid-cols-[9rem_1fr] sm:gap-1 sm:border-b sm:border-border sm:py-4">
                 <dt className="font-medium">{skill.group}</dt>
-                <dd className="text-muted-foreground">{skill.items}</dd>
+                <dd className="mt-1 text-sm leading-relaxed text-muted-foreground sm:mt-0 sm:text-base">{skill.items}</dd>
               </div>
             ))}
           </dl>

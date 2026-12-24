@@ -3,7 +3,7 @@
 Portfolio of Surendra Varikallu. Next.js (App Router), TypeScript, Tailwind CSS and React Three Fiber.
 
 The home page opens with a portrait made of 11,000 dots. Scrolling rearranges them to tell the story: building the
-whole product, making it hold up, bringing people along, and graduating in 2027.
+whole product, making it hold up, bringing people along, and graduating in 2027. The projects come right after it.
 
 ## Commands
 
@@ -41,6 +41,8 @@ To change the portrait, replace `public/image.webp`, adjust the crop and outline
 `screenshots/` is ignored by git because originals may contain private data. The processed copies in
 `public/work/` are published, so check them for student names and contact details first.
 
+Phone-size covers for the home page are `public/covers/<project>-phone.webp`, 780 px wide, taken from public pages only.
+
 ## Structure
 
 ```text
@@ -59,5 +61,7 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - The dots stay behind the whole home page. They load after the text is visible.
 - The scene measures its own speed and steps down through `components/3d/quality.ts` on slow devices.
 - Scroll reveals, the entrance and the scroll line are plain CSS. Browsers without support show everything at once.
+- The story is pinned. Its text and the dots share one set of measurements in `components/3d/scroll-stage.ts`.
+- Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.
 - Without WebGL, a still portrait is drawn on a plain canvas.
