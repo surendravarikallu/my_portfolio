@@ -120,14 +120,16 @@ export default async function CaseStudyPage({ params }: Props) {
           </ul>
         </section>
 
-        <section className="mt-24">
-          <h2 className="case-title">See it running</h2>
-          <div className="mt-8 grid gap-12">
-            {clips[project.slug].map((clip) => (
-              <ClipPlayer key={clip.name} clip={clip} />
-            ))}
-          </div>
-        </section>
+        {clips[project.slug].length > 0 && (
+          <section className="mt-24">
+            <h2 className="case-title">See it running</h2>
+            <div className="mt-8 grid gap-12">
+              {clips[project.slug].map((clip) => (
+                <ClipPlayer key={clip.name} clip={clip} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {gallery.length > 0 && (
           <section className="mt-12" aria-label="Screenshots">
