@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { type Clip, clipSize } from "@/content/clips";
@@ -8,12 +8,12 @@ import { type Clip, clipSize } from "@/content/clips";
 interface ClipVideoProps {
   clip: Clip;
   sizes: string;
-  /** Set when the clip fills a frame of another shape. */
-  fill?: boolean;
+  /** Shape and crop of the picture. The video always covers the poster. */
+  className: string;
 }
 
 /** A short silent loop that plays only while on screen and can always be paused. Needs a positioned parent. */
-export function ClipVideo({ clip, sizes, fill = false }: ClipVideoProps) {
+export function ClipVideo({ clip, sizes, className }: ClipVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const stopped = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -51,8 +51,6 @@ export function ClipVideo({ clip, sizes, fill = false }: ClipVideoProps) {
     else video.pause();
   };
 
-  const shape = fill ? "h-full w-full object-cover object-left-top" : "h-auto w-full";
-
   return (
     <>
       {/* A separate poster, because browsers load a video's own poster even when it is hidden. */}
@@ -62,7 +60,7 @@ export function ClipVideo({ clip, sizes, fill = false }: ClipVideoProps) {
         width={clipSize.width}
         height={clipSize.height}
         sizes={sizes}
-        className={shape}
+        className={className}
       />
       <video
         ref={ref}
@@ -76,7 +74,7 @@ export function ClipVideo({ clip, sizes, fill = false }: ClipVideoProps) {
         preload="none"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        className="absolute inset-0 h-full w-full object-cover object-left-top"
+        className={`${className} absolute inset-0`}
       />
       <button
         type="button"
@@ -90,12 +88,19 @@ export function ClipVideo({ clip, sizes, fill = false }: ClipVideoProps) {
   );
 }
 
-/** A clip with its caption, for the case studies. */
+/** A clip with its caption, for the case studies. Phones get a tall crop, so its text stays readable. */
 export function ClipPlayer({ clip }: { clip: Clip }) {
   return (
     <figure>
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card">
-        <ClipVideo clip={clip} sizes="(max-width: 1400px) 100vw, 1300px" />
+      <div
+        style={{ "--focus": `${clip.focus}%` } as CSSProperties}
+        className="relative overflow-hidden rounded-xl border border-border bg-card"
+      >
+        <ClipVideo
+          clip={clip}
+          sizes="(max-width: 639px) 900px, (max-width: 1400px) 100vw, 1300px"
+          className="aspect-[4/5] h-auto w-full object-cover object-[var(--focus)_0] sm:aspect-[72/35]"
+        />
       </div>
       <figcaption className="mt-3 text-sm text-muted-foreground">{clip.caption}</figcaption>
     </figure>

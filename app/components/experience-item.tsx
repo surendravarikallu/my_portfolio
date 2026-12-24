@@ -18,8 +18,8 @@ export function ExperienceItem({ job, startOpen }: { job: Job; startOpen: boolea
   return (
     <li className="relative grid gap-x-10 py-5 lg:grid-cols-[13rem_1fr_1.2fr] lg:py-9">
       <span aria-hidden="true" className="draw-line absolute inset-x-0 top-0 h-px bg-foreground/35" />
-      <p className="reveal text-sm text-muted-foreground lg:pt-1.5">{job.period}</p>
-      <div className="reveal relative mt-1 pr-14 lg:mt-0 lg:pr-0">
+      <p className="text-sm text-muted-foreground lg:pt-1.5">{job.period}</p>
+      <div className="relative mt-1 pr-14 lg:mt-0 lg:pr-0">
         <h3 className="font-display text-2xl font-semibold leading-tight tracking-tight">{job.role}</h3>
         <p className="mt-1 text-muted-foreground">{job.organization}</p>
         <button

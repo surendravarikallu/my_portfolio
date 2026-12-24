@@ -30,17 +30,23 @@ const iconButton = "-mr-2.5 flex h-11 w-11 items-center justify-center";
 
 export default function Navbar() {
   const menu = useRef<HTMLDialogElement>(null);
+  const progress = useRef<HTMLSpanElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [bar, setBar] = useState(false);
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
+    // Browsers without scroll-driven animations get the progress line from here.
+    const drawLine = !CSS.supports("animation-timeline: scroll()");
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
       // The bar stays away from the hero's own buttons, the contact form and the footer.
       const screen = window.innerHeight;
       const form = document.getElementById("contact")?.getBoundingClientRect().top ?? Infinity;
       const left = document.documentElement.scrollHeight - window.scrollY - screen;
+      if (drawLine && progress.current) {
+        progress.current.style.transform = `scaleX(${window.scrollY / Math.max(window.scrollY + left, 1)})`;
+      }
       setBar(window.scrollY > screen * 0.5 && form > screen * 0.6 && left > 160);
       const passed = sections.filter(([id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < screen * 0.4);
       setCurrent(passed.at(-1)?.[1] ?? "");
@@ -63,7 +69,7 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
           scrolled ? "border-border bg-background" : "border-transparent"
         }`}
       >
@@ -78,18 +84,18 @@ export default function Navbar() {
                 key={link.name}
                 href={link.href}
                 aria-current={link.name === current ? "location" : undefined}
-                className="group relative py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground"
+                className="group relative py-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground"
               >
                 {link.name}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-signal transition-transform duration-300 ease-out group-aria-[current]:scale-x-100"
+                  className="absolute inset-x-0 bottom-1.5 h-0.5 origin-left scale-x-0 rounded-full bg-signal transition-transform duration-300 ease-out group-aria-[current]:scale-x-100"
                 />
               </a>
             ))}
             <a
               href="/resume"
-              className="inline-flex h-9 items-center rounded-full border border-foreground/25 px-4 text-sm font-medium transition-colors hover:border-foreground"
+              className="inline-flex h-11 items-center rounded-full border border-foreground/25 px-5 lg:h-9 lg:px-4 text-sm font-medium transition-colors hover:border-foreground"
             >
               Resume
             </a>
@@ -105,7 +111,7 @@ export default function Navbar() {
             <Menu size={22} aria-hidden="true" />
           </button>
         </div>
-        <span aria-hidden="true" className="scroll-progress absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-signal" />
+        <span ref={progress} aria-hidden="true" className="scroll-progress absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-signal" />
       </header>
 
       <dialog

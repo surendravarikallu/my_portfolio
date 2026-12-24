@@ -1,9 +1,10 @@
 import { ArrowUpRight, Plus } from "lucide-react";
+import { Headline } from "@/components/motion";
 import { type Credential, mainCredentials, otherCredentials } from "@/content/credentials";
 
 function Row({ credential, small = false }: { credential: Credential; small?: boolean }) {
   return (
-    <li className={`border-b border-border ${small ? "" : "reveal"}`}>
+    <li className="border-b border-border">
       <a
         href={credential.href}
         target="_blank"
@@ -26,9 +27,7 @@ function Row({ credential, small = false }: { credential: Credential; small?: bo
 export default function CredentialsSection() {
   return (
     <section id="certificates" aria-labelledby="credentials-title" className="section">
-      <h2 id="credentials-title" className="section-title">
-        Certifications
-      </h2>
+      <Headline id="credentials-title">Certifications</Headline>
       <ul className="mt-12 border-t border-border">
         {mainCredentials.map((credential) => (
           <Row key={credential.title} credential={credential} />

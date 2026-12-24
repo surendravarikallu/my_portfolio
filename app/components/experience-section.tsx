@@ -1,12 +1,11 @@
 import { ExperienceItem } from "./experience-item";
+import { Headline } from "@/components/motion";
 import { awards, education, experience } from "@/content/profile";
 
 export default function ExperienceSection() {
   return (
     <section id="experience" aria-labelledby="experience-title" className="section">
-      <h2 id="experience-title" className="section-title">
-        Experience and education
-      </h2>
+      <Headline id="experience-title">Experience and education</Headline>
       <ol className="mt-9 lg:mt-12">
         {[...experience, { ...education, role: education.degree, organization: education.school }].map((job, i) => (
           <ExperienceItem key={job.role} job={job} startOpen={i === 0} />
@@ -16,7 +15,7 @@ export default function ExperienceSection() {
       <h3 className="mt-16 font-display text-3xl font-semibold tracking-[-0.02em] lg:mt-20">Hackathons</h3>
       <ul className="mt-8 grid gap-x-10 gap-y-10 lg:grid-cols-2">
         {awards.map((award) => (
-          <li key={award.title} className="reveal flex items-start gap-6">
+          <li key={award.title} className="flex items-start gap-6">
             <span className="font-display text-6xl font-semibold leading-[0.8] tracking-[-0.04em] text-signal">{award.place}</span>
             <div>
               <h4 className="font-medium">

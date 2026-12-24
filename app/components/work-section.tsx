@@ -1,7 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ClipVideo } from "@/components/clip-player";
+import { CountUp, Headline } from "@/components/motion";
+import { ProjectLink } from "@/components/project-link";
 import { homeClips } from "@/content/clips";
 import { caseStudies, otherProjects, type CaseStudy } from "@/content/projects";
 
@@ -9,7 +10,7 @@ import { caseStudies, otherProjects, type CaseStudy } from "@/content/projects";
 function PhoneCard({ project }: { project: CaseStudy }) {
   return (
     <li>
-      <Link
+      <ProjectLink
         href={`/work/${project.slug}`}
         className="flex h-[min(calc(100svh-10.5rem),38rem)] min-h-[29rem] flex-col overflow-hidden rounded-3xl border border-foreground/15 bg-card transition-transform duration-200 active:scale-[0.985] sm:flex-row"
       >
@@ -21,15 +22,15 @@ function PhoneCard({ project }: { project: CaseStudy }) {
           <p className="mt-2 text-pretty leading-snug text-muted-foreground sm:text-lg">{project.summary}</p>
           <p className="mt-4 flex items-center gap-3 sm:mt-auto sm:block">
             <span className="font-display text-5xl font-semibold leading-none tracking-[-0.04em] text-signal sm:text-7xl">
-              {project.highlight.value}
+              <CountUp value={project.highlight.value} />
             </span>{" "}
             <span className="max-w-[11rem] text-sm leading-snug sm:mt-2 sm:block">{project.highlight.label}</span>
           </p>
         </div>
-        <div className="relative mx-auto min-h-0 w-[68%] max-w-[19rem] flex-1 overflow-hidden rounded-t-[1.75rem] border-[6px] border-b-0 border-foreground/20 sm:mt-9 sm:flex-none">
+        <div data-project-image className="relative mx-auto min-h-0 w-[68%] max-w-[19rem] flex-1 overflow-hidden rounded-t-[1.75rem] border-[6px] border-b-0 border-foreground/20 sm:mt-9 sm:flex-none">
           <Image src={project.phone.src} alt={project.phone.alt} fill sizes="304px" className="object-cover object-top" />
         </div>
-      </Link>
+      </ProjectLink>
     </li>
   );
 }
@@ -46,12 +47,12 @@ function Scene({ project }: { project: CaseStudy }) {
       <div className="grid grid-cols-[1.15fr_1fr_auto] items-start gap-x-12 px-10 pb-8 pt-9">
         <h3 className="font-display text-[clamp(3rem,5vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
           {/* The link covers the whole scene. The clip's pause button sits above it. */}
-          <Link
+          <ProjectLink
             href={`/work/${project.slug}`}
             className="transition-colors duration-300 after:absolute after:inset-0 after:z-[5] after:rounded-3xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-ring group-hover:text-signal"
           >
             {project.title}
-          </Link>
+          </ProjectLink>
         </h3>
         <div>
           <p className="max-w-[28rem] text-pretty leading-relaxed text-muted-foreground">{project.summary}</p>
@@ -62,14 +63,14 @@ function Scene({ project }: { project: CaseStudy }) {
         </div>
         <p className="w-40">
           <span className="block font-display text-6xl font-semibold leading-none tracking-[-0.04em] text-signal">
-            {project.highlight.value}
+            <CountUp value={project.highlight.value} />
           </span>{" "}
           <span className="mt-2 block text-sm leading-snug">{project.highlight.label}</span>
         </p>
       </div>
-      <div className="relative mx-10 min-h-0 flex-1 overflow-hidden rounded-t-2xl border border-b-0 border-foreground/15 bg-background">
+      <div data-project-image className="relative mx-10 min-h-0 flex-1 overflow-hidden rounded-t-2xl border border-b-0 border-foreground/15 bg-background">
         {clip ? (
-          <ClipVideo clip={clip} sizes={sizes} fill />
+          <ClipVideo clip={clip} sizes={sizes} className="h-full w-full object-cover object-left-top" />
         ) : (
           <Image src={project.cover.src} alt={project.cover.alt} fill sizes={sizes} className="object-cover object-top" />
         )}
@@ -82,9 +83,7 @@ export default function WorkSection() {
   return (
     <section id="work" aria-labelledby="work-title" className="section">
       <div className="lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-12">
-        <h2 id="work-title" className="section-title">
-          Selected work
-        </h2>
+        <Headline id="work-title">Selected work</Headline>
         <p className="mt-5 max-w-[38rem] lg:mt-0 text-pretty text-lg leading-relaxed text-muted-foreground">
           I designed and built these three on my own, guided by my college&apos;s placement officer and system
           administrators. Each case study explains the problem and the choices I made.
@@ -108,7 +107,7 @@ export default function WorkSection() {
         {otherProjects.map((project) => (
           <li
             key={project.title}
-            className="reveal grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 border-b border-border py-4 lg:py-6 lg:grid-cols-[13rem_1fr_15rem_9rem] lg:items-baseline"
+            className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 border-b border-border py-4 lg:py-6 lg:grid-cols-[13rem_1fr_15rem_9rem] lg:items-baseline"
           >
             <h4 className="font-display text-xl font-semibold tracking-tight">{project.title}</h4>
             <p className="order-1 col-span-2 max-w-[38rem] text-pretty leading-relaxed text-muted-foreground lg:order-none lg:col-span-1">

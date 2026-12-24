@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Headline } from "@/components/motion";
 import { skills } from "@/content/profile";
 
 export default function AboutSection() {
@@ -17,10 +18,8 @@ export default function AboutSection() {
         </div>
 
         <div>
-          <h2 id="about-title" className="section-title">
-            I learn by building things people use
-          </h2>
-          <div className="reveal mt-7 max-w-[40rem] space-y-5 text-pretty text-lg leading-relaxed text-muted-foreground">
+          <Headline id="about-title">I learn by building things people use</Headline>
+          <div className="mt-7 max-w-[40rem] space-y-5 text-pretty text-lg leading-relaxed text-muted-foreground">
             <p>
               I study computer science at KITS Akshar Institute of Technology and graduate in 2027. In 2025 I started
               building software for my own college. Students and staff now use it for exams, interview practice and
@@ -34,7 +33,7 @@ export default function AboutSection() {
 
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border pt-7 sm:mt-12 sm:block sm:pt-0">
             {skills.map((skill) => (
-              <div key={skill.group} className="reveal sm:grid sm:grid-cols-[9rem_1fr] sm:gap-1 sm:border-b sm:border-border sm:py-4">
+              <div key={skill.group} className="sm:grid sm:grid-cols-[9rem_1fr] sm:gap-1 sm:border-b sm:border-border sm:py-4">
                 <dt className="font-medium">{skill.group}</dt>
                 <dd className="mt-1 text-sm leading-relaxed text-muted-foreground sm:mt-0 sm:text-base">{skill.items}</dd>
               </div>

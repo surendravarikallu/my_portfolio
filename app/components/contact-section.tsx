@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { Headline } from "@/components/motion";
 import { contact } from "@/content/profile";
 
 const field =
@@ -33,9 +34,7 @@ export default function ContactSection() {
     <section id="contact" aria-labelledby="contact-title" className="section min-h-[100svh] !pb-[30svh]">
       <div className="grid gap-x-20 gap-y-14 lg:grid-cols-2">
         <div>
-          <h2 id="contact-title" className="section-title">
-            Hiring? Let&apos;s talk.
-          </h2>
+          <Headline id="contact-title">Hiring? Let&apos;s talk.</Headline>
           <p className="mt-6 max-w-[32rem] text-pretty text-lg leading-relaxed text-muted-foreground">
             Send me a message about a role or an interview, or reach me directly by email or phone.
           </p>

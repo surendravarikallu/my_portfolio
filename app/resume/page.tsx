@@ -52,7 +52,7 @@ function PhoneResume() {
         {caseStudies.map((project) => (
           <Entry key={project.slug} title={project.title} meta={project.stack.join(", ")}>
             {project.summary}{" "}
-            <Link href={`/work/${project.slug}`} className="inline-link text-foreground">
+            <Link href={`/work/${project.slug}`} className="inline-link -mb-2 flex min-h-11 w-fit items-center text-foreground">
               Read the {project.title} case study
             </Link>
           </Entry>

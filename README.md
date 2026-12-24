@@ -60,7 +60,9 @@ scripts/portrait.py  Turns the photo into the dot portrait
 
 - The dots stay behind the whole home page. They load after the text is visible.
 - The scene measures its own speed and steps down through `components/3d/quality.ts` on slow devices.
-- Scroll reveals, the entrance and the scroll line are plain CSS. Browsers without support show everything at once.
+- Titles, figures and the request diagram play once as they arrive (`components/motion.tsx`). The HTML is always complete without them.
+- Opening a project grows its image into the case study's cover (`components/project-link.tsx`), in browsers with view transitions.
+- On phones, case studies show the phone cover and a tall crop of each clip. `focus` in `clips.ts` sets which part.
 - The story is pinned. Its text and the dots share one set of measurements in `components/3d/scroll-stage.ts`.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.

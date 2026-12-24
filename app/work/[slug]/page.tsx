@@ -3,10 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { BackLink } from "../../components/back-link";
+import { BackLink } from "@/app/components/back-link";
+import { RequestPath } from "@/app/components/request-path";
 import Footer from "@/app/components/footer";
 import Navbar from "@/app/components/navbar";
 import { ClipPlayer } from "@/components/clip-player";
+import { CountUp } from "@/components/motion";
 import { clips } from "@/content/clips";
 import { caseStudies, role } from "@/content/projects";
 import shots from "@/content/shots.json";
@@ -53,12 +55,12 @@ export default async function CaseStudyPage({ params }: Props) {
   return (
     <>
       <Navbar />
-      <main id="main-content" className="mx-auto max-w-[1400px] px-5 pb-24 pt-24 sm:px-8 lg:px-12 lg:pt-28">
+      <main id="main-content" data-case={`/work/${project.slug}`} className="mx-auto max-w-[1400px] px-5 pb-16 pt-20 sm:pb-24 sm:pt-24 sm:px-8 lg:px-12 lg:pt-28">
         <BackLink href="/#work">Back to all work</BackLink>
-        <header className="mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+        <header className="mt-7 grid gap-x-16 gap-y-5 sm:mt-10 sm:gap-y-8 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
             <p className="text-lg font-medium text-signal">{project.title}</p>
-            <h1 className="mt-4 text-balance font-display text-[clamp(2.5rem,5.6vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em]">
+            <h1 className="mt-3 text-balance sm:mt-4 font-display text-[clamp(2.5rem,5.6vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em]">
               {project.headline}
             </h1>
           </div>
@@ -71,26 +73,39 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         </header>
 
-        <Image
-          src={project.cover.src}
-          alt={project.cover.alt}
-          width={1600}
-          height={1000}
-          priority
-          sizes="(max-width: 1400px) 100vw, 1300px"
-          className="mt-14 w-full rounded-xl border border-border"
-        />
+        {/* Phones get the app as it looks on a phone. A desktop page would be too small to read. */}
+        <div className="relative mt-9 h-[26rem] overflow-hidden rounded-3xl border border-foreground/15 bg-card sm:hidden">
+          <div data-case-cover className="absolute inset-x-0 bottom-0 top-8 mx-auto w-[72%] overflow-hidden rounded-t-[1.75rem] border-[6px] border-b-0 border-foreground/20">
+            <Image src={project.phone.src} alt={project.phone.alt} fill priority sizes="(max-width: 639px) 72vw, 1px" className="object-cover object-top" />
+          </div>
+        </div>
+        <div data-case-cover className="mt-14 hidden overflow-hidden rounded-xl border border-border sm:block">
+          <Image
+            src={project.cover.src}
+            alt={project.cover.alt}
+            width={1600}
+            height={1000}
+            priority
+            sizes="(max-width: 639px) 1px, (max-width: 1400px) 100vw, 1300px"
+            className="w-full"
+          />
+        </div>
 
-        <dl className="mt-12 grid gap-8 sm:grid-cols-3">
+        <dl className="mt-8 border-t border-border sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-8 sm:border-t-0">
           {project.stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col-reverse justify-end">
-              <dt className="mt-2 text-muted-foreground">{stat.label}</dt>
-              <dd className="font-display text-[clamp(2.75rem,5vw,4.5rem)] font-semibold leading-none tracking-[-0.04em]">{stat.value}</dd>
+            <div
+              key={stat.label}
+              className="flex flex-row-reverse items-center justify-end gap-4 border-b border-border py-3.5 sm:flex-col-reverse sm:items-start sm:gap-0 sm:border-b-0 sm:py-0"
+            >
+              <dt className="text-pretty leading-snug text-muted-foreground sm:mt-2">{stat.label}</dt>
+              <dd className="w-[7.5rem] shrink-0 font-display text-4xl font-semibold leading-none tracking-[-0.04em] sm:w-auto sm:text-[clamp(2.75rem,5vw,4.5rem)]">
+                <CountUp value={stat.value} />
+              </dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-24 grid gap-x-16 gap-y-12 lg:grid-cols-[1.6fr_1fr]">
+        <div className="mt-16 sm:mt-24 grid gap-x-16 gap-y-12 lg:grid-cols-[1.6fr_1fr]">
           <section>
             <h2 className="case-title">The problem</h2>
             <p className="case-body mt-5">{project.problem}</p>
@@ -109,7 +124,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </aside>
         </div>
 
-        <section className="mt-24">
+        <section className="mt-16 sm:mt-24">
           <h2 className="case-title">What it does</h2>
           <ul className="mt-6 max-w-[52rem] border-t border-border">
             {project.built.map((item) => (
@@ -120,14 +135,16 @@ export default async function CaseStudyPage({ params }: Props) {
           </ul>
         </section>
 
-        <section className="mt-24">
-          <h2 className="case-title">See it running</h2>
-          <div className="mt-8 grid gap-12">
-            {clips[project.slug].map((clip) => (
-              <ClipPlayer key={clip.name} clip={clip} />
-            ))}
-          </div>
-        </section>
+        {clips[project.slug].length > 0 && (
+          <section className="mt-16 sm:mt-24">
+            <h2 className="case-title">See it running</h2>
+            <div className="mt-6 grid gap-8 sm:mt-8 sm:gap-12">
+              {clips[project.slug].map((clip) => (
+                <ClipPlayer key={clip.name} clip={clip} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {gallery.length > 0 && (
           <section className="mt-12" aria-label="Screenshots">
@@ -140,7 +157,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     width={shot.width}
                     height={shot.height}
                     sizes={i % 3 === 0 ? "(max-width: 1400px) 100vw, 1300px" : "(max-width: 1024px) 100vw, 640px"}
-                    className="w-full rounded-xl border border-border"
+                    className="w-full rounded-xl border border-border max-sm:aspect-[4/3] max-sm:object-cover max-sm:object-left"
                   />
                   {shot.caption && <figcaption className="mt-3 text-sm text-muted-foreground">{shot.caption}</figcaption>}
                 </figure>
@@ -149,23 +166,12 @@ export default async function CaseStudyPage({ params }: Props) {
           </section>
         )}
 
-        <section className="mt-24">
+        <section className="mt-16 sm:mt-24">
           <h2 className="case-title">How a request travels</h2>
-          <ol className="mt-8 grid gap-x-6 lg:grid-cols-4">
-            {project.path.map((stop, i) => (
-              <li key={stop.name} className="relative border-l border-border pb-8 pl-6 lg:border-l-0 lg:border-t lg:pb-0 lg:pl-0 lg:pt-6">
-                <span
-                  aria-hidden="true"
-                  className={`absolute -left-[5px] top-2 h-2.5 w-2.5 rounded-full lg:-top-[5px] lg:left-0 ${i === project.path.length - 1 ? "bg-signal" : "bg-foreground"}`}
-                />
-                <h3 className="font-display text-xl font-semibold tracking-tight">{stop.name}</h3>
-                <p className="mt-1.5 max-w-[17rem] text-pretty leading-relaxed text-muted-foreground">{stop.detail}</p>
-              </li>
-            ))}
-          </ol>
+          <RequestPath path={project.path} />
         </section>
 
-        <section className="mt-24">
+        <section className="mt-16 sm:mt-24">
           <h2 className="case-title">Decisions that mattered</h2>
           <div className="mt-4">
             {project.decisions.map((decision) => (
@@ -178,17 +184,17 @@ export default async function CaseStudyPage({ params }: Props) {
         </section>
 
         {project.results && (
-          <section className="mt-24">
+          <section className="mt-16 sm:mt-24">
             <h2 className="case-title">{project.results.title}</h2>
-            <div className="mt-8 overflow-x-auto" tabIndex={0} role="region" aria-label={project.results.title}>
-              <table className="w-full border-collapse text-left text-sm sm:text-base">
+            <div className="mt-5 overflow-x-auto sm:mt-8" tabIndex={0} role="region" aria-label={project.results.title}>
+              <table className="w-full border-collapse text-left text-[0.8125rem] leading-snug sm:text-base">
                 <thead>
-                  <tr className="border-b border-border text-sm text-muted-foreground">
+                  <tr className="border-b border-border text-muted-foreground sm:text-sm">
                     <th scope="col" className="py-3 pr-6 font-medium">
                       <span className="sr-only">Measure</span>
                     </th>
                     {project.results.columns.map((column) => (
-                      <th key={column} scope="col" className="py-3 pl-3 text-right font-medium">
+                      <th key={column} scope="col" className="whitespace-nowrap py-3 pl-3 text-right font-medium last:text-foreground">
                         {column}
                       </th>
                     ))}
@@ -197,13 +203,13 @@ export default async function CaseStudyPage({ params }: Props) {
                 <tbody>
                   {project.results.rows.map((row) => (
                     <tr key={row.metric} className="border-b border-border">
-                      <th scope="row" className="py-5 pr-3 font-normal sm:pr-6">
+                      <th scope="row" className="py-4 pr-2 font-normal sm:py-5 sm:pr-6">
                         {row.metric}
                       </th>
                       {row.values.map((value, i) => (
                         <td
                           key={i}
-                          className={`whitespace-nowrap py-5 pl-3 text-right font-mono tabular-nums ${
+                          className={`whitespace-nowrap py-4 pl-3 sm:py-5 text-right font-mono tabular-nums ${
                             i === row.values.length - 1 ? "font-medium text-signal" : "text-muted-foreground"
                           }`}
                         >
@@ -219,7 +225,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </section>
         )}
 
-        <nav aria-label="Next case study" className="mt-28 border-t border-border pt-10">
+        <nav aria-label="Next case study" className="mt-16 border-t border-border pt-10 sm:mt-28">
           <Link href={`/work/${next.slug}`} className="group block">
             <span className="text-muted-foreground">Next: {next.title}</span>
             <span className="mt-3 flex items-center justify-between gap-6 text-balance font-display text-[clamp(1.9rem,4vw,3.5rem)] font-semibold leading-tight tracking-[-0.03em] transition-colors group-hover:text-signal">
