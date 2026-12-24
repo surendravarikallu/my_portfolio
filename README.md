@@ -41,6 +41,8 @@ To change the portrait, replace `public/image.webp`, adjust the crop and outline
 `screenshots/` is ignored by git because originals may contain private data. The processed copies in
 `public/work/` are published, so check them for student names and contact details first.
 
+Clips show public pages only. Never record a signed-in screen of these apps: they hold real student data.
+
 Phone-size covers for the home page are `public/covers/<project>-phone.webp`, 780 px wide, taken from public pages only.
 
 ## Structure

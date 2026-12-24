@@ -10,22 +10,19 @@ export interface Clip {
 
 export const clipSize = { width: 1440, height: 700 };
 
-/** Recorded on 23 December 2026. Sign-in screens and student records are left out. */
+/**
+ * Public pages only. Never record a signed-in screen: these apps hold real student and placement data,
+ * and every file in public/clips can be opened by anyone, even if it is not listed here.
+ */
 export const clips: Record<CaseStudy["slug"], Clip[]> = {
   "skillnox-ai": [
-    { name: "skillnox-ai-jobs", caption: "Job openings, ranked by how well they fit the student's resume", focus: 37 },
     { name: "skillnox-ai-agents", caption: "The public site, introducing each part of the platform", focus: 4 },
   ],
-  // The dashboard recording is not shown: its totals do not match the figures quoted on this site.
   skillnox: [],
-  kitaghire: [
-    { name: "kitaghire-admin", caption: "The placement office's overview, then drives grouped by company, on 23 December 2026", focus: 0 },
-    { name: "kitaghire-home", caption: "What students see first: notices, placement results and resources", focus: 50 },
-  ],
+  kitaghire: [],
 };
 
 /** The clip behind each project on the home page. A project without one shows its cover. */
 export const homeClips: Partial<Record<CaseStudy["slug"], Clip>> = {
   "skillnox-ai": clips["skillnox-ai"][0],
-  kitaghire: clips.kitaghire[0],
 };

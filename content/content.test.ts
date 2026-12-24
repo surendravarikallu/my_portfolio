@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { clips } from "./clips";
 import { mainCredentials, otherCredentials } from "./credentials";
@@ -27,6 +27,12 @@ describe("case studies", () => {
       expect(inPublic(`clips/${clip.name}.mp4`)).toBe(true);
       expect(inPublic(`clips/${clip.name}.webp`)).toBe(true);
     }
+  });
+
+  // An unlisted recording is still public at its address, so removed clips must not stay behind.
+  it("have no clip files that are not listed", () => {
+    const listed = Object.values(clips).flat().flatMap(({ name }) => [`${name}.mp4`, `${name}.webp`]);
+    expect(readdirSync(path.join(process.cwd(), "public", "clips")).sort()).toEqual(listed.sort());
   });
 
   it("only list screenshots that exist", () => {

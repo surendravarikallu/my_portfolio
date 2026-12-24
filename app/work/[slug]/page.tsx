@@ -147,7 +147,7 @@ export default async function CaseStudyPage({ params }: Props) {
         )}
 
         {gallery.length > 0 && (
-          <section className="mt-12" aria-label="Screenshots">
+          <section className="mt-12 sm:mt-16" aria-label="Screenshots">
             <div className="grid gap-10 lg:grid-cols-2">
               {gallery.map((shot, i) => (
                 <figure key={shot.src} className={i % 3 === 0 ? "lg:col-span-2" : ""}>
