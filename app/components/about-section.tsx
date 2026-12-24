@@ -5,7 +5,7 @@ export default function AboutSection() {
   return (
     <section id="about" aria-labelledby="about-title" className="section">
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-        <div className="relative aspect-square max-w-md lg:aspect-[4/5] reveal-photo overflow-hidden rounded-xl bg-card">
+        <div className="relative aspect-square max-w-md lg:sticky lg:top-24 lg:aspect-[4/5] reveal-photo overflow-hidden rounded-xl bg-card">
           <Image
             src="/surendra-varikallu.webp"
             alt="Surendra Varikallu in a navy suit, outdoors on campus"

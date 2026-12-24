@@ -343,11 +343,17 @@ function Dots({ portrait, reduced, startLevel }: DotsProps) {
     const unit = size.height / viewport.height;
     const { side, x, y } = portraitPlace(size.width, size.height);
     const hero = { scale: side / unit / PORTRAIT_SIZE, x: (x - size.width / 2) / unit, y: (size.height / 2 - y) / unit };
-    const shapes = shapePlaces(size.width).map((place) =>
-      beside
-        ? { scale: size.width >= 1024 ? Math.min(viewport.width / 11.3, 0.95) : 0.78, x: viewport.width * 0.243, y: 0.2 }
-        : { scale: place.zoom / unit, x: 0, y: (size.height / 2 - place.y) / unit }
-    );
+    const shapes = shapePlaces(size.width).map((place, i) => {
+      // The crowd turns, so it needs more room than the drawings to stay clear of the edge.
+      const crowd = i === 2;
+      return beside
+        ? {
+            scale: (size.width >= 1024 ? Math.min(viewport.width / 11.3, 0.95) : 0.78) * (crowd ? 0.86 : 1),
+            x: viewport.width * (crowd ? 0.215 : 0.243),
+            y: 0.2,
+          }
+        : { scale: place.zoom / unit, x: 0, y: (size.height / 2 - place.y) / unit };
+    });
     const screen = { scale: 1, x: 0, y: 0 };
     return [hero, ...shapes, screen, screen];
   }, [size, viewport.width, viewport.height, beside]);

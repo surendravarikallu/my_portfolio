@@ -20,3 +20,12 @@ export const clips: Record<CaseStudy["slug"], Clip[]> = {
     { name: "kitaghire-home", caption: "What students see first: notices, placement results and resources" },
   ],
 };
+
+/**
+ * The clip behind each project on the home page. A project without one shows its cover:
+ * the totals in the Skillnox dashboard clip do not match the figures quoted on this site.
+ */
+export const homeClips: Partial<Record<CaseStudy["slug"], Clip>> = {
+  "skillnox-ai": clips["skillnox-ai"][0],
+  kitaghire: clips.kitaghire[0],
+};

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ClipVideo } from "@/components/clip-player";
+import { homeClips } from "@/content/clips";
 import { caseStudies, otherProjects, type CaseStudy } from "@/content/projects";
 
 /** Phones and tablets: a tall card that pins while the next one slides over it. */
@@ -32,38 +34,62 @@ function PhoneCard({ project }: { project: CaseStudy }) {
   );
 }
 
-function WorkCard({ project }: { project: CaseStudy }) {
+/** Wide screens: one project fills the screen, then the next slides over it. */
+function Scene({ project }: { project: CaseStudy }) {
+  const clip = homeClips[project.slug];
+  const sizes = "(max-width: 1400px) 92vw, 1240px";
   return (
-    <Link href={`/work/${project.slug}`} className="reveal reveal-card group block">
-      <div className="overflow-hidden rounded-xl border border-border bg-card transition-[transform,border-color] duration-500 ease-out group-hover:-translate-y-1.5 group-hover:border-foreground/40">
-        <Image
-          src={project.cover.src}
-          alt={project.cover.alt}
-          width={1600}
-          height={1000}
-          sizes="(max-width: 1024px) 100vw, 430px"
-          className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-        />
+    <li
+      data-scene
+      className="group relative flex h-[calc(100svh-7rem)] max-h-[49rem] min-h-[34rem] flex-col overflow-hidden rounded-3xl border border-foreground/15 bg-card transition-colors duration-300 hover:border-foreground/35"
+    >
+      <div className="grid grid-cols-[1.15fr_1fr_auto] items-start gap-x-12 px-10 pb-8 pt-9">
+        <h3 className="font-display text-[clamp(3rem,5vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
+          {/* The link covers the whole scene. The clip's pause button sits above it. */}
+          <Link
+            href={`/work/${project.slug}`}
+            className="transition-colors duration-300 after:absolute after:inset-0 after:z-[5] after:rounded-3xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-ring group-hover:text-signal"
+          >
+            {project.title}
+          </Link>
+        </h3>
+        <div>
+          <p className="max-w-[28rem] text-pretty leading-relaxed text-muted-foreground">{project.summary}</p>
+          <p className="mt-3 flex items-center gap-1.5 text-sm font-medium" aria-hidden="true">
+            Read the case study
+            <ArrowUpRight className="h-4 w-4 text-signal transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </p>
+        </div>
+        <p className="w-40">
+          <span className="block font-display text-6xl font-semibold leading-none tracking-[-0.04em] text-signal">
+            {project.highlight.value}
+          </span>{" "}
+          <span className="mt-2 block text-sm leading-snug">{project.highlight.label}</span>
+        </p>
       </div>
-      <h3 className="mt-5 flex items-center gap-2 font-display text-2xl font-semibold tracking-tight transition-colors group-hover:text-signal">
-        {project.title}
-        <ArrowUpRight className="h-5 w-5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-      </h3>
-      <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">{project.summary}</p>
-    </Link>
+      <div className="relative mx-10 min-h-0 flex-1 overflow-hidden rounded-t-2xl border border-b-0 border-foreground/15 bg-background">
+        {clip ? (
+          <ClipVideo clip={clip} sizes={sizes} fill />
+        ) : (
+          <Image src={project.cover.src} alt={project.cover.alt} fill sizes={sizes} className="object-cover object-top" />
+        )}
+      </div>
+    </li>
   );
 }
 
 export default function WorkSection() {
   return (
     <section id="work" aria-labelledby="work-title" className="section">
-      <h2 id="work-title" className="section-title">
-        Selected work
-      </h2>
-      <p className="mt-5 max-w-[38rem] text-pretty text-lg leading-relaxed text-muted-foreground">
-        I designed and built these three on my own, guided by my college&apos;s placement officer and system
-        administrators. Each case study explains the problem and the choices I made.
-      </p>
+      <div className="lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-12">
+        <h2 id="work-title" className="section-title">
+          Selected work
+        </h2>
+        <p className="mt-5 max-w-[38rem] lg:mt-0 text-pretty text-lg leading-relaxed text-muted-foreground">
+          I designed and built these three on my own, guided by my college&apos;s placement officer and system
+          administrators. Each case study explains the problem and the choices I made.
+        </p>
+      </div>
 
       <ul className="work-stack mt-9 space-y-5 lg:hidden">
         {caseStudies.map((project) => (
@@ -71,11 +97,11 @@ export default function WorkSection() {
         ))}
       </ul>
 
-      <div className="mt-12 hidden gap-x-8 lg:grid lg:grid-cols-3">
+      <ul className="work-stack mt-12 hidden space-y-8 lg:block">
         {caseStudies.map((project) => (
-          <WorkCard key={project.slug} project={project} />
+          <Scene key={project.slug} project={project} />
         ))}
-      </div>
+      </ul>
 
       <h3 className="mt-16 font-display text-3xl lg:mt-20 font-semibold tracking-[-0.02em]">More projects</h3>
       <ul className="mt-8 border-t border-border">

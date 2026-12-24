@@ -36,7 +36,7 @@
 
 @layer components {
   .section {
-    @apply mx-auto max-w-[1400px] px-5 pb-12 pt-[5.5rem] sm:px-8 sm:py-20 lg:px-12 lg:py-28;
+    @apply mx-auto max-w-[1400px] px-5 pb-12 pt-[5.5rem] sm:px-8 sm:py-20 lg:px-12 lg:py-20;
   }
 
   .section-title {
@@ -215,8 +215,8 @@ html:has(.menu[open]) {
   overflow: hidden;
 }
 
-/* Project cards pile up on phones, where a whole card fits between the two bars. */
-@media (max-width: 1023px) and (min-height: 660px) {
+/* Projects pile up as you scroll, wherever a whole one fits on the screen. */
+@media (min-height: 660px) {
   .work-stack > li {
     position: sticky;
     top: calc(4.75rem + var(--i, 0) * 0.625rem);

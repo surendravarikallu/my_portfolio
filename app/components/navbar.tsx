@@ -11,6 +11,15 @@ const links = [
   { name: "Contact", href: "/#contact" },
 ];
 
+/** Sections in page order, and the menu entry each belongs to. */
+const sections = [
+  ["work", "Work"],
+  ["about", "About"],
+  ["experience", "Experience"],
+  ["certificates", "Experience"],
+  ["contact", "Contact"],
+];
+
 const barLinks = [
   { name: "Work", href: "/#work", Icon: LayoutGrid },
   { name: "Resume", href: "/resume", Icon: FileText },
@@ -23,6 +32,7 @@ export default function Navbar() {
   const menu = useRef<HTMLDialogElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [bar, setBar] = useState(false);
+  const [current, setCurrent] = useState("");
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,6 +42,8 @@ export default function Navbar() {
       const form = document.getElementById("contact")?.getBoundingClientRect().top ?? Infinity;
       const left = document.documentElement.scrollHeight - window.scrollY - screen;
       setBar(window.scrollY > screen * 0.5 && form > screen * 0.6 && left > 160);
+      const passed = sections.filter(([id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < screen * 0.4);
+      setCurrent(passed.at(-1)?.[1] ?? "");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -62,8 +74,17 @@ export default function Navbar() {
 
           <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
             {links.map((link) => (
-              <a key={link.name} href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <a
+                key={link.name}
+                href={link.href}
+                aria-current={link.name === current ? "location" : undefined}
+                className="group relative py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground"
+              >
                 {link.name}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-signal transition-transform duration-300 ease-out group-aria-[current]:scale-x-100"
+                />
               </a>
             ))}
             <a
@@ -107,8 +128,9 @@ export default function Navbar() {
                 key={link.name}
                 href={link.href}
                 onClick={close}
+                aria-current={link.name === current ? "location" : undefined}
                 style={{ "--i": i } as CSSProperties}
-                className="block py-1.5 font-display text-[clamp(2.5rem,13vw,4rem)] font-semibold leading-tight tracking-[-0.035em] active:text-signal"
+                className="block py-1.5 font-display text-[clamp(2.5rem,13vw,4rem)] font-semibold leading-tight tracking-[-0.035em] active:text-signal aria-[current]:text-signal"
               >
                 {link.name}
               </a>
