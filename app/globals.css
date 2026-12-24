@@ -211,6 +211,18 @@
   }
 }
 
+@keyframes sink {
+  to {
+    transform: scale(0.93);
+  }
+}
+
+@keyframes darken {
+  to {
+    opacity: 0.75;
+  }
+}
+
 @keyframes draw {
   from {
     transform: scaleX(0);
@@ -273,6 +285,61 @@ html:has(.menu[open]) {
   }
 }
 
+/* The project underneath sinks back into the dark as the next one arrives. */
+@media (min-height: 660px) and (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --second) {
+    .work-stack {
+      timeline-scope: --second, --third;
+    }
+    .work-stack > :nth-child(2) {
+      view-timeline: --second;
+    }
+    .work-stack > :nth-child(3) {
+      view-timeline: --third;
+    }
+    .work-stack > li {
+      transform-origin: top;
+    }
+    .work-stack > li::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      border-radius: 1.5rem;
+      background: hsl(var(--background));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .work-stack > :nth-child(1),
+    .work-stack > :nth-child(1)::before {
+      animation-timeline: --second;
+    }
+    .work-stack > :nth-child(2),
+    .work-stack > :nth-child(2)::before {
+      animation-timeline: --third;
+    }
+    .work-stack > :not(:last-child) {
+      animation-name: sink;
+    }
+    .work-stack > :not(:last-child)::before {
+      animation-name: darken;
+    }
+    .work-stack > :not(:last-child),
+    .work-stack > :not(:last-child)::before {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      /* From the moment the next card touches this one until it has covered it. */
+      animation-range: cover max(5rem, 100svh - 43.5rem) cover calc(100svh - 5.5rem);
+    }
+    @media (min-width: 1024px) {
+      .work-stack > :not(:last-child),
+      .work-stack > :not(:last-child)::before {
+        animation-range-start: cover max(1.5rem, 100svh - 54.5rem);
+      }
+    }
+  }
+}
+
 /* Lenis smooth scrolling */
 html.lenis,
 html.lenis body {
@@ -317,5 +384,95 @@ html.lenis body {
   }
   [data-story-text] {
     top: 5.25rem;
+  }
+}
+
+/* The opening scene of a case study: artwork on top with text below, or side by side on wide screens. */
+.journey-art {
+  height: 17rem;
+}
+.journey-steps {
+  display: grid;
+  gap: 1.75rem;
+  padding: 1.5rem;
+}
+.journey-marks {
+  display: none;
+}
+/* It pins only where the screen is tall enough to hold it, and where scripts can move it along. */
+@media (min-height: 540px) and (scripting: enabled) {
+  .journey {
+    height: 340svh;
+  }
+  .journey-stage {
+    position: sticky;
+    top: 5rem;
+    height: calc(100svh - 10.75rem);
+  }
+  .journey-art {
+    height: calc(100% - 12.5rem);
+  }
+  .journey-steps {
+    position: absolute;
+    inset: auto 0 0;
+    height: 12.5rem;
+    padding: 0;
+  }
+  .journey-steps > li {
+    position: absolute;
+    inset: 0.25rem 1.5rem auto;
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition: opacity 0.2s ease-out, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .journey-steps > [data-state="past"] {
+    transform: translateY(-1.25rem);
+  }
+  .journey-steps > [data-state="current"] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.5s;
+    transition-delay: 0.08s;
+  }
+  .journey-marks {
+    position: absolute;
+    inset: auto 1.5rem 1.25rem;
+    display: flex;
+    gap: 0.375rem;
+  }
+  .journey-marks > span {
+    height: 3px;
+    width: 1.75rem;
+    border-radius: 2px;
+    transition: background-color 0.3s;
+  }
+}
+@media (min-height: 540px) and (min-width: 640px) and (scripting: enabled) {
+  .journey-stage {
+    top: 5.5rem;
+    height: min(calc(100svh - 7rem), 52rem);
+  }
+}
+@media (min-height: 540px) and (min-width: 1024px) and (scripting: enabled) {
+  .journey-art {
+    height: 100%;
+  }
+  .journey-steps {
+    inset: 0 0 0 auto;
+    width: 35%;
+    height: auto;
+  }
+  .journey-steps > li {
+    inset: 50% 2.5rem auto 0;
+    translate: 0 -50%;
+  }
+  .journey-marks {
+    inset: auto auto 2.5rem 65%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-steps > li {
+    transform: none !important;
+    transition: none !important;
   }
 }

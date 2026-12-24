@@ -216,6 +216,7 @@ function Dots({ portrait, reduced, startLevel }: DotsProps) {
   const group = useRef<THREE.Group>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
   const pointer = useRef(new THREE.Vector2(10, 10));
+  const lean = useRef(new THREE.Vector2());
   const { viewport, size, gl, advance, setDpr } = useThree();
   const beside = isBeside(size.width, size.height);
 
@@ -405,7 +406,11 @@ function Dots({ portrait, reduced, startLevel }: DotsProps) {
     const stage = u.uStage.value;
     const from = Math.min(Math.floor(stage), LAST_STAGE - 1);
     const [x, y, z] = TILT[from].map((value, axis) => value + (TILT[from + 1][axis] - value) * (stage - from));
-    group.current.rotation.set(x, y, z);
+    // The whole shape turns slightly towards the cursor, like a card held in the hand.
+    const near = Math.abs(pointer.current.x) <= 1 && stage < 4.5;
+    lean.current.x += ((near ? pointer.current.x : 0) - lean.current.x) * (1 - Math.exp(-dt * 3));
+    lean.current.y += ((near ? pointer.current.y : 0) - lean.current.y) * (1 - Math.exp(-dt * 3));
+    group.current.rotation.set(x - lean.current.y * 0.08, y + lean.current.x * 0.16, z);
 
     const { lerp } = THREE.MathUtils;
     const [a, b] = [stops[from], stops[from + 1]];

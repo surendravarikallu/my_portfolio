@@ -21,8 +21,3 @@ export const clips: Record<CaseStudy["slug"], Clip[]> = {
   skillnox: [],
   kitaghire: [],
 };
-
-/** The clip behind each project on the home page. A project without one shows its cover. */
-export const homeClips: Partial<Record<CaseStudy["slug"], Clip>> = {
-  "skillnox-ai": clips["skillnox-ai"][0],
-};

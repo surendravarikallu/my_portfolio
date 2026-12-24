@@ -33,7 +33,7 @@ export function useArrival(ref: RefObject<HTMLElement | null>, arm: () => void, 
 }
 
 /** A section title whose lines rise into place one after the other. */
-export function Headline({ id, children }: { id: string; children: string }) {
+export function Headline({ id, className = "section-title", children }: { id: string; className?: string; children: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useArrival(
     ref,
@@ -52,7 +52,7 @@ export function Headline({ id, children }: { id: string; children: string }) {
   );
 
   return (
-    <h2 ref={ref} id={id} className="section-title">
+    <h2 ref={ref} id={id} className={className}>
       {children.split(" ").flatMap((word, i) => [
         i > 0 ? " " : "",
         <span key={i} data-word className="inline-block">

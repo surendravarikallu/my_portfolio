@@ -1,9 +1,8 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { ClipVideo } from "@/components/clip-player";
 import { CountUp, Headline } from "@/components/motion";
 import { ProjectLink } from "@/components/project-link";
-import { homeClips } from "@/content/clips";
+import { ProjectArt } from "@/components/project-art";
 import { caseStudies, otherProjects, type CaseStudy } from "@/content/projects";
 
 /** Phones and tablets: a tall card that pins while the next one slides over it. */
@@ -27,8 +26,8 @@ function PhoneCard({ project }: { project: CaseStudy }) {
             <span className="max-w-[11rem] text-sm leading-snug sm:mt-2 sm:block">{project.highlight.label}</span>
           </p>
         </div>
-        <div data-project-image className="relative mx-auto min-h-0 w-[68%] max-w-[19rem] flex-1 overflow-hidden rounded-t-[1.75rem] border-[6px] border-b-0 border-foreground/20 sm:mt-9 sm:flex-none">
-          <Image src={project.phone.src} alt={project.phone.alt} fill sizes="304px" className="object-cover object-top" />
+        <div data-project-image className="relative min-h-0 flex-1 overflow-hidden bg-background sm:w-1/2 sm:flex-none">
+          <ProjectArt slug={project.slug} />
         </div>
       </ProjectLink>
     </li>
@@ -37,8 +36,6 @@ function PhoneCard({ project }: { project: CaseStudy }) {
 
 /** Wide screens: one project fills the screen, then the next slides over it. */
 function Scene({ project }: { project: CaseStudy }) {
-  const clip = homeClips[project.slug];
-  const sizes = "(max-width: 1400px) 92vw, 1240px";
   return (
     <li
       data-scene
@@ -46,7 +43,7 @@ function Scene({ project }: { project: CaseStudy }) {
     >
       <div className="grid grid-cols-[1.15fr_1fr_auto] items-start gap-x-12 px-10 pb-8 pt-9">
         <h3 className="font-display text-[clamp(3rem,5vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
-          {/* The link covers the whole scene. The clip's pause button sits above it. */}
+          {/* The link covers the whole scene. */}
           <ProjectLink
             href={`/work/${project.slug}`}
             className="transition-colors duration-300 after:absolute after:inset-0 after:z-[5] after:rounded-3xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-ring group-hover:text-signal"
@@ -61,7 +58,7 @@ function Scene({ project }: { project: CaseStudy }) {
             <ArrowUpRight className="h-4 w-4 text-signal transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </p>
         </div>
-        <p className="w-40">
+        <p className="w-48">
           <span className="block font-display text-6xl font-semibold leading-none tracking-[-0.04em] text-signal">
             <CountUp value={project.highlight.value} />
           </span>{" "}
@@ -69,11 +66,10 @@ function Scene({ project }: { project: CaseStudy }) {
         </p>
       </div>
       <div data-project-image className="relative mx-10 min-h-0 flex-1 overflow-hidden rounded-t-2xl border border-b-0 border-foreground/15 bg-background">
-        {clip ? (
-          <ClipVideo clip={clip} sizes={sizes} className="h-full w-full object-cover object-left-top" />
-        ) : (
-          <Image src={project.cover.src} alt={project.cover.alt} fill sizes={sizes} className="object-cover object-top" />
-        )}
+        <ProjectArt slug={project.slug} wide />
+        <div className="absolute bottom-0 right-[7%] top-[11%] aspect-[1/1.9] overflow-hidden rounded-t-[2rem] border-[7px] border-b-0 border-[#34332f] bg-card transition-transform duration-700 ease-out group-hover:-translate-y-3 motion-reduce:transform-none">
+          <Image src={project.phone.src} alt={project.phone.alt} fill sizes="300px" className="object-cover object-top" />
+        </div>
       </div>
     </li>
   );

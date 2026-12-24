@@ -11,6 +11,8 @@ async function arrival(href: string) {
   for (let i = 0; i < 100 && !document.querySelector(`[data-case="${href}"]`); i++) await wait(15);
   const cover = [...document.querySelectorAll<HTMLImageElement>("[data-case-cover] img")].find((img) => img.offsetWidth);
   if (cover) await Promise.race([cover.decode().catch(() => {}), wait(350)]);
+  // Artwork draws itself just after the page appears.
+  else await wait(40);
 }
 
 type Props = Omit<ComponentProps<typeof Link>, "href" | "onClick"> & { href: string };

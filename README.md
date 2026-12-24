@@ -66,6 +66,7 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - Opening a project grows its image into the case study's cover (`components/project-link.tsx`), in browsers with view transitions.
 - On phones, case studies show the phone cover and a tall crop of each clip. `focus` in `clips.ts` sets which part.
 - The story is pinned. Its text and the dots share one set of measurements in `components/3d/scroll-stage.ts`.
+- Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. On a case study the same drawing acts out the four `journey` steps in `content/projects.ts` as the page scrolls.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.
 - Without WebGL, a still portrait is drawn on a plain canvas.

@@ -22,6 +22,10 @@ describe("case studies", () => {
     }
   });
 
+  it.each(caseStudies)("$title tells its story in the four steps the artwork draws", (project) => {
+    expect(project.journey).toHaveLength(4);
+  });
+
   it("only list clips that exist, each with a poster", () => {
     for (const clip of Object.values(clips).flat()) {
       expect(inPublic(`clips/${clip.name}.mp4`)).toBe(true);

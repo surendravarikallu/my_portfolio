@@ -23,23 +23,14 @@ export function ClipVideo({ clip, sizes, className }: ClipVideoProps) {
     if (!video) return;
     // With reduced motion the clip waits for the play button.
     stopped.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // On the home page the next project slides over this one, which should then stop too.
-    const next = video.closest("[data-scene]")?.nextElementSibling;
-    let visible = false;
-    let covered = false;
     const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target === video) visible = entry.intersectionRatio >= 0.4;
-          else covered = entry.boundingClientRect.top < window.innerHeight * 0.55;
-        }
-        if (!visible || covered) video.pause();
+      ([entry]) => {
+        if (!entry.isIntersecting) video.pause();
         else if (!stopped.current) video.play().catch(() => {});
       },
-      { threshold: [0, 0.4, 0.6] }
+      { threshold: 0.4 }
     );
     observer.observe(video);
-    if (next) observer.observe(next);
     return () => observer.disconnect();
   }, []);
 

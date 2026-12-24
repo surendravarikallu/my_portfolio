@@ -12,6 +12,8 @@ export interface CaseStudy {
   since: string;
   stack: string[];
   stats: { value: string; label: string }[];
+  /** The story told by the artwork at the top of the case study. The drawings expect four steps. */
+  journey: { title: string; body: string }[];
   problem: string;
   built: string[];
   path: { name: string; detail: string }[];
@@ -44,6 +46,12 @@ export const caseStudies: CaseStudy[] = [
       { value: "350", label: "registered students" },
       { value: "364", label: "interviews held" },
       { value: "0.67 s", label: "median time for the AI to score" },
+    ],
+    journey: [
+      { title: "It asks out loud", body: "A spoken interview for a technical, HR, coding or system design round." },
+      { title: "It listens", body: "The student answers by voice, with a live transcript on screen." },
+      { title: "It follows up", body: "The next question builds on that answer, as a real interviewer's would." },
+      { title: "It scores", body: "The student gets a scorecard with a rubric that explains the result." },
     ],
     problem:
       "A placement office cannot sit down with every student for a realistic mock interview. Practice question lists do not help much either, because real interviewers react to what you say. The goal was an interviewer that holds a spoken conversation, asks sensible follow-ups, and explains the score afterwards.",
@@ -103,6 +111,12 @@ export const caseStudies: CaseStudy[] = [
       { value: "5,000", label: "virtual users in the load test" },
       { value: "0", label: "failed requests of 146,045" },
     ],
+    journey: [
+      { title: "Everyone arrives at once", body: "A campus exam starts at a fixed minute, and the whole room logs in together." },
+      { title: "The ranking moves live", body: "Scores come in and the leaderboard reorders itself while the contest runs." },
+      { title: "Every screen agrees", body: "When a score changes, every server process drops its old copy, so nobody sees a stale ranking." },
+      { title: "Nothing gets dropped", body: "In a load test with 5,000 virtual users, all 146,045 requests succeeded." },
+    ],
     problem:
       "Campus exams start at a fixed minute. Everyone logs in, loads questions and submits together, and a slow page can cost a student marks. The platform also has to discourage cheating and run code written by strangers, all on a single college server.",
     built: [
@@ -160,6 +174,12 @@ export const caseStudies: CaseStudy[] = [
       { value: "1,500+", label: "students it serves" },
       { value: "24", label: "database tables behind it" },
       { value: "3", label: "report formats: Excel, PDF and Word" },
+    ],
+    journey: [
+      { title: "Follow one student", body: "Grades and backlogs come in from the exam cell, so each record is ready before a drive opens." },
+      { title: "The office opens a drive", body: "Placement staff set the eligibility rules, and the portal works out who qualifies." },
+      { title: "The student meets a company", body: "Students who qualify are notified and register for the drive online." },
+      { title: "A graduate stays in touch", body: "They join the alumni network, and can register and send updates themselves." },
     ],
     problem:
       "Placement records were handled by hand: who is eligible for a drive, who registered, who attended training, where alumni ended up. Each report meant collecting it all again. The office needed one place to run the whole year.",

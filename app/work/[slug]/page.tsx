@@ -9,6 +9,7 @@ import Footer from "@/app/components/footer";
 import Navbar from "@/app/components/navbar";
 import { ClipPlayer } from "@/components/clip-player";
 import { CountUp } from "@/components/motion";
+import { ProjectJourney } from "@/components/project-journey";
 import { clips } from "@/content/clips";
 import { caseStudies, role } from "@/content/projects";
 import shots from "@/content/shots.json";
@@ -73,23 +74,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         </header>
 
-        {/* Phones get the app as it looks on a phone. A desktop page would be too small to read. */}
-        <div className="relative mt-9 h-[26rem] overflow-hidden rounded-3xl border border-foreground/15 bg-card sm:hidden">
-          <div data-case-cover className="absolute inset-x-0 bottom-0 top-8 mx-auto w-[72%] overflow-hidden rounded-t-[1.75rem] border-[6px] border-b-0 border-foreground/20">
-            <Image src={project.phone.src} alt={project.phone.alt} fill priority sizes="(max-width: 639px) 72vw, 1px" className="object-cover object-top" />
-          </div>
-        </div>
-        <div data-case-cover className="mt-14 hidden overflow-hidden rounded-xl border border-border sm:block">
-          <Image
-            src={project.cover.src}
-            alt={project.cover.alt}
-            width={1600}
-            height={1000}
-            priority
-            sizes="(max-width: 639px) 1px, (max-width: 1400px) 100vw, 1300px"
-            className="w-full"
-          />
-        </div>
+        <ProjectJourney project={{ slug: project.slug, title: project.title, journey: project.journey }} />
 
         <dl className="mt-8 border-t border-border sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-8 sm:border-t-0">
           {project.stats.map((stat) => (
@@ -134,6 +119,24 @@ export default async function CaseStudyPage({ params }: Props) {
             ))}
           </ul>
         </section>
+
+        {/* Phones get the app as it looks on a phone. A desktop page would be too small to read. */}
+        <div className="relative mt-12 h-[26rem] overflow-hidden rounded-3xl border border-foreground/15 bg-card sm:hidden">
+          <div className="absolute inset-x-0 bottom-0 top-8 mx-auto w-[72%] overflow-hidden rounded-t-[1.75rem] border-[6px] border-b-0 border-foreground/20">
+            <Image src={project.phone.src} alt={project.phone.alt} fill sizes="(max-width: 639px) 72vw, 1px" className="object-cover object-top" />
+          </div>
+        </div>
+        <div className="mt-14 hidden overflow-hidden rounded-xl border border-border sm:block">
+          <Image
+            src={project.cover.src}
+            alt={project.cover.alt}
+            width={1600}
+            height={1000}
+           
+            sizes="(max-width: 639px) 1px, (max-width: 1400px) 100vw, 1300px"
+            className="w-full"
+          />
+        </div>
 
         {clips[project.slug].length > 0 && (
           <section className="mt-16 sm:mt-24">

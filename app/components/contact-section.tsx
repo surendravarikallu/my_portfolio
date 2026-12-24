@@ -32,10 +32,15 @@ export default function ContactSection() {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="section min-h-[100svh] !pb-[30svh]">
-      <div className="grid gap-x-20 gap-y-14 lg:grid-cols-2">
+      <Headline
+        id="contact-title"
+        className="max-w-[9ch] font-display text-[clamp(3.75rem,11vw,10rem)] font-semibold leading-[0.92] tracking-[-0.05em]"
+      >
+        Hiring? Let&apos;s talk.
+      </Headline>
+      <div className="mt-8 grid gap-x-20 gap-y-14 lg:mt-14 lg:grid-cols-2">
         <div>
-          <Headline id="contact-title">Hiring? Let&apos;s talk.</Headline>
-          <p className="mt-6 max-w-[32rem] text-pretty text-lg leading-relaxed text-muted-foreground">
+          <p className="max-w-[32rem] text-pretty text-lg leading-relaxed text-muted-foreground">
             Send me a message about a role or an interview, or reach me directly by email or phone.
           </p>
           <p className="mt-6 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl">
