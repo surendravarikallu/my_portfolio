@@ -147,24 +147,25 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "kitaghire",
     title: "KITAghire",
-    headline: "The college placement office, on one portal.",
+    headline: "Placements and alumni, managed in one portal.",
     summary:
-      "The training and placement portal for KITS Akshar, covering students, alumni, recruitment drives, training and reports.",
+      "A placement management and alumni portal for KITS Akshar, from recruitment drives and training to the graduates who came before.",
     cover: { src: "/covers/kitaghire.webp", alt: "KITAghire sign-in page with a list of current recruitment drives" },
     phone: { src: "/covers/kitaghire-phone.webp", alt: "KITAghire on a phone" },
-    highlight: { value: "97", label: "students placed" },
+    highlight: { value: "1,500+", label: "students it serves" },
     url: "https://kitaghire.in",
     since: "Since September 2025",
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Drizzle ORM"],
     stats: [
-      { value: "135", label: "job offers recorded" },
-      { value: "97", label: "students placed" },
-      { value: "3,000+", label: "students and staff it is built for" },
+      { value: "1,500+", label: "students it serves" },
+      { value: "24", label: "database tables behind it" },
+      { value: "3", label: "report formats: Excel, PDF and Word" },
     ],
     problem:
       "Placement records were handled by hand: who is eligible for a drive, who registered, who attended training, where alumni ended up. Each report meant collecting it all again. The office needed one place to run the whole year.",
     built: [
       "Recruitment drives with eligibility rules, registration and notifications",
+      "An alumni network that graduates can register for themselves",
       "Student and alumni records with bulk import and export",
       "Training attendance, tests and results",
       "Excel, PDF and Word reports generated from live data",
