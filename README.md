@@ -1,9 +1,9 @@
 # surendravarikallu.dev
 
-Portfolio of Surendra Varikallu. Next.js (App Router), TypeScript, Tailwind CSS and React Three Fiber.
+Portfolio of Surendra Varikallu. Next.js (App Router), TypeScript, Tailwind CSS and Three.js.
 
-The home page opens with a portrait made of 11,000 dots. Scrolling rearranges them to tell the story: building the
-whole product, making it hold up, bringing people along, and graduating in 2027. The projects come right after it.
+The home page is a dark hall that the camera flies through as you scroll. It opens with a portrait made of 11,000 dots,
+which then stream ahead to build the scene for each project.
 
 ## Commands
 
@@ -65,7 +65,8 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - Titles, figures and the request diagram play once as they arrive (`components/motion.tsx`). The HTML is always complete without them.
 - Opening a project grows its image into the case study's cover (`components/project-link.tsx`), in browsers with view transitions.
 - On phones, case studies show the phone cover and a tall crop of each clip. `focus` in `clips.ts` sets which part.
-- The story is pinned. Its text and the dots share one set of measurements in `components/3d/scroll-stage.ts`.
+- The home page is a 3D hall in `components/3d/world`. `lib/world-path.ts` turns the scroll position into a place along it,
+  and each section marks its stop with `data-world`. `data-scene-box` marks the space a scene must fit.
 - Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. On a case study the same drawing acts out the four `journey` steps in `content/projects.ts` as the page scrolls.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.

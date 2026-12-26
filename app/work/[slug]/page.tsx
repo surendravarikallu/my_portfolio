@@ -61,7 +61,7 @@ export default async function CaseStudyPage({ params }: Props) {
         <header className="mt-7 grid gap-x-16 gap-y-5 sm:mt-10 sm:gap-y-8 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
             <p className="text-lg font-medium text-signal">{project.title}</p>
-            <h1 className="mt-3 text-balance sm:mt-4 font-display text-[clamp(2.5rem,5.6vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em]">
+            <h1 className="mt-3 text-balance sm:mt-4 font-display text-[clamp(2.5rem,6vw,5.75rem)] font-extrabold leading-[0.95] tracking-[-0.035em]">
               {project.headline}
             </h1>
           </div>

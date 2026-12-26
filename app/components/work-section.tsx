@@ -1,74 +1,37 @@
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { CountUp, Headline } from "@/components/motion";
+import { CountUp } from "@/components/motion";
 import { ProjectLink } from "@/components/project-link";
 import { ProjectArt } from "@/components/project-art";
 import { caseStudies, otherProjects, type CaseStudy } from "@/content/projects";
 
-/** Phones and tablets: a tall card that pins while the next one slides over it. */
-function PhoneCard({ project }: { project: CaseStudy }) {
+/** One project per screen. It pins while its scene plays in the hall behind it. See components/3d/world. */
+function Project({ project }: { project: CaseStudy }) {
   return (
-    <li>
-      <ProjectLink
-        href={`/work/${project.slug}`}
-        className="flex h-[min(calc(100svh-10.5rem),38rem)] min-h-[29rem] flex-col overflow-hidden rounded-3xl border border-foreground/15 bg-card transition-transform duration-200 active:scale-[0.985] sm:flex-row"
-      >
-        <div className="p-6 pb-5 sm:flex sm:w-1/2 sm:flex-col sm:p-9">
-          <h3 className="flex items-center justify-between font-display text-3xl font-semibold tracking-tight">
+    <li data-world={project.slug} data-zone={project.slug} className="project">
+      <div data-pin className="project-pin">
+        <div data-scene-box data-project-image className="project-scene">
+          {/* Shown where the hall is not: weak devices, reduced motion and browsers without WebGL. */}
+          <div className="project-flat">
+            <ProjectArt slug={project.slug} />
+          </div>
+        </div>
+        <div className="project-text">
+          <h3 className="font-display text-[clamp(2.75rem,12.5vw,4.5rem)] font-black leading-[0.9] tracking-[-0.05em] lg:text-[clamp(4rem,6.6vw,7rem)]">
             {project.title}
-            <ArrowUpRight className="h-6 w-6 shrink-0 text-signal" aria-hidden="true" />
           </h3>
-          <p className="mt-2 text-pretty leading-snug text-muted-foreground sm:text-lg">{project.summary}</p>
-          <p className="mt-4 flex items-center gap-3 sm:mt-auto sm:block">
-            <span className="font-display text-5xl font-semibold leading-none tracking-[-0.04em] text-signal sm:text-7xl">
+          <p className="mt-3 max-w-[30rem] text-pretty leading-snug text-foreground/80 sm:text-lg sm:leading-relaxed lg:mt-6">
+            {project.summary}
+          </p>
+          <p className="mt-4 flex items-center gap-4 lg:mt-8 lg:gap-5">
+            <span className="font-display text-5xl font-extrabold leading-none tracking-[-0.04em] text-zone lg:text-7xl">
               <CountUp value={project.highlight.value} />
             </span>{" "}
-            <span className="max-w-[11rem] text-sm leading-snug sm:mt-2 sm:block">{project.highlight.label}</span>
+            <span className="max-w-[11rem] text-sm leading-snug sm:text-base">{project.highlight.label}</span>
           </p>
-        </div>
-        <div data-project-image className="relative min-h-0 flex-1 overflow-hidden bg-background sm:w-1/2 sm:flex-none">
-          <ProjectArt slug={project.slug} />
-        </div>
-      </ProjectLink>
-    </li>
-  );
-}
-
-/** Wide screens: one project fills the screen, then the next slides over it. */
-function Scene({ project }: { project: CaseStudy }) {
-  return (
-    <li
-      data-scene
-      className="group relative flex h-[calc(100svh-7rem)] max-h-[49rem] min-h-[34rem] flex-col overflow-hidden rounded-3xl border border-foreground/15 bg-card transition-colors duration-300 hover:border-foreground/35"
-    >
-      <div className="grid grid-cols-[1.15fr_1fr_auto] items-start gap-x-12 px-10 pb-8 pt-9">
-        <h3 className="font-display text-[clamp(3rem,5vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
-          {/* The link covers the whole scene. */}
-          <ProjectLink
-            href={`/work/${project.slug}`}
-            className="transition-colors duration-300 after:absolute after:inset-0 after:z-[5] after:rounded-3xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-ring group-hover:text-signal"
-          >
-            {project.title}
-          </ProjectLink>
-        </h3>
-        <div>
-          <p className="max-w-[28rem] text-pretty leading-relaxed text-muted-foreground">{project.summary}</p>
-          <p className="mt-3 flex items-center gap-1.5 text-sm font-medium" aria-hidden="true">
+          <ProjectLink href={`/work/${project.slug}`} className="button-primary mt-5 lg:mt-9">
             Read the case study
-            <ArrowUpRight className="h-4 w-4 text-signal transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </p>
-        </div>
-        <p className="w-48">
-          <span className="block font-display text-6xl font-semibold leading-none tracking-[-0.04em] text-signal">
-            <CountUp value={project.highlight.value} />
-          </span>{" "}
-          <span className="mt-2 block text-sm leading-snug">{project.highlight.label}</span>
-        </p>
-      </div>
-      <div data-project-image className="relative mx-10 min-h-0 flex-1 overflow-hidden rounded-t-2xl border border-b-0 border-foreground/15 bg-background">
-        <ProjectArt slug={project.slug} wide />
-        <div className="absolute bottom-0 right-[7%] top-[11%] aspect-[1/1.9] overflow-hidden rounded-t-[2rem] border-[7px] border-b-0 border-[#34332f] bg-card transition-transform duration-700 ease-out group-hover:-translate-y-3 motion-reduce:transform-none">
-          <Image src={project.phone.src} alt={project.phone.alt} fill sizes="300px" className="object-cover object-top" />
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </ProjectLink>
         </div>
       </div>
     </li>
@@ -77,28 +40,22 @@ function Scene({ project }: { project: CaseStudy }) {
 
 export default function WorkSection() {
   return (
-    <section id="work" aria-labelledby="work-title" className="section">
-      <div className="lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-12">
-        <Headline id="work-title">Selected work</Headline>
-        <p className="mt-5 max-w-[38rem] lg:mt-0 text-pretty text-lg leading-relaxed text-muted-foreground">
-          I designed and built these three on my own, guided by my college&apos;s placement officer and system
-          administrators. Each case study explains the problem and the choices I made.
-        </p>
-      </div>
-
-      <ul className="work-stack mt-9 space-y-5 lg:hidden">
+    <section id="work" aria-labelledby="work-title">
+      <h2 id="work-title" className="sr-only">
+        Selected work
+      </h2>
+      <ul>
         {caseStudies.map((project) => (
-          <PhoneCard key={project.slug} project={project} />
+          <Project key={project.slug} project={project} />
         ))}
       </ul>
 
-      <ul className="work-stack mt-12 hidden space-y-8 lg:block">
-        {caseStudies.map((project) => (
-          <Scene key={project.slug} project={project} />
-        ))}
-      </ul>
-
-      <h3 className="mt-16 font-display text-3xl lg:mt-20 font-semibold tracking-[-0.02em]">More projects</h3>
+      <div data-world="more" className="section">
+      <h3 className="section-title">More projects</h3>
+      <p className="mt-5 max-w-[38rem] text-pretty text-lg leading-relaxed text-muted-foreground">
+        I designed and built the three above on my own, guided by my college&apos;s placement officer and system
+        administrators. These are smaller projects and hackathon entries.
+      </p>
       <ul className="mt-8 border-t border-border">
         {otherProjects.map((project) => (
           <li
@@ -124,6 +81,7 @@ export default function WorkSection() {
         ))}
       </ul>
       <p className="mt-4 text-sm text-muted-foreground">Some demos sleep when unused and take up to a minute to open.</p>
+      </div>
     </section>
   );
 }

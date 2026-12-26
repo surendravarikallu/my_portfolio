@@ -18,6 +18,7 @@ export default {
         muted: { foreground: color("muted-foreground") },
         destructive: color("destructive"),
         signal: color("signal"),
+        zone: color("zone"),
         border: color("border"),
         input: color("input"),
       },

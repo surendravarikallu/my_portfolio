@@ -5,13 +5,15 @@ import ExperienceSection from "./components/experience-section";
 import Footer from "./components/footer";
 import HeroSection from "./components/hero-section";
 import Navbar from "./components/navbar";
+import { WorldCanvas } from "@/components/3d/world/WorldCanvas";
 import WorkSection from "./components/work-section";
 
 export default function Portfolio() {
   return (
     <>
       <Navbar />
-      <main id="main-content">
+      <main id="main-content" className="relative">
+        <WorldCanvas />
         <HeroSection />
         <div className="relative">
           <WorkSection />

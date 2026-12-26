@@ -4,7 +4,7 @@ import { awards, education, experience } from "@/content/profile";
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="section">
+    <section id="experience" data-world="experience" aria-labelledby="experience-title" className="section">
       <Headline id="experience-title">Experience and education</Headline>
       <ol className="mt-9 lg:mt-12">
         {[...experience, { ...education, role: education.degree, organization: education.school }].map((job, i) => (

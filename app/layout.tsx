@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google'
+import { Archivo, Inter, JetBrains_Mono } from 'next/font/google'
 import SmoothScroll from '@/components/smooth-scroll'
 import { StructuredData } from '@/components/seo/StructuredData'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-sans' })
-const display = Bricolage_Grotesque({ subsets: ['latin'], display: 'swap', variable: '--font-display' })
+// The width axis lets headlines run wide on desktop and narrower on phones. See .font-display in globals.css.
+const display = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font-display', axes: ['wdth'] })
 const mono = JetBrains_Mono({ subsets: ['latin'], display: 'swap', variable: '--font-mono', preload: false })
 
 export const viewport: Viewport = {

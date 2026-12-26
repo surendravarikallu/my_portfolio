@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { Headline } from "@/components/motion";
-import { skills } from "@/content/profile";
+import { skills, strengths } from "@/content/profile";
 
 export default function AboutSection() {
   return (
-    <section id="about" aria-labelledby="about-title" className="section">
+    <section id="about" data-world="about" aria-labelledby="about-title" className="section">
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div className="relative aspect-square max-w-md lg:sticky lg:top-24 lg:aspect-[4/5] reveal-photo overflow-hidden rounded-xl bg-card">
           <Image
@@ -27,20 +27,29 @@ export default function AboutSection() {
             </p>
             <p>
               I built it on my own, with guidance from the college&apos;s Training and Placement Officer and its system
-              administrators. I am now looking for a software, full-stack or backend role.
+              administrators.
             </p>
           </div>
 
-          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border pt-7 sm:mt-12 sm:block sm:pt-0">
-            {skills.map((skill) => (
-              <div key={skill.group} className="sm:grid sm:grid-cols-[9rem_1fr] sm:gap-1 sm:border-b sm:border-border sm:py-4">
-                <dt className="font-medium">{skill.group}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-muted-foreground sm:mt-0 sm:text-base">{skill.items}</dd>
-              </div>
+          <ul className="mt-10 border-t border-border sm:mt-12">
+            {strengths.map(({ title, body }) => (
+              <li key={title} className="grid gap-x-8 gap-y-2 border-b border-border py-5 sm:grid-cols-[1fr_1.35fr] sm:py-6">
+                <h3 className="text-balance font-display text-xl font-bold leading-tight tracking-tight">{title}</h3>
+                <p className="text-pretty leading-relaxed text-muted-foreground">{body}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
       </div>
+
+      <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-7 lg:mt-20 lg:grid-cols-4">
+        {skills.map((skill) => (
+          <div key={skill.group}>
+            <dt className="font-medium">{skill.group}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-muted-foreground sm:text-base">{skill.items}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

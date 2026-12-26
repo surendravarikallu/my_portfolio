@@ -40,11 +40,20 @@
   }
 
   .section-title {
-    @apply text-balance font-display text-[clamp(2.25rem,4.8vw,4.5rem)] font-semibold leading-none tracking-[-0.035em];
+    @apply text-balance font-display text-[clamp(2.25rem,5.4vw,5.25rem)] font-extrabold leading-[0.96] tracking-[-0.035em];
+  }
+
+  .hero-name {
+    @apply font-display text-[clamp(3.5rem,21.5vw,8.5rem)] font-black leading-[0.86] tracking-[-0.05em];
+    font-stretch: 82%;
+  }
+
+  .contact-title {
+    @apply font-display text-[clamp(3.5rem,12vw,12rem)] font-black leading-[0.88] tracking-[-0.05em];
   }
 
   .case-title {
-    @apply text-balance font-display text-3xl font-semibold leading-tight tracking-[-0.025em] sm:text-4xl;
+    @apply text-balance font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl;
   }
 
   .case-body {
@@ -64,6 +73,24 @@
   }
 }
 
+/* Headlines: normal width on phones, where room is short, and wide on larger screens. */
+@layer base {
+  .font-display {
+    font-stretch: 100%;
+  }
+  @media (min-width: 1024px) {
+    .font-display {
+      font-stretch: 118%;
+    }
+  }
+}
+@media (min-width: 1024px) {
+  .hero-name {
+    font-size: min(13.6vw, 23svh, 14.5rem);
+    font-stretch: 125%;
+  }
+}
+
 /* Scroll-driven effects run in the browser's compositor, without JavaScript.
    Browsers without support, and people who prefer less motion, see everything at once. */
 @media (prefers-reduced-motion: no-preference) {
@@ -73,6 +100,7 @@
   }
   [data-hero-text] > h1 {
     animation-name: lift;
+    animation-delay: 0s;
   }
   [data-hero-text] > :nth-child(2) {
     animation-delay: 0.08s;
@@ -82,22 +110,6 @@
   }
   [data-hero-text] > :nth-child(4) {
     animation-delay: 0.24s;
-  }
-
-  [data-story-text] > * {
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  [data-story-text] > :nth-child(2) {
-    transition-delay: 0.07s;
-  }
-  [data-story-text] > :nth-child(3) {
-    transition-delay: 0.14s;
-  }
-  [data-story-text][data-state="next"]:not(:focus-within) > * {
-    transform: translateY(1.75rem);
-  }
-  [data-story-text][data-state="past"]:not(:focus-within) > * {
-    transform: translateY(-1.25rem);
   }
 
   .menu a {
@@ -211,18 +223,6 @@
   }
 }
 
-@keyframes sink {
-  to {
-    transform: scale(0.93);
-  }
-}
-
-@keyframes darken {
-  to {
-    opacity: 0.75;
-  }
-}
-
 @keyframes draw {
   from {
     transform: scaleX(0);
@@ -271,72 +271,114 @@ html:has(.menu[open]) {
   overflow: hidden;
 }
 
-/* Projects pile up as you scroll, wherever a whole one fits on the screen. */
-@media (min-height: 660px) {
-  .work-stack > li {
-    position: sticky;
-    top: calc(4.75rem + var(--i, 0) * 0.625rem);
-  }
-  .work-stack > :nth-child(2) {
-    --i: 1;
-  }
-  .work-stack > :nth-child(3) {
-    --i: 2;
-  }
+/* Each project fills the screen and pins while its 3D scene plays. The text and the scene never share the same space. */
+[data-zone] {
+  --zone: var(--signal);
+}
+[data-zone="skillnox-ai"] {
+  --zone: 249 100% 78%;
+}
+[data-zone="skillnox"] {
+  --zone: 153 62% 56%;
+}
+[data-zone="kitaghire"] {
+  --zone: 36 100% 62%;
+}
+.project-pin {
+  isolation: isolate;
+  position: relative;
+  margin-inline: auto;
+  max-width: 1400px;
+  padding: 4.75rem 1.25rem 6.25rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.project-scene {
+  position: relative;
+  flex: 1;
+  min-height: 15rem;
+}
+.project-text {
+  position: relative;
+  padding-top: 1rem;
+}
+/* Keeps the hall's lights quiet behind the words. */
+[data-hall] .project-text::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2rem -2rem -7rem;
+  background: linear-gradient(transparent, hsl(var(--background) / 0.86) 5rem);
 }
 
-/* The project underneath sinks back into the dark as the next one arrives. */
-@media (min-height: 660px) and (prefers-reduced-motion: no-preference) {
-  @supports (timeline-scope: --second) {
-    .work-stack {
-      timeline-scope: --second, --third;
-    }
-    .work-stack > :nth-child(2) {
-      view-timeline: --second;
-    }
-    .work-stack > :nth-child(3) {
-      view-timeline: --third;
-    }
-    .work-stack > li {
-      transform-origin: top;
-    }
-    .work-stack > li::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 6;
-      border-radius: 1.5rem;
-      background: hsl(var(--background));
-      opacity: 0;
-      pointer-events: none;
-    }
-    .work-stack > :nth-child(1),
-    .work-stack > :nth-child(1)::before {
-      animation-timeline: --second;
-    }
-    .work-stack > :nth-child(2),
-    .work-stack > :nth-child(2)::before {
-      animation-timeline: --third;
-    }
-    .work-stack > :not(:last-child) {
-      animation-name: sink;
-    }
-    .work-stack > :not(:last-child)::before {
-      animation-name: darken;
-    }
-    .work-stack > :not(:last-child),
-    .work-stack > :not(:last-child)::before {
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      /* From the moment the next card touches this one until it has covered it. */
-      animation-range: cover max(5rem, 100svh - 43.5rem) cover calc(100svh - 5.5rem);
-    }
-    @media (min-width: 1024px) {
-      .work-stack > :not(:last-child),
-      .work-stack > :not(:last-child)::before {
-        animation-range-start: cover max(1.5rem, 100svh - 54.5rem);
-      }
-    }
+.project-flat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid hsl(var(--foreground) / 0.15);
+  background: hsl(var(--background));
+}
+[data-hall] .project-flat {
+  display: none;
+}
+@media (min-width: 640px) {
+  .project-pin {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .project-pin {
+    padding: 5.5rem 3rem 3rem;
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  .project-scene {
+    align-self: stretch;
+  }
+  .project-text {
+    width: 46%;
+    padding: 0;
+  }
+  [data-hall] .project-text::before {
+    inset: -12rem -4rem -12rem -14rem;
+    background: radial-gradient(closest-side, hsl(var(--background) / 0.88) 45%, transparent);
+  }
+}
+/* Small phones: the scene gives way so the button stays above the bottom bar. */
+@media (max-height: 700px) and (max-width: 1023px) {
+  .project-pin {
+    padding-bottom: 5.25rem;
+  }
+  .project-scene {
+    min-height: 9rem;
+  }
+}
+/* Phones held sideways: side by side, as on wide screens. */
+@media (min-width: 560px) and (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
+  .project-pin {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  .project-scene {
+    align-self: stretch;
+  }
+  .project-text {
+    width: 52%;
+  }
+  .project-text h3 {
+    font-size: 2.75rem;
+  }
+}
+@media (min-height: 600px) {
+  [data-hall] .project {
+    height: 190svh;
+  }
+  [data-hall] .project-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
   }
 }
 
@@ -360,30 +402,16 @@ html.lenis body {
   }
 }
 
-/* On short screens the hero fills more of the page, so the story starts later to stay clear of it. */
-@media (max-height: 600px) {
-  [data-story] {
-    margin-top: -10svh;
-  }
-}
-
 /* Phones held sideways: text on the left, dots on the right. Matches isBeside in portrait-place.ts. */
 @media (min-width: 560px) and (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
-  [data-hero-text],
-  [data-story-text] {
+  [data-hero-text] {
     max-width: 50vw;
-  }
-  [data-story] {
-    margin-top: 0;
   }
   [data-hero-text] {
     margin-top: -1.25rem;
   }
   [data-hero-text] h1 {
-    font-size: 2.5rem;
-  }
-  [data-story-text] {
-    top: 5.25rem;
+    font-size: 3.25rem;
   }
 }
 

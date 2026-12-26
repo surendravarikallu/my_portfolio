@@ -31,10 +31,10 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section min-h-[100svh] !pb-[30svh]">
+    <section id="contact" data-world="contact" aria-labelledby="contact-title" className="section min-h-[100svh] !pb-[30svh]">
       <Headline
         id="contact-title"
-        className="max-w-[9ch] font-display text-[clamp(3.75rem,11vw,10rem)] font-semibold leading-[0.92] tracking-[-0.05em]"
+        className="contact-title"
       >
         Hiring? Let&apos;s talk.
       </Headline>
