@@ -28,21 +28,20 @@ export function WorldCanvas() {
 
   useEffect(() => {
     if (!wanted || portrait) return;
-    const stop = new AbortController();
+    let stopped = false;
     const start = async () => {
       try {
-        const response = await fetch("/portrait.bin", { signal: stop.signal });
-        if (!response.ok) return;
-        const dots = new Uint16Array(await response.arrayBuffer());
+        // Usually the page has the dots already. See components/early-portrait.tsx.
+        const early = (window as { __portrait?: Promise<ArrayBuffer> }).__portrait;
+        const data = await (early ?? fetch("/portrait.bin?v=1").then((response) => (response.ok ? response.arrayBuffer() : Promise.reject())));
         await document.fonts.ready;
-        if (!stop.signal.aborted) setPortrait(dots);
+        if (!stopped) setPortrait(new Uint16Array(data));
       } catch {
         // The page is complete without the visual.
       }
     };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true, signal: stop.signal });
-    return () => stop.abort();
+    start();
+    return () => void (stopped = true);
   }, [wanted, portrait]);
 
   useEffect(() => {
@@ -57,6 +56,7 @@ export function WorldCanvas() {
     const root = document.documentElement;
     const end = () => {
       delete root.dataset.hall;
+      delete root.dataset.drawn;
       world.current?.dispose();
       world.current = null;
     };
@@ -69,6 +69,8 @@ export function WorldCanvas() {
           shade: shade.current,
           portrait,
           startLevel: graphics === "software" ? 2 : 0,
+          drawn: Boolean(document.querySelector<HTMLElement>("[data-early]")?.style.opacity),
+          onReady: () => (root.dataset.drawn = ""),
           onLost: () => {
             end();
             setFlat(true);
@@ -107,7 +109,7 @@ export function WorldCanvas() {
   }
   return (
     <div className="hall pointer-events-none fixed inset-x-0 top-0 h-[100lvh]" aria-hidden="true">
-      <canvas ref={canvas} className="h-full w-full opacity-0 transition-opacity duration-700" />
+      <canvas ref={canvas} className="h-full w-full opacity-0 transition-opacity duration-500" />
       <div ref={shade} className="absolute inset-0 bg-background opacity-0" />
     </div>
   );

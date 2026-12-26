@@ -2,13 +2,13 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CountUp } from "@/components/motion";
 import { ProjectRail } from "@/components/project-rail";
+import { ProjectStack } from "@/components/project-stack";
 import { ProjectArt } from "@/components/project-art";
 import { caseStudies, type CaseStudy } from "@/content/projects";
 
-/** One project per screen. It pins while its scene plays in the hall behind it. See components/3d/world. */
+/** One project per screen, while its scene plays in the hall behind it. See components/3d/world. */
 function Project({ project }: { project: CaseStudy }) {
   return (
-    <li data-world={project.slug} data-zone={project.slug} className="project">
       <div data-pin className="project-pin">
         <div data-scene-box className="project-scene">
           {/* Shown where the hall is not: weak devices, reduced motion and browsers without WebGL. */}
@@ -35,7 +35,6 @@ function Project({ project }: { project: CaseStudy }) {
           </Link>
         </div>
       </div>
-    </li>
   );
 }
 
@@ -45,11 +44,7 @@ export default function WorkSection() {
       <h2 id="work-title" className="sr-only">
         Selected work
       </h2>
-      <ul>
-        {caseStudies.map((project) => (
-          <Project key={project.slug} project={project} />
-        ))}
-      </ul>
+      <ProjectStack items={caseStudies.map((project) => ({ slug: project.slug, content: <Project project={project} /> }))} />
 
       <ProjectRail />
     </section>

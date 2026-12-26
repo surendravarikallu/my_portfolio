@@ -65,13 +65,13 @@ export function examHall(shared: Shared, defines: Record<string, unknown>) {
   // Position and height of each block, shared with the dots that land on them.
   const blocks = Array.from({ length: BLOCKS }, (_, i) => new Vector2((i - 2) * 1.6, 1));
   const matrix = new Matrix4();
-  const update = (time: number, dt: number) => {
+  const update = (time: number, dt: number, act: number) => {
     const scores = blocks.map((_, i) => 2.5 + Math.sin(time * (0.23 + i * 0.05) + i * 2.1) * 1.15 + Math.sin(time * 0.11 + i * 4.4) * 0.6);
     blocks.forEach((block, i) => {
       const place = scores.filter((score) => score > scores[i]).length;
       const ease = 1 - Math.exp(-dt * 3);
       block.x += ((place - 2) * 1.6 - block.x) * ease;
-      block.y += (Math.max(scores[i], 0.5) - block.y) * ease;
+      block.y += (Math.max(scores[i], 0.5) * (0.12 + 0.88 * Math.min(act * 1.4, 1)) - block.y) * ease;
       // A block that changes place steps round the others instead of passing through them.
       const aside = Math.sin(Math.min(Math.abs(block.x - (place - 2) * 1.6) / 1.6, 1) * Math.PI) * (i % 2 ? 0.9 : -0.9);
       matrix.makeScale(1.15, block.y, 0.8).setPosition(x + block.x, FLOOR + block.y / 2, z - 2.6 + aside);

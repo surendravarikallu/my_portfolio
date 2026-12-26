@@ -172,7 +172,7 @@ export const caseStudies: CaseStudy[] = [
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Drizzle ORM"],
     stats: [
       { value: "1,500+", label: "students it serves" },
-      { value: "24", label: "database tables behind it" },
+      { value: "23", label: "database tables behind it" },
       { value: "3", label: "report formats: Excel, PDF and Word" },
     ],
     journey: [

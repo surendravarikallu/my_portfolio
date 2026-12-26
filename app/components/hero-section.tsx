@@ -1,3 +1,4 @@
+import { EarlyPortrait } from "@/components/early-portrait";
 import { ArrowDown, Download } from "lucide-react";
 
 /**
@@ -33,6 +34,7 @@ export default function HeroSection() {
           </a>
         </div>
       </div>
+      <EarlyPortrait />
     </section>
   );
 }

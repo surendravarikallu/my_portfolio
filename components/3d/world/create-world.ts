@@ -5,6 +5,7 @@ import {
   CatmullRomCurve3,
   Color,
   IcosahedronGeometry,
+  InstancedBufferAttribute,
   InstancedMesh,
   type IUniform,
   Matrix4,
@@ -26,7 +27,8 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { live } from "@/lib/live";
 import { holds, reading, STOPS, travel } from "@/lib/world-path";
 import { createSpeedCheck, qualities } from "../quality";
-import { FLOOR, frames, places, type Shot } from "./places";
+import { HOLD } from "@/lib/tour";
+import { FLOOR, frames, isHome, places, type Shot } from "./places";
 import { beams, examHall, gates, portal, TOWERS, towerAt } from "./props";
 import * as glsl from "./shaders";
 
@@ -35,10 +37,16 @@ const PORTRAIT_SIZE = places.portrait.size[0];
 /** Only the nearest lights are added up, to keep phones fast. */
 const LAMPS = 5;
 const END = places.contact.target[2];
-const defines = { LAMPS, FLOOR: FLOOR.toFixed(2) };
+const defines = {
+  LAMPS,
+  FLOOR: FLOOR.toFixed(2),
+  EXAM_Z: `(${places.skillnox.target[2].toFixed(2)})`,
+  PORTAL: `vec2(${places.kitaghire.target[0].toFixed(2)}, ${places.kitaghire.target[2].toFixed(2)})`,
+};
 
 /** Colours are mixed in the shaders exactly as they appear on screen. */
 const plain = (hex: string) => new Color(hex).convertLinearToSRGB();
+const fog = plain(FOG);
 
 // Seeded so the dots look the same on every visit.
 function seeded(seed: number) {
@@ -84,11 +92,15 @@ interface Options {
   shade: HTMLElement;
   portrait: Uint16Array;
   startLevel: number;
+  /** The portrait is already on the screen, drawn by the page itself. */
+  drawn: boolean;
+  /** Called once the hall is on the screen. */
+  onReady: () => void;
   onLost: () => void;
 }
 
 /** Builds the hall and moves the camera through it as the page scrolls. */
-export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Options): World {
+export function createWorld({ canvas, shade, portrait, startLevel, drawn, onReady, onLost }: Options): World {
   const renderer = new WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, alpha: false, stencil: false });
   const scene = new Scene();
   scene.background = new Color(FOG);
@@ -98,6 +110,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     uTime: { value: 0 },
     uFog: { value: plain(FOG) },
     uWake: { value: 0 },
+    uAct: { value: new Vector3() },
     uLamps: { value: Array.from({ length: LAMPS }, () => new Vector3()) },
     uLights: { value: Array.from({ length: LAMPS }, () => new Vector3()) },
   };
@@ -178,6 +191,23 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   const timeline = beams(shared, defines, walk + 9, walk - 27);
   scene.add(exam.mesh, network, tunnel, timeline);
 
+  const rushing = { value: 0 };
+  const streaks = new InstancedMesh(
+    new BoxGeometry(1, 1, 1),
+    new ShaderMaterial({
+      uniforms: { uRush: rushing, uTime: shared.uTime, uTint: { value: accent } },
+      vertexShader: glsl.streakVertex,
+      fragmentShader: glsl.streakFragment,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    }),
+    110
+  );
+  streaks.geometry.setAttribute("aSeed", new InstancedBufferAttribute(Float32Array.from({ length: 440 }, seeded(77)), 4));
+  streaks.frustumCulled = false;
+  scene.add(streaks);
+
   const rise = { value: 0 };
   const sun = new Mesh(
     new PlaneGeometry(64, 64),
@@ -210,7 +240,9 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   const dotUniforms = {
     uTime: shared.uTime,
     uVoice: voice,
-    uIntro: { value: 0 },
+    // The page has already drawn the portrait by now, so the dots start in place.
+    uIntro: { value: drawn ? 1 : 0 },
+    uAct: shared.uAct,
     uTravel: { value: 0 },
     uPixelRatio: { value: 1 },
     uLens: { value: 1000 },
@@ -307,7 +339,17 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
 
     const screen = window.innerHeight;
     const sections = shots.map(({ section, slice }) => {
-      const box = document.querySelector(section)?.getBoundingClientRect();
+      const element = document.querySelector(section);
+      const box = element?.getBoundingClientRect();
+      // The main projects share one pinned screen, and each has an equal part of its scroll distance.
+      const stack = element?.closest<HTMLElement>("[data-stack]");
+      const pin = stack?.querySelector<HTMLElement>("[data-pin]");
+      if (stack && pin && getComputedStyle(pin).position === "sticky") {
+        const items = [...pin.children];
+        const part = (stack.offsetHeight - pin.offsetHeight) / items.length;
+        const start = stack.getBoundingClientRect().top + window.scrollY + part * items.indexOf(element!);
+        return { top: start + screen * 0.12, bottom: start + part * HOLD + screen * 0.95 };
+      }
       const top = (box?.top ?? 0) + window.scrollY;
       const bottom = (box?.bottom ?? 0) + window.scrollY;
       if (!slice) return { top, bottom };
@@ -326,6 +368,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   let speed = 0;
   let wake = 0;
   let shown = false;
+  let ready = false;
 
   const draw = (dt: number) => {
     if (!stops.length) return;
@@ -393,6 +436,13 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
       score = blend(old.score, score);
       dim = blend(old.dim, dim);
     }
+    // On the home page a scene plays as its section is scrolled. A case study shows it complete.
+    for (let i = 1; i <= 3; i++) {
+      const played = Math.min(Math.max((progress - i + 0.3) / 0.26, 0), 1) * 0.3 + reading(progress, i, last) * 0.7;
+      const goalAct = isHome(shots) ? played : 1;
+      const now = shared.uAct.value.getComponent(i - 1);
+      shared.uAct.value.setComponent(i - 1, jump ? goalAct : now + (goalAct - now) * (1 - Math.exp(-dt * 6)));
+    }
     seen.look.copy(look);
     seen.shift.set(shift.x, shift.y);
     Object.assign(seen, { form, score, dim });
@@ -407,6 +457,15 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     // Moving fast widens the view and tips it a little.
     const rush = Math.min(Math.abs(speed) / 2.2, 1) * (form > 0.02 ? 1 : 0);
     camera.fov = fov + rush * 13;
+    // Between the projects the whole hall fills with the next colour, and light streaks past.
+    const between = isHome(shots) && form < 4 ? Math.sin((form % 1) * Math.PI) ** 2 : 0;
+    const streaking = Math.min(rush * 1.1 + between * 0.35, 1) * (form > 0.15 && form < STOPS.length - 1.6 ? 1 : 0);
+    rushing.value += (streaking - rushing.value) * (1 - Math.exp(-dt * 6));
+    streaks.visible = rushing.value > 0.01;
+    shared.uFog.value.copy(fog).lerp(accent, between * 0.13);
+    (scene.background as Color).copy(shared.uFog.value).convertSRGBToLinear();
+    live.form = form;
+    live.rush = Math.max(rush, between * 0.3);
     camera.up.set(Math.sin(rush * Math.sign(speed) * 0.05 * Math.sin(form * Math.PI)), 1, 0);
     camera.lookAt(look);
     camera.setViewOffset(width, height, shift.x, shift.y, width, height);
@@ -433,7 +492,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     haloPower.value = 0.5 * grown;
     // Scenes far from the camera are not drawn.
     exam.mesh.visible = Math.abs(z - places.skillnox.target[2]) < 42;
-    if (exam.mesh.visible) exam.update(time, dt);
+    if (exam.mesh.visible) exam.update(time, dt, shared.uAct.value.y);
     network.visible = Math.abs(z - places.kitaghire.target[2]) < 42;
     tunnel.visible = z < more + 55 && form > 3.2 && form < 4.55;
     timeline.visible = z < walk + 50 && form > 5.3 && form < 6.7;
@@ -447,6 +506,11 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     sun.position.set(0, -8 + 9.6 * rise.value, END - 40);
     shade.style.opacity = dim.toFixed(3);
     renderer.render(scene, camera);
+    if (!ready) {
+      ready = true;
+      canvas.style.opacity = "1";
+      onReady();
+    }
   };
 
   const check = createSpeedCheck((average) => {
@@ -477,6 +541,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   const onEnd = (event: PointerEvent) => event.pointerType !== "mouse" && pointer.set(10, 10);
   const onDown = (event: PointerEvent) => {
     onMove(event);
+    live.taps++;
     dotUniforms.uTap.value.set(pointer.x, pointer.y, 0);
     ray.set(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position);
     if (ray.y > -0.001) return;
@@ -510,7 +575,8 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   return {
     show(next) {
       shown = Boolean(next);
-      canvas.style.opacity = next ? "1" : "0";
+      if (!next) canvas.style.opacity = "0";
+      else if (ready) canvas.style.opacity = "1";
       if (!next || next === shots) return;
       const flying = shots.length > 0 && last > 0 && performance.now() - last < 1000;
       if (flying) {

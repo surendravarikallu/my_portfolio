@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FileText, LayoutGrid, Mail, Menu, X } from "lucide-react";
+import { SoundButton } from "@/components/sound-button";
 import { contact } from "@/content/profile";
 
 const links = [
@@ -80,7 +81,7 @@ export default function Navbar() {
             SV
           </a>
 
-          <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+          <nav aria-label="Main" className="ml-auto hidden items-center gap-6 md:flex lg:gap-8">
             {links.map((link) => (
               <a
                 key={link.name}
@@ -103,6 +104,8 @@ export default function Navbar() {
             </a>
           </nav>
 
+          <div className="flex items-center gap-1 md:ml-2">
+          <SoundButton />
           <button
             type="button"
             onClick={() => menu.current?.showModal()}
@@ -112,6 +115,7 @@ export default function Navbar() {
           >
             <Menu size={22} aria-hidden="true" />
           </button>
+          </div>
         </div>
         <span ref={progress} aria-hidden="true" className="scroll-progress absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-signal" />
       </header>

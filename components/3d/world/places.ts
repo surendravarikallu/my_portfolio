@@ -105,6 +105,9 @@ export interface Frame {
   unit: number;
 }
 
+/** Whether the shots belong to the home page, where scrolling plays the scenes. */
+export const isHome = (shots: Shot[]) => shots === home;
+
 /** Reads from the page where each scene goes, so the page's own layout decides, at every screen size. */
 export function frames(shots: Shot[], width: number, height: number): Frame[] {
   return shots.map(({ size: [wide, tall], section, box: selector }) => {

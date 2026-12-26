@@ -5,6 +5,7 @@ const hall = /* glsl */ `
   uniform vec3 uLamps[LAMPS];
   uniform vec3 uLights[LAMPS];
   uniform float uWake; // how far down the hall the lights have come on
+  uniform vec3 uAct; // how far each of the three project scenes has played, driven by scrolling
 
   // Where the line of light runs along the floor.
   float lineAt(float z) {
@@ -206,9 +207,11 @@ export const propFragment = /* glsl */ `
     vec2 face = abs(n.x) > abs(n.z) ? vec2(vLocal.z * vSize.z, vLocal.y * vSize.y) : vec2(vLocal.x * vSize.x, vLocal.y * vSize.y);
 
     if (vKind.x > 0.5 && vKind.x < 1.5) {
-      // Every screen lights up within a second of the others, stays on for the exam, then goes dark.
+      // Screens switch on row by row, from the front, as the section is scrolled.
       float t = fract(uTime / 14.0);
-      float on = smoothstep(vKind.y * 0.07, vKind.y * 0.07 + 0.015, t) * smoothstep(1.0, 0.95, t + vKind.y * 0.03);
+      float row = (EXAM_Z + 4.65 - vPos.z) / 1.55;
+      float turn = row * 0.17 + vKind.y * 0.12;
+      float on = smoothstep(turn, turn + 0.05, uAct.y);
       float front = step(0.9, n.z);
       vec2 uv = vLocal.xy + 0.5;
       float line = floor(uv.y * 7.0);
@@ -230,6 +233,8 @@ export const propFragment = /* glsl */ `
       float pane = step(0.22, in1.x) * step(in1.x, 0.78) * step(0.25, in1.y) * step(in1.y, 0.75);
       float lamp = hash(id + vKind.y * 37.0 + n.xz * 5.0);
       float glow = step(0.5, lamp) * (0.45 + 0.55 * sin(uTime * 0.5 + lamp * 60.0) * 0.5 + 0.2);
+      // The offices light up from the ground as students reach them.
+      glow *= smoothstep(vLocal.y + 0.35, vLocal.y + 0.5, uAct.z * 1.9 - 0.4);
       color += light * pane * glow * 0.75 * (1.0 - up);
       color += light * smoothstep(0.05, 0.0, vSize.y * (0.5 - vLocal.y)) * 0.7;
     } else if (vKind.x > 4.5 && vKind.x < 5.5) {
@@ -243,7 +248,8 @@ export const propFragment = /* glsl */ `
       color = mix(vec3(0.05, 0.045, 0.04), mix(vec3(1.0, 0.36, 0.16), vec3(1.0, 0.86, 0.74), 0.35), climb * reached);
     } else if (vKind.x > 3.5) {
       float edge = smoothstep(0.035, 0.0, vSize.z * (0.5 - abs(vLocal.z)));
-      color += light * (edge * 0.7 + 0.08) * up;
+      float built = smoothstep(0.0, 0.35, uAct.z * 5.2 - distance(vPos.xz, PORTAL));
+      color += light * (edge * 0.7 + 0.08) * up * built;
     }
     gl_FragColor = vec4(fogged(min(color, 1.0), distance(vPos, cameraPosition)) + grain(gl_FragCoord.xy), 1.0);
   }
@@ -363,6 +369,7 @@ export const dotsVertex = /* glsl */ `
   uniform float uSea;
   uniform float uScore; // the orb's sound becomes a scorecard
   uniform float uSkill; // which group of skills is being read
+  uniform vec3 uAct;
   uniform vec3 uCore;
   uniform vec3 uHelix;
   uniform float uEnd;
@@ -384,12 +391,16 @@ export const dotsVertex = /* glsl */ `
     float sweep = mix(-4.0, 7.0, fract(uTime * 0.125 + 0.45));
     float shine = smoothstep(0.75, 0.0, abs(aPortrait.x + aPortrait.y * 0.45 - sweep));
     float twinkle = 0.9 + 0.1 * sin(uTime * 1.1 + aSeed.x * TAU);
+    // Leaving the first screen, the portrait bursts open and the camera flies through it.
+    float burst = smoothstep(0.05, 0.42, uTravel);
+    portrait.xy *= 1.0 + burst * (0.5 + aSeed.w * 2.2);
+    portrait.z += burst * (aSeed.z * 20.0 - 13.0);
     float portraitAlpha = min(mix(0.3, 1.0, tone) * twinkle * (1.0 + shine * 0.7), 1.0);
 
     // 1: sound spreading out around the orb.
     float ring = floor(aSeed.y * 9.0);
     float angle = aSeed.x * TAU + uTime * 0.05 * (1.0 - ring * 0.08);
-    float out1 = 2.15 + ring * 0.24 + (aSeed.z - 0.5) * 0.05;
+    float out1 = 2.15 + ring * mix(0.06, 0.24, uAct.x) + (aSeed.z - 0.5) * 0.05;
     float voice = sin(angle * 5.0 + uTime * 1.4) * 0.5 + sin(angle * 13.0 - uTime * 3.1 + ring * 0.7) * 0.5 * uVoice;
     float swell = voice * mix(0.34, 0.05, ring / 8.0);
     vec3 sound = uOrb + vec3(cos(angle) * out1, swell, sin(angle) * out1);
@@ -419,7 +430,8 @@ export const dotsVertex = /* glsl */ `
     exam += (vec3(aSeed.w, aSeed.z, fract(aSeed.w * 7.0)) - 0.5) * vec3(0.12, 0.08, 0.12);
     float used = step(aSeed.z, 0.62);
     float examHeat = smoothstep(0.25, 0.9, going);
-    float examAlpha = used * smoothstep(0.0, 0.12, going) * smoothstep(1.0, 0.94, going) * mix(0.3, 0.95, pow(fract(aSeed.y * 5.0), 3.0));
+    float started = smoothstep(0.0, 0.12, uAct.y - (3.0 - floor(which / 5.0)) * 0.17);
+    float examAlpha = used * started * smoothstep(0.0, 0.12, going) * smoothstep(1.0, 0.94, going) * mix(0.3, 0.95, pow(fract(aSeed.y * 5.0), 3.0));
 
     // 3: students wait in the middle, cross to a company, and join the ring of alumni.
     float part = fract(aSeed.x * 9.0);
@@ -438,7 +450,7 @@ export const dotsVertex = /* glsl */ `
     vec3 alumni = vec3(cos(around) * wide, 2.5 + sin(around * 3.0 + uTime * 0.5) * 0.12 + (aSeed.y - 0.5) * 0.16, sin(around) * wide * 0.72);
     vec3 network = uPortal + (part < 0.3 ? wait : part < 0.62 ? cross1 : alumni);
     float networkHeat = part < 0.3 ? 0.0 : part < 0.62 ? smoothstep(0.1, 0.9, walk) : 0.75;
-    float networkAlpha = part < 0.3 ? 0.9 : part < 0.62 ? smoothstep(0.0, 0.1, walk) * smoothstep(1.0, 0.92, walk) : mix(0.35, 0.9, aSeed.w);
+    float networkAlpha = part < 0.3 ? 0.9 : part < 0.62 ? smoothstep(0.0, 0.1, walk) * smoothstep(1.0, 0.92, walk) * smoothstep(walk, walk + 0.08, uAct.z * 1.5) : mix(0.35, 0.9, aSeed.w) * smoothstep(aSeed.z * 0.6 + 0.35, aSeed.z * 0.6 + 0.4, uAct.z * 1.05);
 
     // 5: skills as rings turning around one centre. The group being read lights up and swings out.
     float ringId = floor(aSeed.x * 8.0);
@@ -483,7 +495,7 @@ export const dotsVertex = /* glsl */ `
     float dustAlpha = step(0.94, aSeed.w) * 0.42;
 
     float late = aSeed.w * 0.35;
-    float t1 = smoothstep(0.1 + late * 0.5, 0.78 + late * 0.45, uTravel);
+    float t1 = smoothstep(0.34 + late * 0.4, 0.8 + late * 0.45, uTravel);
     float t2 = smoothstep(1.1 + late * 0.5, 1.78 + late * 0.45, uTravel);
     float t3 = smoothstep(2.1 + late * 0.5, 2.78 + late * 0.45, uTravel);
     float t4 = smoothstep(3.1 + late * 0.5, 3.6 + late, uTravel);
@@ -516,7 +528,7 @@ export const dotsVertex = /* glsl */ `
     float size = mix(mix(0.011, 0.021, tone), mix(0.02, 0.036, soundHeat), t1);
     size = mix(mix(mix(size, 0.04, t2), 0.045, t3), 0.035, t4);
     size = mix(mix(mix(mix(mix(size, mix(0.026, 0.044, chosen), t5), 0.035, t6), 0.042, t7), 0.035, t8), mix(0.05, 0.12, row), t9) * unit;
-    gl_PointSize = clamp(size * uDotScale, 1.0, 11.0) * uPixelRatio;
+    gl_PointSize = clamp(size * uDotScale, 1.0, mix(11.0, 20.0, burst * (1.0 - t1))) * uPixelRatio;
     vHeat = mix(mix(mix((1.0 - uIntro) * step(0.6, aSeed.w), soundHeat, t1), examHeat, t2), networkHeat, t3);
     vHeat = mix(mix(mix(mix(mix(mix(vHeat, 0.25, t4), chosen, t5), 0.25, t6), helixHeat, t7), 0.25, t8), seaHeat, t9);
     vHeat = max(vHeat, air * step(0.55, aSeed.x));
@@ -539,5 +551,36 @@ export const dotsFragment = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float disc = 1.0 - smoothstep(0.36, 0.5, d);
     gl_FragColor = vec4(mix(vec3(0.937, 0.914, 0.867), uAccent, vHeat), disc * vAlpha);
+  }
+`;
+
+/** Streaks of light that rush past while the camera travels between scenes. */
+export const streakVertex = /* glsl */ `
+  attribute vec4 aSeed;
+  uniform float uRush;
+  uniform float uTime;
+  varying float vFade;
+  varying float vAlong;
+  void main() {
+    float angle = aSeed.x * 6.28318;
+    float reach = mix(2.6, 7.4, aSeed.y);
+    vec3 at = vec3(cos(angle) * reach, sin(angle) * reach * 0.62 + 0.8, 0.0);
+    // They wrap around the camera, so a few are enough.
+    at.z = cameraPosition.z - 3.0 - mod(aSeed.z * 46.0 + cameraPosition.z * 0.6 - uTime * 3.0, 46.0);
+    vec3 pos = at + position * vec3(0.022, 0.022, 0.4 + uRush * (4.0 + aSeed.w * 8.0));
+    gl_Position = projectionMatrix * viewMatrix * vec4(pos, 1.0);
+    float d = cameraPosition.z - at.z;
+    vFade = uRush * smoothstep(3.0, 8.0, d) * smoothstep(48.0, 26.0, d) * (0.35 + aSeed.w * 0.65);
+    vAlong = position.z + 0.5;
+    if (vFade < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }
+`;
+
+export const streakFragment = /* glsl */ `
+  uniform vec3 uTint;
+  varying float vFade;
+  varying float vAlong;
+  void main() {
+    gl_FragColor = vec4(mix(uTint, vec3(1.0), 0.35), vFade * sin(vAlong * 3.14159) * 0.75);
   }
 `;

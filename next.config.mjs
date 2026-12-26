@@ -21,6 +21,11 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
       },
       {
+        // The dots of the portrait. The address carries a version, so it can be kept for good.
+        source: '/portrait.bin',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/:all*(svg|jpg|jpeg|png|webp|avif|ico)',
         headers: [
           {

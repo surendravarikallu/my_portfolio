@@ -386,12 +386,33 @@ html:has(.menu[open]) {
 }
 /* The height is set before the hall loads, so the page never moves under the reader. data-flat means no hall is coming. */
 @media (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  html:not([data-flat]) .project {
-    height: 160svh;
-  }
-  @media (min-width: 1024px) {
-    html:not([data-flat]) .project {
-      height: 190svh;
+  html:not([data-flat]) {
+    .projects {
+      height: 460svh;
+    }
+    .projects-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+    .project {
+      position: absolute;
+      inset: 0;
+    }
+    /* The words stay where they are and fade, so nothing slides over the scene. */
+    .project .project-text {
+      transition: opacity 0.45s ease-out, translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .project[data-on="false"] {
+      pointer-events: none;
+    }
+    .project[data-on="false"] .project-text {
+      opacity: 0;
+      translate: 0 1.75rem;
+      transition-duration: 0.25s, 0.25s;
+    }
+    .projects + .rail {
+      margin-top: -60svh;
     }
   }
   html:not([data-flat]) .project-pin {
@@ -407,8 +428,14 @@ html.lenis body {
   height: auto;
 }
 
-.lenis-stopped {
+.lenis-stopped:not([data-touring]) {
   overflow: hidden;
+}
+/* Ends the page's own momentum while a fast scroll tours the projects. */
+@media (pointer: coarse) {
+  html[data-touring] {
+    overflow: hidden;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -439,12 +466,12 @@ html.lenis body {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 -100vw -2rem;
-  background: linear-gradient(transparent, hsl(var(--background) / 0.9) 6rem);
+  inset: 0 -100vw -7rem;
+  background: linear-gradient(transparent, hsl(var(--background) / 0.9) 6rem calc(100% - 7rem), transparent);
 }
 @media (min-width: 1024px) {
   [data-hall] .rail-head::before {
-    inset: -8rem 0 -3rem;
+    inset: -5.5rem 0 -3rem;
   }
   .hero [data-hero-text]::before {
     display: none;
@@ -625,8 +652,8 @@ html.lenis body {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -8rem 0 -4rem;
-  background: linear-gradient(hsl(var(--background) / 0.86) 65%, transparent);
+  inset: -4.25rem 0 -4rem;
+  background: linear-gradient(transparent, hsl(var(--background) / 0.86) 4rem calc(100% - 5rem), transparent);
 }
 
 [data-hall] :is(.journey-text, .skills-text)::before {
@@ -663,7 +690,7 @@ html.lenis body {
       height: 100svh;
     }
     .rail {
-      height: 300svh;
+      height: 250svh;
     }
     .rail-pin {
       position: sticky;
@@ -751,7 +778,7 @@ html.lenis body {
       min-height: 25rem;
     }
     .skills {
-      height: 230svh;
+      height: 200svh;
     }
     .skills-pin {
       position: sticky;
@@ -822,7 +849,7 @@ html.lenis body {
 @media (min-height: 820px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   html:not([data-flat]) {
     .skills {
-      height: 200svh;
+      height: 180svh;
     }
     .skills-pin {
       position: sticky;
@@ -840,4 +867,31 @@ html.lenis body {
       position: relative;
     }
   }
+}
+
+/* The portrait drawn by the page itself, until the hall is on the screen. */
+.early-portrait {
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 100svh;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+[data-drawn] .early-portrait {
+  opacity: 0 !important;
+  transition: opacity 0.5s 0.45s;
+}
+[data-flat] .early-portrait {
+  display: none;
+}
+.sound-button {
+  display: none;
+}
+[data-hall] .sound-button {
+  display: grid;
 }
