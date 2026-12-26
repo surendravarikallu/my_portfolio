@@ -69,6 +69,7 @@ scripts/portrait.py  Turns the photo into the dot portrait
   and each section marks its stop with `data-world`. `data-scene-box` marks the space a scene must fit.
 - A case study films its scene from a new angle for each `journey` step. The angles are in `components/3d/world/places.ts`.
 - The three main projects share one pinned screen (`components/project-stack.tsx`). One fast flick or wheel spin tours them with a pause at each; the rules are in `lib/tour.ts`.
+- The three projects open the same way: `uBorn` counts the seconds since each scene's dots began to gather, first as the object itself, and `uSolid` is how much of the solid object has appeared out of them.
 - The opening shows only the dots, gathering into the portrait. The hall is prepared after they settle and fades in behind them (`veil` in `create-world.ts`), so the portrait is drawn in one place and never swapped. If `public/portrait.bin` changes, raise the number in `lib/portrait.ts`.
 - Sound is off until the visitor presses the speaker button (`lib/sound.ts`). It is generated in the browser, with no audio files, from the same values that draw each frame (`lib/live.ts`), so it stays in sync.
 - Everything in the 3D scenes is made up by formulas. No student data is shown.

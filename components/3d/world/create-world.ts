@@ -110,6 +110,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     uFog: { value: plain(FOG) },
     uWake: { value: 0 },
     uAct: { value: new Vector3() },
+    uSolid: { value: new Vector3() },
     uLamps: { value: Array.from({ length: LAMPS }, () => new Vector3()) },
     uLights: { value: Array.from({ length: LAMPS }, () => new Vector3()) },
   };
@@ -162,7 +163,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   const orb = new Mesh(
     // Its fine shape takes a moment to build, so that waits until the opening is over. See `prepare`.
     new BufferGeometry(),
-    new ShaderMaterial({ uniforms: { uTime: shared.uTime, uVoice: voice }, vertexShader: glsl.orbVertex, fragmentShader: glsl.orbFragment })
+    new ShaderMaterial({ uniforms: { uTime: shared.uTime, uVoice: voice, uSolid: shared.uSolid }, vertexShader: glsl.orbVertex, fragmentShader: glsl.orbFragment })
   );
   orb.position.copy(orbAt);
   orb.scale.setScalar(1.45);
@@ -242,6 +243,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     uVoice: voice,
     uIntro: { value: 0 },
     uAct: shared.uAct,
+    uBorn: { value: new Vector3() },
     uTravel: { value: 0 },
     uPixelRatio: { value: 1 },
     uLens: { value: 1000 },
@@ -285,7 +287,8 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   const cover = new Mesh(
     new PlaneGeometry(2, 2),
     new ShaderMaterial({
-      uniforms: { uColor: { value: fog }, uVeil: veil },
+      uniforms: { // Exactly the page's own colour, so nothing dims as the canvas arrives.
+      uColor: { value: plain(getComputedStyle(document.body).backgroundColor) }, uVeil: veil },
       vertexShader: glsl.veilVertex,
       fragmentShader: glsl.veilFragment,
       transparent: true,
@@ -401,6 +404,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   // The moments that make a sound, at the values where the shaders show them.
   const gathered = createCrossings(Array.from({ length: 12 }, (_, i) => 0.12 + (i / 11) * 0.72));
   const whole = createCrossings([0.93]);
+  const forming = [0, 1, 2].map(() => createCrossings([0.1, 0.22, 0.36, 0.52, 0.72, 0.95, 1.25, 1.6]));
   const desks = createCrossings([0.08, 0.25, 0.42, 0.59]);
   const offices = createCrossings([0.26, 0.38, 0.5, 0.62, 0.74]);
   const beamsLit = createCrossings(Array.from({ length: 9 }, (_, i) => i));
@@ -518,6 +522,17 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     Object.assign(seen, { form, score, dim });
     dotUniforms.uTravel.value = form;
     dotUniforms.uScore.value = score;
+    // Arriving at a project sets its dots gathering. Leaving lets the object fall apart, ready for the next time.
+    const touring = document.documentElement.dataset.touring !== undefined;
+    for (let i = 0; i < 3; i++) {
+      const born = dotUniforms.uBorn.value.getComponent(i);
+      const off = Math.abs(form - i - 1);
+      const next = off < 0.5 ? Math.min(born + dt * (touring ? 1.6 : 1), 6) : off > 0.62 ? Math.max(Math.min(born, 2.4) - dt * 4, 0) : born;
+      dotUniforms.uBorn.value.setComponent(i, next);
+      const solid = Math.min(Math.max((next - 0.9) / 1.1, 0), 1);
+      shared.uSolid.value.setComponent(i, solid * solid * (3 - 2 * solid));
+      forming[i](next, (step) => off < 0.5 && (step < 7 ? live.play?.("gather", step + i * 2) : live.play?.("settle", 0)));
+    }
     const color = Math.min(Math.floor(form), lights.length - 2);
     accent.copy(lights[color]).lerp(lights[color + 1], form - color);
 
@@ -565,13 +580,11 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
 
     const z = camera.position.z;
     setLamps(z);
-    // It lights up as the camera sets off, so nothing competes with the portrait.
-    const lit = Math.min(Math.max((form - 0.06) / 0.4, 0), 1);
-    const grown = lit * lit * (3 - 2 * lit) * (1 - score * 0.58);
-    orb.visible = halo.visible = grown > 0 && Math.abs(z - orbAt.z) < 45;
+    const grown = 1 - score * 0.58;
+    orb.visible = halo.visible = shared.uSolid.value.x > 0 && Math.abs(z - orbAt.z) < 45;
     orb.scale.setScalar(1.45 * grown);
     orb.position.y = halo.position.y = orbAt.y + score * 1.75;
-    haloPower.value = 0.5 * grown;
+    haloPower.value = 0.5 * grown * shared.uSolid.value.x;
     // Scenes far from the camera are not drawn.
     exam.mesh.visible = Math.abs(z - places.skillnox.target[2]) < 42;
     if (exam.mesh.visible) exam.update(time, dt, shared.uAct.value.y);

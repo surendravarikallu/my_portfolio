@@ -34,7 +34,7 @@ export default function HeroSection() {
           </a>
         </div>
       </div>
-      <link rel="preload" href={PORTRAIT} as="fetch" crossOrigin="anonymous" fetchPriority="high" />
+      <link rel="preload" href={PORTRAIT} as="fetch" crossOrigin="anonymous" />
     </section>
   );
 }

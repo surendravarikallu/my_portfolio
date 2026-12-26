@@ -5,6 +5,7 @@ const hall = /* glsl */ `
   uniform vec3 uLamps[LAMPS];
   uniform vec3 uLights[LAMPS];
   uniform float uWake; // how far down the hall the lights have come on
+  uniform vec3 uSolid; // how much of each project's objects has appeared
   uniform vec3 uAct; // how far each of the three project scenes has played, driven by scrolling
 
   // Where the line of light runs along the floor.
@@ -168,6 +169,15 @@ export const floorFragment = /* glsl */ `
   }
 `;
 
+/** Objects appear out of the dots, speck by speck, with a bright edge. Returns the brightness of that edge. */
+const appear = /* glsl */ `
+  float appear(vec3 at, float solid) {
+    float speck = fract(sin(dot(floor(at * 22.0), vec3(12.99, 78.23, 37.72))) * 43758.5453);
+    if (speck >= solid) discard;
+    return smoothstep(0.16, 0.0, solid - speck) * step(solid, 0.999);
+  }
+`;
+
 /** Desks, screens, ranking blocks, towers and bridges. See props.ts. */
 export const propVertex = /* glsl */ `
   attribute vec2 aKind;
@@ -194,12 +204,14 @@ export const propFragment = /* glsl */ `
   varying vec3 vLocal;
   varying vec3 vSize;
   varying vec2 vKind;
+  ${appear}
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
   }
 
   void main() {
+    float born = appear(vPos, vKind.x < 2.5 ? uSolid.y : vKind.x < 4.5 ? uSolid.z : 1.0);
     vec3 n = normalize(vNormal);
     vec3 light = zone(vPos.z);
     vec3 color = vec3(0.03, 0.032, 0.03) + lit(vPos, n) * 0.2;
@@ -251,6 +263,7 @@ export const propFragment = /* glsl */ `
       float built = smoothstep(0.0, 0.35, uAct.z * 5.2 - distance(vPos.xz, PORTAL));
       color += light * (edge * 0.7 + 0.08) * up * built;
     }
+    color += light * born * 0.8;
     gl_FragColor = vec4(fogged(min(color, 1.0), distance(vPos, cameraPosition)) + grain(gl_FragCoord.xy), 1.0);
   }
 `;
@@ -303,6 +316,8 @@ export const orbVertex = /* glsl */ `
 `;
 
 export const orbFragment = /* glsl */ `
+  uniform vec3 uSolid;
+  ${appear}
   uniform float uTime;
   uniform float uVoice;
   varying vec3 vPos;
@@ -328,6 +343,7 @@ export const orbFragment = /* glsl */ `
     // Something glows inside, in time with the voice.
     float inside = pow(facing, 3.0) * (0.16 + 0.3 * uVoice);
     color += violet * inside + blue * smoothstep(0.02, 0.16, vWave) * 0.22;
+    color += violet * appear(vPos, uSolid.x) * 1.2;
     gl_FragColor = vec4(min(color, 1.0), 1.0);
   }
 `;
@@ -370,6 +386,7 @@ export const dotsVertex = /* glsl */ `
   uniform float uScore; // the orb's sound becomes a scorecard
   uniform float uSkill; // which group of skills is being read
   uniform vec3 uAct;
+  uniform vec3 uBorn; // seconds since each project's dots began to gather
   uniform vec3 uCore;
   uniform vec3 uHelix;
   uniform float uEnd;
@@ -452,6 +469,26 @@ export const dotsVertex = /* glsl */ `
     float networkHeat = part < 0.3 ? 0.0 : part < 0.62 ? smoothstep(0.1, 0.9, walk) : 0.75;
     float networkAlpha = part < 0.3 ? 0.9 : part < 0.62 ? smoothstep(0.0, 0.1, walk) * smoothstep(1.0, 0.92, walk) * smoothstep(walk, walk + 0.08, uAct.z * 1.5) : mix(0.35, 0.9, aSeed.w) * smoothstep(aSeed.z * 0.6 + 0.35, aSeed.z * 0.6 + 0.4, uAct.z * 1.05);
 
+    // Each project opens as the portrait does. Dots float around it and settle, most of them first as the object itself:
+    // the orb, the screens and ranking blocks, or the towers. Once it has turned solid they go on to their own work.
+    float builds = step(fract(aSeed.w * 13.0), 0.62);
+    vec3 done = smoothstep(vec3(1.15), vec3(2.3), uBorn - aSeed.z * 0.4);
+    vec3 held = builds * (1.0 - done);
+    float r1 = fract(aSeed.x * 57.0);
+    float r2 = fract(aSeed.z * 43.0);
+    float up1 = 1.0 - 2.0 * aSeed.x;
+    vec3 ball = uOrb + vec3(cos(aSeed.y * TAU) * sqrt(1.0 - up1 * up1), up1, sin(aSeed.y * TAU) * sqrt(1.0 - up1 * up1)) * 1.52;
+    sound = mix(sound, ball, held.x);
+    soundAlpha = mix(soundAlpha, 0.9, held.x);
+    vec3 screen = desk + vec3((r1 - 0.5) * 0.78, (r2 - 0.5) * 0.48 - 0.2, -0.06);
+    vec3 pile = uExam + vec3(goal.x + (r1 - 0.5) * 1.15, r2 * goal.y, -2.17);
+    exam = mix(exam, fract(aSeed.w * 31.0) < 0.55 ? screen : pile, held.y);
+    examAlpha = mix(examAlpha, 0.9, held.y);
+    float wall = floor(aSeed.x * 4.0);
+    vec2 foot = wall < 0.5 ? vec2(r1 - 0.5, 0.52) : wall < 1.5 ? vec2(0.52, r1 - 0.5) : wall < 2.5 ? vec2(r1 - 0.5, -0.52) : vec2(-0.52, r1 - 0.5);
+    network = mix(network, uPortal + vec3(firm.x + foot.x * 1.1, r2 * firm.z, firm.y + foot.y * 1.1), held.z);
+    networkAlpha = mix(networkAlpha, 0.9, held.z);
+
     // 5: skills as rings turning around one centre. The group being read lights up and swings out.
     float ringId = floor(aSeed.x * 8.0);
     float chosen = smoothstep(1.0, 0.25, abs(ringId - uSkill));
@@ -515,6 +552,10 @@ export const dotsVertex = /* glsl */ `
     float loose = 1.0 - uIntro;
     pos += (vec3(aSeed.w, aSeed.z, aSeed.y) - 0.5) * loose * vec3(5.2, 4.2, 3.8);
     pos.xy += vec2(sin(uTime * 1.3 + aSeed.x * TAU), cos(uTime * 1.1 + aSeed.y * TAU)) * loose * 0.16;
+    vec3 adrift = exp(-uBorn * 2.3) * vec3(t1 * (1.0 - t2), t2 * (1.0 - t3), t3 * (1.0 - t4));
+    float floating = adrift.x + adrift.y + adrift.z;
+    pos += (vec3(aSeed.w, aSeed.z, aSeed.y) - 0.5) * floating * vec3(7.0, 5.0, 5.0);
+    pos.xy += vec2(sin(uTime * 1.3 + aSeed.x * TAU), cos(uTime * 1.1 + aSeed.y * TAU)) * floating * 0.2;
     // Near the end of the intro's view, the dots lean away from the cursor.
     vec4 mv = viewMatrix * vec4(pos, 1.0);
     vec4 clip = projectionMatrix * mv;
@@ -534,7 +575,7 @@ export const dotsVertex = /* glsl */ `
     gl_PointSize = clamp(size * uDotScale, 1.0, mix(11.0, 20.0, burst * (1.0 - t1))) * uPixelRatio;
     vHeat = mix(mix(mix(loose * step(0.6, aSeed.w), soundHeat, t1), examHeat, t2), networkHeat, t3);
     vHeat = mix(mix(mix(mix(mix(mix(vHeat, 0.25, t4), chosen, t5), 0.25, t6), helixHeat, t7), 0.25, t8), seaHeat, t9);
-    vHeat = max(vHeat, air * step(0.55, aSeed.x));
+    vHeat = max(vHeat, max(air * step(0.55, aSeed.x), floating * step(0.6, aSeed.w)));
     vAlpha = mix(mix(mix(portraitAlpha, soundAlpha, t1), examAlpha, t2), networkAlpha, t3);
     // On the way every dot can be seen, so the stream never thins out.
     vAlpha = max(vAlpha, min(air, 1.0) * 0.6);

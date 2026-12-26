@@ -94,14 +94,17 @@
 /* Scroll-driven effects run in the browser's compositor, without JavaScript.
    Browsers without support, and people who prefer less motion, see everything at once. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The name is readable from the first frame; the rest follows it in. */
+  /* The name is there from the start; the rest fades in after it, on the first visit only. See the script in layout.tsx. */
   [data-hero-text] > *,
   [data-enter] > * {
-    animation: enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  [data-hero-text] > h1 {
-    animation-name: lift;
-    animation-delay: 0s;
+  [data-hero-text] > h1,
+  [data-seen] [data-hero-text] > * {
+    animation: none;
+  }
+  [data-wait] :is([data-hero-text], [data-enter]) > * {
+    animation-play-state: paused;
   }
   [data-hero-text] > :nth-child(2),
   [data-enter] > :nth-child(2) {
@@ -202,10 +205,15 @@
   }
 }
 
+/* Until the fonts are here, so words never change shape in front of the reader. */
+[data-wait] :is(.site-header, [data-hero-text], [data-enter]) {
+  opacity: 0;
+}
+
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(0.6rem);
   }
 }
 
@@ -219,12 +227,6 @@
 @keyframes ink {
   from {
     opacity: 0.2;
-  }
-}
-
-@keyframes lift {
-  from {
-    transform: translateY(1.5rem);
   }
 }
 
@@ -869,9 +871,14 @@ html.lenis body {
   }
 }
 
+/* Its place is kept from the start, so the menu does not move when it appears. */
 .sound-button {
-  display: none;
+  display: grid;
+  visibility: hidden;
+  opacity: 0;
+  transition: color 0.15s, opacity 0.5s;
 }
 [data-hall] .sound-button {
-  display: grid;
+  visibility: visible;
+  opacity: 1;
 }

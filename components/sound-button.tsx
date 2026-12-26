@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Volume2, VolumeX } from "lucide-react";
+import { shotsFor } from "@/components/3d/world/places";
 import { setSound, soundOn } from "@/lib/sound";
 
 /** Sound is always off until this is pressed. It is hidden where the 3D hall does not run. */
 export function SoundButton() {
   const [on, setOn] = useState(false);
   useEffect(() => setOn(soundOn()), []);
+  const path = usePathname();
+  if (!shotsFor(path)) return null;
   const Icon = on ? Volume2 : VolumeX;
 
   return (
