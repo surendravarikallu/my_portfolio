@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Shown } from "@/components/motion";
 import { scrollToProgress, useProgress } from "@/lib/use-progress";
 import { HOLD, isFling, tourStops } from "@/lib/tour";
 
@@ -161,7 +162,7 @@ export function ProjectStack({ items }: { items: Item[] }) {
             onFocus={() => active !== null && active !== i && scrollToProgress(root.current, (i + HOLD / 2) / items.length)}
             className="project"
           >
-            {content}
+            <Shown.Provider value={active === null || active === i}>{content}</Shown.Provider>
           </li>
         ))}
       </ul>

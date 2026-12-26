@@ -869,24 +869,18 @@ html.lenis body {
   }
 }
 
-/* The portrait drawn by the page itself, until the hall is on the screen. */
+/* The opening, drawn by the page itself until the hall takes over. */
 .early-portrait {
   position: absolute;
   z-index: -2;
   top: 0;
   left: 50%;
   width: 100vw;
-  height: 100svh;
+  height: 100lvh;
   translate: -50% 0;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s;
 }
 [data-drawn] .early-portrait {
-  opacity: 0 !important;
-  transition: opacity 0.5s 0.45s;
-}
-[data-flat] .early-portrait {
   display: none;
 }
 .sound-button {

@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useRef, useState } from "react";
 import type { CaseStudy } from "@/content/projects";
+import { live } from "@/lib/live";
 import { useProgress } from "@/lib/use-progress";
 import { ProjectArt } from "./project-art";
 
@@ -15,7 +16,12 @@ export function ProjectJourney({ project }: { project: Pick<CaseStudy, "slug" | 
   const count = project.journey.length;
 
   // The text changes halfway through each camera move.
-  useProgress(root, (progress) => progress !== null && setActive(Math.min(Math.floor(progress * count + 0.25), count - 1)));
+  useProgress(root, (progress) => {
+    if (progress === null) return;
+    const next = Math.min(Math.floor(progress * count + 0.25), count - 1);
+    if (next !== active) live.play?.("step", next);
+    setActive(next);
+  });
 
   return (
     <section ref={root} aria-label={`How ${project.title} works, step by step`} className="journey">

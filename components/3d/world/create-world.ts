@@ -24,6 +24,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+import { createCrossings } from "@/lib/crossings";
 import { live } from "@/lib/live";
 import { holds, reading, STOPS, travel } from "@/lib/world-path";
 import { createSpeedCheck, qualities } from "../quality";
@@ -92,15 +93,15 @@ interface Options {
   shade: HTMLElement;
   portrait: Uint16Array;
   startLevel: number;
-  /** The portrait is already on the screen, drawn by the page itself. */
-  drawn: boolean;
-  /** Called once the hall is on the screen. */
-  onReady: () => void;
+  /** The page itself is drawing the portrait. Tells whether its dots have settled. Null when it is not. */
+  settled: (() => boolean) | null;
+  /** Called in the frame in which the hall's own dots take over from the page's. */
+  onTakeOver: () => void;
   onLost: () => void;
 }
 
 /** Builds the hall and moves the camera through it as the page scrolls. */
-export function createWorld({ canvas, shade, portrait, startLevel, drawn, onReady, onLost }: Options): World {
+export function createWorld({ canvas, shade, portrait, startLevel, settled, onTakeOver, onLost }: Options): World {
   const renderer = new WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, alpha: false, stencil: false });
   const scene = new Scene();
   scene.background = new Color(FOG);
@@ -240,8 +241,9 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
   const dotUniforms = {
     uTime: shared.uTime,
     uVoice: voice,
-    // The page has already drawn the portrait by now, so the dots start in place.
-    uIntro: { value: drawn ? 1 : 0 },
+    uIntro: { value: settled ? 1 : 0 },
+    // Hidden while the page's own portrait is on the screen, or the two would add up and flash.
+    uShow: { value: settled ? 0 : 1 },
     uAct: shared.uAct,
     uTravel: { value: 0 },
     uPixelRatio: { value: 1 },
@@ -292,6 +294,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
   const lean = new Vector2();
   const look = new Vector3();
   let fov = 45;
+  const sized = new Vector2();
   const ray = new Vector3();
   const tilt = new Vector2();
   const lights = STOPS.map((stop) => plain(places[stop].light));
@@ -326,8 +329,12 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
 
     const quality = qualities[level];
     const ratio = Math.min(window.devicePixelRatio, quality.dpr * (width < 768 ? 4 / 3 : 1));
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
+    // Setting the size clears the picture, so only when it has changed.
+    if (ratio !== renderer.getPixelRatio() || width !== sized.x || height !== sized.y) {
+      sized.set(width, height);
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height, false);
+    }
     dotUniforms.uPixelRatio.value = ratio;
     dotUniforms.uDotScale.value = quality.dots < 1 ? 1.35 : 1;
     cloud.setDrawRange(0, Math.floor(total * quality.dots));
@@ -368,7 +375,16 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
   let speed = 0;
   let wake = 0;
   let shown = false;
-  let ready = false;
+  let ready = 0;
+  let compiled = false;
+  let burst = 0;
+  // The moments that make a sound, at the values where the shaders show them.
+  const gathered = createCrossings(Array.from({ length: 14 }, (_, i) => 0.3 + (i / 13) * 0.56));
+  const whole = createCrossings([0.9]);
+  const desks = createCrossings([0.08, 0.25, 0.42, 0.59]);
+  const offices = createCrossings([0.26, 0.38, 0.5, 0.62, 0.74]);
+  const beamsLit = createCrossings(Array.from({ length: 9 }, (_, i) => i));
+  let group = -1;
 
   const draw = (dt: number) => {
     if (!stops.length) return;
@@ -388,7 +404,11 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
     const time = shared.uTime.value;
     // Speech comes in phrases, with short pauses.
     voice.value = Math.max(0, Math.sin(time * 1.1) * 0.6 + Math.sin(time * 2.7) * 0.4 + 0.25) * 0.8;
-    dotUniforms.uIntro.value += (1 - dotUniforms.uIntro.value) * (1 - Math.exp(-dt * 1.9));
+    dotUniforms.uIntro.value = Math.min(dotUniforms.uIntro.value + dt / 2.25, 1);
+    if (dotUniforms.uTravel.value < 0.1) {
+      gathered(dotUniforms.uIntro.value, (i) => live.play?.("gather", i));
+      whole(dotUniforms.uIntro.value, () => live.play?.("settle", 0));
+    }
     wake += dt;
     shared.uWake.value = Math.max(wake - 0.35, 0) * 30;
     dotUniforms.uPointer.value.lerp(pointer, 1 - Math.exp(-dt * 7));
@@ -465,7 +485,19 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
     shared.uFog.value.copy(fog).lerp(accent, between * 0.13);
     (scene.background as Color).copy(shared.uFog.value).convertSRGBToLinear();
     live.form = form;
-    live.rush = Math.max(rush, between * 0.3);
+    live.rush = Math.max(rush, rushing.value * 0.6);
+    const opened = Math.min(Math.max((form - 0.05) / 0.37, 0), 1);
+    live.burst = dt && !jump ? Math.min(Math.abs(opened - burst) / dt / 1.6, 1) : 0;
+    burst = opened;
+    live.voice = voice.value * Math.max(1 - Math.abs(form - 1) * 2.2, 0) * (1 - score);
+    if (isHome(shots)) {
+      desks(shared.uAct.value.y, (i) => Math.abs(form - 2) < 0.4 && live.play?.("desk", i));
+      offices(shared.uAct.value.z, (i) => Math.abs(form - 3) < 0.4 && live.play?.("tower", i));
+      if (Math.abs(form - 5) < 0.2 && live.skill !== group) {
+        group = live.skill;
+        live.play?.("skill", group);
+      }
+    }
     camera.up.set(Math.sin(rush * Math.sign(speed) * 0.05 * Math.sin(form * Math.PI)), 1, 0);
     camera.lookAt(look);
     camera.setViewOffset(width, height, shift.x, shift.y, width, height);
@@ -495,6 +527,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
     if (exam.mesh.visible) exam.update(time, dt, shared.uAct.value.y);
     network.visible = Math.abs(z - places.kitaghire.target[2]) < 42;
     tunnel.visible = z < more + 55 && form > 3.2 && form < 4.55;
+    beamsLit((walk + 9 - z + 15.5) / 4.2, (i) => Math.abs(form - 6) < 0.6 && live.play?.("beam", i));
     timeline.visible = z < walk + 50 && form > 5.3 && form < 6.7;
     // The sea appears and the sun comes up only once the words have moved clear of them.
     const left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
@@ -502,14 +535,18 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
     const sunrise = ending * Math.min(Math.max((height * 0.5 - left) / (height * 0.25), 0), 1);
     dotUniforms.uSea.value = Math.min(Math.max((height * 0.8 - left) / (height * 0.3), 0), 1);
     rise.value = jump ? sunrise : rise.value + (sunrise - rise.value) * (1 - Math.exp(-dt * 4));
+    live.sun = rise.value;
     sun.visible = rise.value > 0.001;
     sun.position.set(0, -8 + 9.6 * rise.value, END - 40);
     shade.style.opacity = dim.toFixed(3);
+    // The hall fades in around the page's portrait first. Then its own dots replace it, in one frame.
+    const takeOver = !dotUniforms.uShow.value && ready && ((performance.now() - ready > 650 && settled?.()) || window.scrollY > 40);
+    if (takeOver) dotUniforms.uShow.value = 1;
     renderer.render(scene, camera);
+    if (takeOver) onTakeOver();
     if (!ready) {
-      ready = true;
+      ready = performance.now();
       canvas.style.opacity = "1";
-      onReady();
     }
   };
 
@@ -526,8 +563,8 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
   let last = 0;
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
-    if (!shown) return;
-    check(now);
+    if (!shown || !compiled) return;
+    if (ready) check(now);
     // The dimmed world behind text needs half the frames, which saves battery.
     const quiet = flight === 1 && Number(shade.style.opacity) > 0.65 && Math.abs(travel(window.scrollY, stops) - progress) < 0.002;
     if (now - last < Math.max(qualities[level].interval, quiet ? 30 : 0)) return;
@@ -541,7 +578,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
   const onEnd = (event: PointerEvent) => event.pointerType !== "mouse" && pointer.set(10, 10);
   const onDown = (event: PointerEvent) => {
     onMove(event);
-    live.taps++;
+    live.play?.("tap", 0);
     dotUniforms.uTap.value.set(pointer.x, pointer.y, 0);
     ray.set(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position);
     if (ray.y > -0.001) return;
@@ -567,7 +604,20 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
   window.addEventListener("pointercancel", onEnd, options);
   canvas.addEventListener("webglcontextlost", onLost, { once: true, signal: listeners.signal });
 
-  const observer = new ResizeObserver(layout);
+  // Everything is prepared before the first picture, so no scene stutters the first time it comes into view.
+  renderer
+    .compileAsync(scene, camera)
+    .catch(() => {})
+    .then(() => (compiled = true));
+  live.replay = () => {
+    if (dotUniforms.uShow.value && dotUniforms.uTravel.value < 0.05) dotUniforms.uIntro.value = 0;
+  };
+
+  const observer = new ResizeObserver(() => {
+    layout();
+    // The new size is empty until something is drawn, which would show as a flash.
+    if (shown && ready) draw(0);
+  });
   observer.observe(document.body);
   observer.observe(canvas);
   frame = requestAnimationFrame(loop);
@@ -591,6 +641,8 @@ export function createWorld({ canvas, shade, portrait, startLevel, drawn, onRead
       layout();
     },
     dispose() {
+      live.replay = null;
+      Object.assign(live, { rush: 0, burst: 0, voice: 0, sun: 0 });
       cancelAnimationFrame(frame);
       observer.disconnect();
       listeners.abort();

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { DotMotif } from "@/components/dot-motif";
 import { otherProjects } from "@/content/projects";
+import { live } from "@/lib/live";
 import { scrollToProgress, useProgress } from "@/lib/use-progress";
 
 const REST = 0.08;
@@ -11,6 +12,7 @@ const REST = 0.08;
 export function ProjectRail() {
   const section = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
+  const front = useRef(0);
 
   useProgress(section, (progress) => {
     const list = track.current;
@@ -23,6 +25,9 @@ export function ProjectRail() {
     }
     // The first and last cards rest a moment before the page moves on.
     const eased = Math.min(Math.max((progress - REST) / (1 - 2 * REST), 0), 1);
+    const card = Math.round(eased * (cards.length - 1));
+    if (card !== front.current) live.play?.("card", card);
+    front.current = card;
     const screen = window.innerWidth;
     const from = cards[0].offsetLeft + cards[0].offsetWidth / 2;
     const to = cards.at(-1)!.offsetLeft + cards.at(-1)!.offsetWidth / 2;

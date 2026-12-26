@@ -69,8 +69,8 @@ scripts/portrait.py  Turns the photo into the dot portrait
   and each section marks its stop with `data-world`. `data-scene-box` marks the space a scene must fit.
 - A case study films its scene from a new angle for each `journey` step. The angles are in `components/3d/world/places.ts`.
 - The three main projects share one pinned screen (`components/project-stack.tsx`). One fast flick or wheel spin tours them with a pause at each; the rules are in `lib/tour.ts`.
-- The portrait is drawn by a small script in the page (`components/early-portrait.tsx`) before the 3D code arrives. If `public/portrait.bin` changes, raise `?v=` in that file and in `WorldCanvas.tsx`.
-- Sound is off until the visitor presses the speaker button (`lib/sound.ts`). It is generated in the browser, with no audio files.
+- The opening, dots that float in and gather into the portrait, is a small script in the page (`components/early-portrait.tsx`). The 3D hall starts once it has settled and takes over in one frame, so size, colour and place of the dots must match in both. If `public/portrait.bin` changes, raise `?v=` in that file and in `WorldCanvas.tsx`.
+- Sound is off until the visitor presses the speaker button (`lib/sound.ts`). It is generated in the browser, with no audio files, from the same values that draw each frame (`lib/live.ts`), so it stays in sync.
 - Everything in the 3D scenes is made up by formulas. No student data is shown.
 - Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. They show only where the 3D hall cannot run.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
