@@ -8,6 +8,22 @@ import { isLowPower } from "@/lib/device";
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion();
 
+  // Menu links such as #work make history entries without the router's state, and the router ignores those:
+  // going back to one from a case study changed the address but not the page. So they get the page's own state.
+  useEffect(() => {
+    let state: unknown = null;
+    const onClick = () => (state = window.history.state ?? state);
+    const onHash = () => {
+      if (window.history.state === null && state) window.history.replaceState(state, "", window.location.href);
+    };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, []);
+
   useEffect(() => {
     // The browser's own scrolling is smoothest on weak devices.
     if (prefersReducedMotion || isLowPower()) return;

@@ -371,11 +371,17 @@ html:has(.menu[open]) {
     font-size: 2.75rem;
   }
 }
-@media (min-height: 600px) {
-  [data-hall] .project {
-    height: 190svh;
+/* The height is set before the hall loads, so the page never moves under the reader. data-flat means no hall is coming. */
+@media (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not([data-flat]) .project {
+    height: 160svh;
   }
-  [data-hall] .project-pin {
+  @media (min-width: 1024px) {
+    html:not([data-flat]) .project {
+      height: 190svh;
+    }
+  }
+  html:not([data-flat]) .project-pin {
     position: sticky;
     top: 0;
     height: 100svh;

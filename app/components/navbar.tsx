@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FileText, LayoutGrid, Mail, Menu, X } from "lucide-react";
+import { ViewSwitch } from "@/components/view-switch";
 import { contact } from "@/content/profile";
 
 const links = [
@@ -153,6 +154,7 @@ export default function Navbar() {
               <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center">
                 LinkedIn
               </a>
+              <ViewSwitch className="flex h-11 items-center" />
             </p>
           </div>
         </div>

@@ -22,12 +22,12 @@ interface Place {
 export const places: Record<Stop, Place> = {
   portrait: { target: [0, 0, 0], turn: 0, rise: 0, size: [4.9, 4.9], light: "#ff6a3d", glow: 0.7, dim: 0 },
   "skillnox-ai": { target: [2.6, 0.1, -30], turn: -0.26, rise: 0.12, size: [8.6, 5.4], light: "#7f6bff", glow: 1.5, dim: 0 },
-  skillnox: { target: [-2.2, -0.6, -60], turn: 0.32, rise: 0.3, size: [8, 6], light: "#35d08c", glow: 1.4, dim: 0 },
-  kitaghire: { target: [2.4, -0.4, -90], turn: -0.36, rise: 0.26, size: [8.5, 6], light: "#ffb23f", glow: 1.4, dim: 0 },
+  skillnox: { target: [-2.2, -1, -59.4], turn: 0.32, rise: 0.3, size: [10, 6.6], light: "#35d08c", glow: 1.4, dim: 0 },
+  kitaghire: { target: [2.4, -0.4, -90], turn: -0.36, rise: 0.26, size: [10.6, 6], light: "#ffb23f", glow: 1.4, dim: 0 },
   more: { target: [0, 0.4, -118], turn: 0.1, rise: 0.05, size: [9, 7], light: "#ff6a3d", glow: 0.6, dim: 0.82 },
   about: { target: [0, 0.4, -142], turn: -0.12, rise: 0.05, size: [9, 7], light: "#ffdcb8", glow: 0.9, dim: 0.78 },
   experience: { target: [0, 0.4, -168], turn: 0.1, rise: 0.05, size: [9, 7], light: "#ff6a3d", glow: 0.6, dim: 0.82 },
-  contact: { target: [0, 0.8, -200], turn: 0, rise: 0.03, size: [9, 7], light: "#ff6a3d", glow: 1.8, dim: 0.35 },
+  contact: { target: [0, 0.8, -200], turn: 0, rise: 0.03, size: [9, 7], light: "#ff6a3d", glow: 1.1, dim: 0.1 },
 };
 
 /** The middle of the space for a scene, and how many pixels one world unit covers there. */
@@ -47,6 +47,11 @@ export function frames(width: number, height: number): Frame[] {
     if (stop === "portrait") {
       const { side, x, y } = portraitPlace(width, height);
       return { x, y, unit: side / wide };
+    }
+    // The sun comes up low, below the words.
+    if (stop === "contact") {
+      const footer = document.querySelector<HTMLElement>("[data-footer]")?.offsetHeight ?? 0;
+      return { x: width * (width >= 1024 ? 0.3 : 0.5), y: window.innerHeight - footer - height * 0.1, unit: Math.max(width / wide, height / tall) };
     }
     const box = document.querySelector<HTMLElement>(`[data-world="${stop}"] [data-scene-box]`);
     const pin = box?.closest<HTMLElement>("[data-pin]");

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { checkGraphics, isLowPower } from "@/lib/device";
+import { useSimple } from "@/lib/view";
 import { StillPortrait } from "./StillPortrait";
 
 /**
@@ -13,6 +14,7 @@ export function WorldCanvas() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const simple = useSimple();
   const [portrait, setPortrait] = useState<Uint16Array | null>(null);
   const [flat, setFlat] = useState(false);
 
@@ -37,7 +39,7 @@ export function WorldCanvas() {
   useEffect(() => {
     if (!portrait) return;
     const graphics = checkGraphics();
-    if (reduced || isLowPower() || graphics === "none") {
+    if (reduced || simple || isLowPower() || graphics === "none") {
       setFlat(true);
       return;
     }
@@ -70,11 +72,15 @@ export function WorldCanvas() {
       delete root.dataset.hall;
       world?.dispose();
     };
-  }, [portrait, reduced]);
+  }, [portrait, reduced, simple]);
 
   useEffect(() => {
-    if (flat) delete document.documentElement.dataset.hall;
-  }, [flat]);
+    const { dataset } = document.documentElement;
+    if (flat) {
+      delete dataset.hall;
+      dataset.flat = "";
+    } else if (portrait) delete dataset.flat;
+  }, [flat, portrait]);
 
   if (flat && portrait) {
     return (

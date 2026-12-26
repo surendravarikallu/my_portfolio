@@ -13,10 +13,10 @@ export default function HeroSection() {
         <h1 className="hero-name lg:order-last lg:mt-auto">
           Surendra <span className="block">Varikallu</span>
         </h1>
-        <p className="mt-5 max-w-[34rem] text-balance font-display text-[clamp(1.375rem,2.3vw,2.125rem)] font-semibold leading-tight tracking-[-0.02em] lg:mt-0">
+        <p className="mt-5 max-w-[34rem] lg:max-w-[min(34rem,42vw)] text-balance font-display text-[clamp(1.375rem,2.3vw,2.125rem)] font-semibold leading-tight tracking-[-0.02em] lg:mt-0">
           Full-stack and backend engineer who builds software people rely on.
         </p>
-        <p className="mt-3 max-w-[32rem] text-pretty leading-relaxed text-muted-foreground sm:text-lg lg:mt-5">
+        <p className="mt-3 max-w-[32rem] lg:max-w-[min(32rem,40vw)] text-pretty leading-relaxed text-muted-foreground sm:text-lg lg:mt-5">
           Final-year computer science student in Guntur, India. Open to full-time roles.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3 lg:mt-8">

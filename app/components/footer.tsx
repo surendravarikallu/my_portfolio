@@ -1,3 +1,4 @@
+import { ViewSwitch } from "@/components/view-switch";
 import { contact } from "@/content/profile";
 
 const links = [
@@ -20,6 +21,9 @@ export default function Footer() {
               </a>
             </li>
           ))}
+          <li>
+            <ViewSwitch className="inline-flex h-11 items-center transition-colors hover:text-foreground" />
+          </li>
         </ul>
       </div>
     </footer>

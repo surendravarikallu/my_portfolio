@@ -91,6 +91,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        {/* Before the first paint: visitors who chose the simple view get its layout straight away. See lib/view.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('simple-view')==='1')document.documentElement.dataset.flat=''}catch{}" }} />
+      </head>
       <body className={`${inter.variable} ${display.variable} ${mono.variable} relative bg-background font-sans text-foreground antialiased selection:bg-signal selection:text-background`} suppressHydrationWarning>
         <StructuredData />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-foreground focus:px-5 focus:py-3 focus:text-background">

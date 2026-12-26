@@ -67,6 +67,8 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - On phones, case studies show the phone cover and a tall crop of each clip. `focus` in `clips.ts` sets which part.
 - The home page is a 3D hall in `components/3d/world`. `lib/world-path.ts` turns the scroll position into a place along it,
   and each section marks its stop with `data-world`. `data-scene-box` marks the space a scene must fit.
+- Everything in the 3D scenes is made up by formulas. No student data is shown.
+- Visitors can turn the 3D off with "Simple view" in the footer or the phone menu.
 - Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. On a case study the same drawing acts out the four `journey` steps in `content/projects.ts` as the page scrolls.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.

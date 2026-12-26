@@ -25,6 +25,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { holds, STOPS, travel } from "@/lib/world-path";
 import { createSpeedCheck, qualities } from "../quality";
 import { FLOOR, frames, places } from "./places";
+import { examHall, portal, TOWERS, towerAt } from "./props";
 import * as glsl from "./shaders";
 
 const FOG = "#0c0c0b";
@@ -92,6 +93,8 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     uLamps: {
       value: STOPS.map((stop) => {
         const [x, y, z] = places[stop].target;
+        // The last light is the sun itself, far beyond the end of the hall.
+        if (stop === "contact") return new Vector3(x, 1.5, -226);
         return new Vector3(x, stop === "portrait" ? 3.4 : y + 0.6, stop === "portrait" ? -5 : z);
       }),
     },
@@ -152,6 +155,24 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   halo.frustumCulled = false;
   scene.add(orb, halo);
 
+  const exam = examHall(shared, defines);
+  const network = portal(shared, defines);
+  scene.add(exam.mesh, network);
+
+  const rise = { value: 0 };
+  const sun = new Mesh(
+    new PlaneGeometry(64, 64),
+    new ShaderMaterial({
+      uniforms: { uRise: rise },
+      vertexShader: glsl.haloVertex,
+      fragmentShader: glsl.sunFragment,
+      transparent: true,
+      depthWrite: false,
+    })
+  );
+  sun.frustumCulled = false;
+  scene.add(sun);
+
   // The dots.
   const total = portrait.length / 3;
   const random = seeded(5000);
@@ -165,6 +186,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   const cloud = new BufferGeometry();
   cloud.setAttribute("position", new BufferAttribute(new Float32Array(total * 3), 3));
   cloud.setAttribute("aSeed", new BufferAttribute(seeds, 4));
+  cloud.setAttribute("aIndex", new BufferAttribute(Float32Array.from({ length: total }, (_, i) => i), 1));
   cloud.setAttribute("aPortrait", new BufferAttribute(spots, 3));
   const dotUniforms = {
     uTime: shared.uTime,
@@ -175,6 +197,11 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     uLens: { value: 1000 },
     uDotScale: { value: 1 },
     uOrb: { value: orbAt },
+    uSea: { value: 0 },
+    uExam: { value: new Vector3(places.skillnox.target[0], FLOOR, places.skillnox.target[2]) },
+    uPortal: { value: new Vector3(places.kitaghire.target[0], FLOOR, places.kitaghire.target[2]) },
+    uBlocks: { value: exam.blocks },
+    uTowers: { value: TOWERS.map((tower) => new Vector3(towerAt(tower).x, towerAt(tower).z, tower[2])) },
     uPointer: { value: new Vector2(10, 10) },
     uAccent: { value: plain(places.portrait.light) },
   };
@@ -292,7 +319,20 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     orb.visible = halo.visible = grown > 0 && Math.abs(z - orbAt.z) < 45;
     orb.scale.setScalar(1.45 * grown);
     haloPower.value = 0.5 * grown;
-    shade.style.opacity = String(mix(places[STOPS[from]].dim, places[STOPS[from + 1]].dim).toFixed(3));
+    // Scenes far from the camera are not drawn.
+    exam.mesh.visible = Math.abs(z - places.skillnox.target[2]) < 42;
+    if (exam.mesh.visible) exam.update(time, dt);
+    network.visible = Math.abs(z - places.kitaghire.target[2]) < 42;
+    // The sea appears and the sun comes up only once the words have moved clear of them.
+    const left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+    const sunrise = Math.min(Math.max((progress - 6.2) / 0.7, 0), 1) * Math.min(Math.max((height * 0.5 - left) / (height * 0.25), 0), 1);
+    dotUniforms.uSea.value = Math.min(Math.max((height * 0.8 - left) / (height * 0.3), 0), 1);
+    rise.value = jump ? sunrise : rise.value + (sunrise - rise.value) * (1 - Math.exp(-dt * 4));
+    sun.visible = rise.value > 0;
+    sun.position.set(0, -8 + 9.6 * rise.value, -240);
+    // At the end the lights come up together with the sea.
+    const dimAt = (i: number) => (STOPS[i] === "contact" ? 0.7 + (places.contact.dim - 0.7) * dotUniforms.uSea.value : places[STOPS[i]].dim);
+    shade.style.opacity = mix(dimAt(from), dimAt(from + 1)).toFixed(3);
     renderer.render(scene, camera);
   };
 

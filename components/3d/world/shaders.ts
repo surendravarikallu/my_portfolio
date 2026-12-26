@@ -155,6 +155,93 @@ export const floorFragment = /* glsl */ `
   }
 `;
 
+/** Desks, screens, ranking blocks, towers and bridges. See props.ts. */
+export const propVertex = /* glsl */ `
+  attribute vec2 aKind;
+  varying vec3 vPos;
+  varying vec3 vNormal;
+  varying vec3 vLocal;
+  varying vec3 vSize;
+  varying vec2 vKind;
+  void main() {
+    vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
+    vPos = world.xyz;
+    vNormal = normalize(mat3(instanceMatrix) * normal);
+    vLocal = position;
+    vSize = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+    vKind = vec2(aKind.x, abs(aKind.y));
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+export const propFragment = /* glsl */ `
+  ${hall}
+  varying vec3 vPos;
+  varying vec3 vNormal;
+  varying vec3 vLocal;
+  varying vec3 vSize;
+  varying vec2 vKind;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
+  }
+
+  void main() {
+    vec3 n = normalize(vNormal);
+    vec3 light = zone(vPos.z);
+    vec3 color = vec3(0.03, 0.032, 0.03) + lit(vPos, n) * 0.2;
+    float up = step(0.9, n.y);
+    vec2 face = abs(n.x) > abs(n.z) ? vec2(vLocal.z * vSize.z, vLocal.y * vSize.y) : vec2(vLocal.x * vSize.x, vLocal.y * vSize.y);
+
+    if (vKind.x > 0.5 && vKind.x < 1.5) {
+      // Every screen lights up within a second of the others, stays on for the exam, then goes dark.
+      float t = fract(uTime / 14.0);
+      float on = smoothstep(vKind.y * 0.07, vKind.y * 0.07 + 0.015, t) * smoothstep(1.0, 0.95, t + vKind.y * 0.03);
+      float front = step(0.9, n.z);
+      vec2 uv = vLocal.xy + 0.5;
+      float line = floor(uv.y * 7.0);
+      float written = hash(vec2(line, floor(vKind.y * 90.0))) * 0.6 + 0.2;
+      float ink = step(0.12, uv.x) * step(uv.x, 0.12 + written * smoothstep(0.0, 0.6, t * 2.2 - (6.0 - line) * 0.1)) * step(0.35, fract(uv.y * 7.0)) * step(0.5, line) * step(line, 5.5);
+      color = mix(color, light * (0.24 + ink * 0.62) + 0.02, front * on);
+    } else if (vKind.x > 1.5 && vKind.x < 2.5) {
+      // Ranking blocks: brighter with height, with a lit cap.
+      float height = vLocal.y + 0.5;
+      float rim = smoothstep(0.05, 0.0, min(vSize.x * 0.5 - abs(vLocal.x * vSize.x), vSize.z * 0.5 - abs(vLocal.z * vSize.z)));
+      float edge = smoothstep(0.045, 0.0, vSize.y * (0.5 - vLocal.y));
+      color += light * (height * height * 0.3 * smoothstep(0.4, 4.0, vSize.y) + edge * 0.45);
+      color = mix(color, light * (0.62 + rim * 0.4), up);
+    } else if (vKind.x > 2.5 && vKind.x < 3.5) {
+      // Offices with some of the windows lit.
+      vec2 cell = vec2(face.x / 0.22, (face.y + vSize.y * 0.5) / 0.26);
+      vec2 id = floor(cell);
+      vec2 in1 = fract(cell);
+      float pane = step(0.22, in1.x) * step(in1.x, 0.78) * step(0.25, in1.y) * step(in1.y, 0.75);
+      float lamp = hash(id + vKind.y * 37.0 + n.xz * 5.0);
+      float glow = step(0.5, lamp) * (0.45 + 0.55 * sin(uTime * 0.5 + lamp * 60.0) * 0.5 + 0.2);
+      color += light * pane * glow * 0.75 * (1.0 - up);
+      color += light * smoothstep(0.05, 0.0, vSize.y * (0.5 - vLocal.y)) * 0.7;
+    } else if (vKind.x > 3.5) {
+      float edge = smoothstep(0.035, 0.0, vSize.z * (0.5 - abs(vLocal.z)));
+      color += light * (edge * 0.7 + 0.08) * up;
+    }
+    gl_FragColor = vec4(fogged(min(color, 1.0), distance(vPos, cameraPosition)) + grain(gl_FragCoord.xy), 1.0);
+  }
+`;
+
+/** The sun that rises where the hall opens up. */
+export const sunFragment = /* glsl */ `
+  uniform float uRise;
+  varying vec2 vUv;
+  void main() {
+    float d = length(vUv) * 2.0;
+    float edge = fwidth(d);
+    float disc = smoothstep(0.25 + edge, 0.25 - edge, d);
+    vec3 color = mix(vec3(0.93, 0.2, 0.14), vec3(1.0, 0.62, 0.32), smoothstep(-0.125, 0.125, vUv.y));
+    float glow = pow(max(1.0 - d, 0.0), 3.0) * 0.55;
+    gl_FragColor = vec4(mix(vec3(1.0, 0.34, 0.16), color, disc), max(disc, glow * uRise) * smoothstep(0.0, 0.2, uRise));
+  }
+`;
+
 /** A ball of dark glass that ripples as if it were speaking. */
 export const orbVertex = /* glsl */ `
   uniform float uTime;
@@ -243,6 +330,7 @@ export const haloFragment = /* glsl */ `
 export const dotsVertex = /* glsl */ `
   attribute vec4 aSeed;
   attribute vec3 aPortrait;
+  attribute float aIndex;
   uniform float uTime;
   uniform float uIntro;
   uniform float uTravel;
@@ -251,6 +339,11 @@ export const dotsVertex = /* glsl */ `
   uniform float uDotScale;
   uniform float uVoice;
   uniform vec3 uOrb;
+  uniform float uSea;
+  uniform vec3 uExam;
+  uniform vec3 uPortal;
+  uniform vec2 uBlocks[5]; // place and height of each ranking block
+  uniform vec3 uTowers[5]; // place around the students, and height
   uniform vec2 uPointer;
   varying float vHeat;
   varying float vAlpha;
@@ -276,7 +369,50 @@ export const dotsVertex = /* glsl */ `
     float soundHeat = smoothstep(0.1, 0.45, abs(voice)) * mix(1.0, 0.2, ring / 8.0);
     float soundAlpha = mix(0.95, 0.28, ring / 8.0);
 
-    // 2: dust hanging in the hall, always around the camera.
+    // 2: answers fly from every desk to the ranking.
+    float which = floor(aSeed.x * 20.0);
+    float block = floor(fract(aSeed.x * 20.0) * 5.0);
+    float going = fract(aSeed.y + uTime * 0.13);
+    vec3 desk = uExam + vec3((mod(which, 5.0) - 2.0) * 1.75, 1.15, floor(which / 5.0) * 1.55);
+    vec2 goal = block < 0.5 ? uBlocks[0] : block < 1.5 ? uBlocks[1] : block < 2.5 ? uBlocks[2] : block < 3.5 ? uBlocks[3] : uBlocks[4];
+    vec3 top = uExam + vec3(goal.x, goal.y, -2.6);
+    vec3 exam = mix(desk, top, going);
+    exam.y += sin(going * 3.14159) * (1.1 + aSeed.w * 0.25);
+    exam += (vec3(aSeed.w, aSeed.z, fract(aSeed.w * 7.0)) - 0.5) * vec3(0.12, 0.08, 0.12);
+    float used = step(aSeed.z, 0.62);
+    float examHeat = smoothstep(0.25, 0.9, going);
+    float examAlpha = used * smoothstep(0.0, 0.12, going) * smoothstep(1.0, 0.94, going) * mix(0.3, 0.95, pow(fract(aSeed.y * 5.0), 3.0));
+
+    // 3: students wait in the middle, cross to a company, and join the ring of alumni.
+    float part = fract(aSeed.x * 9.0);
+    float tower = floor(aSeed.y * 5.0);
+    vec3 firm = tower < 0.5 ? uTowers[0] : tower < 1.5 ? uTowers[1] : tower < 2.5 ? uTowers[2] : tower < 3.5 ? uTowers[3] : uTowers[4];
+    float walk = fract(aSeed.w + uTime * 0.045);
+    vec3 cross1 = vec3(firm.x, 0.0, firm.y) * mix(0.2, 0.88, walk);
+    vec3 beside = normalize(vec3(-firm.y, 0.0, firm.x));
+    cross1 += beside * (aSeed.z - 0.5) * 0.36;
+    cross1.y = 0.6 + abs(sin(walk * 60.0 + aSeed.z * 6.0)) * 0.05;
+    float seat = sqrt(aSeed.w) * 0.85;
+    float seatAngle = aSeed.z * TAU + uTime * 0.12;
+    vec3 wait = vec3(cos(seatAngle) * seat, 0.58 + sin(seat * 9.0 - uTime * 2.0) * 0.05, sin(seatAngle) * seat);
+    float around = aSeed.z * TAU - uTime * 0.06;
+    float wide = 4.75 + (aSeed.w - 0.5) * 0.34;
+    vec3 alumni = vec3(cos(around) * wide, 2.5 + sin(around * 3.0 + uTime * 0.5) * 0.12 + (aSeed.y - 0.5) * 0.16, sin(around) * wide * 0.72);
+    vec3 network = uPortal + (part < 0.3 ? wait : part < 0.62 ? cross1 : alumni);
+    float networkHeat = part < 0.3 ? 0.0 : part < 0.62 ? smoothstep(0.1, 0.9, walk) : 0.75;
+    float networkAlpha = part < 0.3 ? 0.9 : part < 0.62 ? smoothstep(0.0, 0.1, walk) * smoothstep(1.0, 0.92, walk) : mix(0.35, 0.9, aSeed.w);
+
+    // Last: a sea of dots under the rising sun.
+    float column = mod(aIndex, 180.0) / 179.0 - 0.5;
+    float row = floor(aIndex / 180.0) / 61.0;
+    float far = mix(-198.0, -236.0, row);
+    float over = column * mix(26.0, 84.0, row);
+    float wave = sin(over * 0.9 + uTime * 0.7) * 0.5 + sin(far * 0.8 + over * 0.35 - uTime * 0.6) * 0.5;
+    vec3 sea = vec3(over, FLOOR + 0.55 + wave * 0.3, far);
+    float seaHeat = max(smoothstep(0.3, 0.95, wave), exp(-over * over * 0.02) * 0.8);
+    float seaAlpha = mix(0.9, 0.5, row) * uSea;
+
+    // Between sections: dust hanging in the hall, always around the camera.
     vec3 dust = vec3((aSeed.x - 0.5) * 15.0, mix(FLOOR + 0.2, 5.5, aSeed.y), 0.0);
     dust.y += sin(uTime * 0.2 + aSeed.w * 40.0) * 0.25;
     dust.z = cameraPosition.z - 2.0 - mod(aSeed.z * 34.0 + cameraPosition.z + uTime * 0.05, 34.0);
@@ -284,12 +420,15 @@ export const dotsVertex = /* glsl */ `
 
     float late = aSeed.w * 0.35;
     float t1 = smoothstep(0.1 + late * 0.5, 0.78 + late * 0.45, uTravel);
-    float t2 = smoothstep(1.12 + late * 0.5, 1.6 + late, uTravel);
-    vec3 pos = mix(mix(portrait, sound, t1), dust, t2);
+    float t2 = smoothstep(1.1 + late * 0.5, 1.78 + late * 0.45, uTravel);
+    float t3 = smoothstep(2.1 + late * 0.5, 2.78 + late * 0.45, uTravel);
+    float t4 = smoothstep(3.1 + late * 0.5, 3.6 + late, uTravel);
+    float t5 = smoothstep(6.1 + late * 0.5, 6.7 + late * 0.5, uTravel);
+    vec3 pos = mix(mix(mix(mix(mix(portrait, sound, t1), exam, t2), network, t3), dust, t4), sea, t5);
 
     // On the way they swirl along the line of light instead of flying straight.
-    float air = sin(t1 * 3.14159) * (1.0 - t2);
-    float curl = aSeed.y * TAU + t1 * 5.0;
+    float air = sin(t1 * 3.14159) + sin(t2 * 3.14159) + sin(t3 * 3.14159);
+    float curl = aSeed.y * TAU + (t1 + t2 + t3) * 5.0;
     pos.xy += vec2(cos(curl), sin(curl) * 0.75) * air * mix(0.5, 2.9, aSeed.z);
     pos += (vec3(aSeed.w, aSeed.z, aSeed.y) - 0.5) * (1.0 - uIntro) * 3.8;
     // Near the end of the intro's view, the dots lean away from the cursor.
@@ -301,12 +440,17 @@ export const dotsVertex = /* glsl */ `
 
     float d = -mv.z;
     float unit = uLens / max(d, 0.1);
-    float size = mix(mix(mix(0.011, 0.021, tone), mix(0.02, 0.036, soundHeat), t1), 0.035, t2) * unit;
+    float size = mix(mix(0.011, 0.021, tone), mix(0.02, 0.036, soundHeat), t1);
+    size = mix(mix(mix(mix(size, 0.04, t2), 0.045, t3), 0.035, t4), mix(0.05, 0.12, row), t5) * unit;
     gl_PointSize = clamp(size * uDotScale, 1.0, 11.0) * uPixelRatio;
-    vHeat = mix(mix((1.0 - uIntro) * step(0.6, aSeed.w), soundHeat, t1), 0.25, t2);
+    vHeat = mix(mix(mix((1.0 - uIntro) * step(0.6, aSeed.w), soundHeat, t1), examHeat, t2), networkHeat, t3);
+    vHeat = mix(mix(vHeat, 0.25, t4), seaHeat, t5);
     vHeat = max(vHeat, air * step(0.55, aSeed.x));
-    vAlpha = mix(mix(portraitAlpha, soundAlpha, t1), dustAlpha, t2) * uIntro * smoothstep(0.4, 2.0, d);
-    vAlpha *= mix(1.0, exp(-d * d * 0.0011), t1);
+    vAlpha = mix(mix(mix(portraitAlpha, soundAlpha, t1), examAlpha, t2), networkAlpha, t3);
+    // On the way every dot can be seen, so the stream never thins out.
+    vAlpha = max(vAlpha, min(air, 1.0) * 0.6);
+    vAlpha = mix(mix(vAlpha, dustAlpha, t4), seaAlpha, t5) * uIntro * smoothstep(0.4, 2.0, d);
+    vAlpha *= mix(1.0, exp(-d * d * 0.0011), t1 * (1.0 - t5));
     if (vAlpha < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
