@@ -4,6 +4,7 @@ const hall = /* glsl */ `
   uniform float uTime;
   uniform vec3 uLamps[LAMPS];
   uniform vec3 uLights[LAMPS];
+  uniform float uWake; // how far down the hall the lights have come on
 
   // Where the line of light runs along the floor.
   float lineAt(float z) {
@@ -67,6 +68,9 @@ export const wallFragment = /* glsl */ `
     // None beside the portrait, where they would run behind the text.
     faces *= step(vPos.z, -12.0);
     float strip = smoothstep(0.035, 0.012, abs(vLocal.z)) * faces;
+    // The lights come on one after the other when the site opens, each with a flicker.
+    float since = uWake + vPos.z - cameraPosition.z;
+    strip *= smoothstep(0.0, 1.5, since) * (1.0 - 0.7 * step(fract(since * 0.31), 0.4) * step(since, 9.0));
     color = mix(color, zone(vPos.z) * 0.85 + 0.04, strip * 0.9);
     gl_FragColor = vec4(fogged(color, distance(vPos, cameraPosition)) + grain(gl_FragCoord.xy), 1.0);
   }
@@ -88,6 +92,8 @@ export const floorFragment = /* glsl */ `
   uniform sampler2D tDiffuse;
   uniform vec3 color;
   uniform float uMirror;
+  uniform vec4 uTouch; // place on the floor, seconds since the last tap, and strength of the cursor's light
+  uniform vec3 uTint;
   ${hall}
   varying vec4 vMirror;
   varying vec3 vPos;
@@ -150,6 +156,12 @@ export const floorFragment = /* glsl */ `
     vec3 orange = vec3(1.0, 0.36, 0.16);
     result += orange * (exp(-off * 2.1) * (0.13 + pulse * 0.16) + exp(-off * 11.0) * 0.4);
     result = mix(result, mix(orange, vec3(1.0, 0.86, 0.74), 0.35 + pulse * 0.6), core);
+
+    // The cursor carries a pool of light, and a tap sends a ring across the wet floor.
+    float reach = distance(vPos.xz, uTouch.xy);
+    result += uTint * exp(-reach * reach * 0.55) * uTouch.w * (0.1 + wet * 0.14);
+    float front = reach - uTouch.z * 7.0;
+    result += uTint * (exp(-front * front * 5.0) + exp(-(front + 1.0) * (front + 1.0) * 9.0) * 0.4) * exp(-uTouch.z * 1.5) * 0.75;
 
     gl_FragColor = vec4(fogged(result, d) + grain(gl_FragCoord.xy), 1.0);
   }
@@ -220,6 +232,15 @@ export const propFragment = /* glsl */ `
       float glow = step(0.5, lamp) * (0.45 + 0.55 * sin(uTime * 0.5 + lamp * 60.0) * 0.5 + 0.2);
       color += light * pane * glow * 0.75 * (1.0 - up);
       color += light * smoothstep(0.05, 0.0, vSize.y * (0.5 - vLocal.y)) * 0.7;
+    } else if (vKind.x > 4.5 && vKind.x < 5.5) {
+      // Gates of light. A pulse runs ahead through them.
+      float beat = pow(0.5 + 0.5 * sin(vPos.z * 0.32 + uTime * 2.2), 6.0);
+      color = mix(vec3(1.0, 0.36, 0.16), vec3(1.0, 0.82, 0.66), beat) * (0.4 + beat * 0.7);
+    } else if (vKind.x > 5.5) {
+      // Beams beside the timeline light up as the camera reaches them.
+      float reached = smoothstep(-19.0, -12.0, vPos.z - cameraPosition.z);
+      float climb = smoothstep(reached * 12.0, reached * 12.0 - 1.5, vPos.y - FLOOR);
+      color = mix(vec3(0.05, 0.045, 0.04), mix(vec3(1.0, 0.36, 0.16), vec3(1.0, 0.86, 0.74), 0.35), climb * reached);
     } else if (vKind.x > 3.5) {
       float edge = smoothstep(0.035, 0.0, vSize.z * (0.5 - abs(vLocal.z)));
       color += light * (edge * 0.7 + 0.08) * up;
@@ -340,6 +361,13 @@ export const dotsVertex = /* glsl */ `
   uniform float uVoice;
   uniform vec3 uOrb;
   uniform float uSea;
+  uniform float uScore; // the orb's sound becomes a scorecard
+  uniform float uSkill; // which group of skills is being read
+  uniform vec3 uCore;
+  uniform vec3 uHelix;
+  uniform float uEnd;
+  uniform vec3 uTap; // place on the screen, and seconds since the tap
+  uniform float uWide;
   uniform vec3 uExam;
   uniform vec3 uPortal;
   uniform vec2 uBlocks[5]; // place and height of each ranking block
@@ -368,6 +396,16 @@ export const dotsVertex = /* glsl */ `
     sound.y += sound.x * 0.16 - uOrb.x * 0.16;
     float soundHeat = smoothstep(0.1, 0.45, abs(voice)) * mix(1.0, 0.2, ring / 8.0);
     float soundAlpha = mix(0.95, 0.28, ring / 8.0);
+
+    // In the case study the sound settles into a scorecard: five marks, each a row of dots.
+    float line = floor(aSeed.y * 5.0);
+    float along = aSeed.x;
+    float mark = 0.62 + 0.32 * fract(sin(line * 12.9 + 4.0) * 43.7);
+    vec3 card = uOrb + vec3((along - 0.5) * 4.0, 0.55 - line * 0.5 + (aSeed.z - 0.5) * 0.15, 0.9);
+    float filled = step(along, mark * smoothstep(line * 0.12, line * 0.12 + 0.5, uScore));
+    sound = mix(sound, card, smoothstep(aSeed.w * 0.3, 0.7 + aSeed.w * 0.3, uScore));
+    soundHeat = mix(soundHeat, filled, uScore);
+    soundAlpha = mix(soundAlpha, mix(0.13, 0.95, filled), uScore);
 
     // 2: answers fly from every desk to the ranking.
     float which = floor(aSeed.x * 20.0);
@@ -402,10 +440,36 @@ export const dotsVertex = /* glsl */ `
     float networkHeat = part < 0.3 ? 0.0 : part < 0.62 ? smoothstep(0.1, 0.9, walk) : 0.75;
     float networkAlpha = part < 0.3 ? 0.9 : part < 0.62 ? smoothstep(0.0, 0.1, walk) * smoothstep(1.0, 0.92, walk) : mix(0.35, 0.9, aSeed.w);
 
+    // 5: skills as rings turning around one centre. The group being read lights up and swings out.
+    float ringId = floor(aSeed.x * 8.0);
+    float chosen = smoothstep(1.0, 0.25, abs(ringId - uSkill));
+    float spin = aSeed.y * TAU + uTime * (0.16 + ringId * 0.02) * (mod(ringId, 2.0) * 2.0 - 1.0);
+    float size5 = 1.05 + ringId * 0.21 + chosen * 0.22 + (aSeed.z - 0.5) * mix(0.03, 0.2, chosen);
+    vec3 core = vec3(cos(spin), 0.0, sin(spin)) * size5;
+    core.y += (aSeed.w - 0.5) * mix(0.02, 0.2, chosen);
+    float lift = ringId * 0.7 + uTime * 0.09;
+    float sway = ringId * 0.39 + uTime * 0.05;
+    core.yz = mat2(cos(lift), sin(lift), -sin(lift), cos(lift)) * core.yz;
+    core.xy = mat2(cos(sway), sin(sway), -sin(sway), cos(sway)) * core.xy;
+    core += uCore;
+    float coreAlpha = mix(0.34, 1.0, chosen);
+
+    // 7: certificates climb a double spiral.
+    float strand = step(0.5, aSeed.x) * 3.14159;
+    float tall = fract(aSeed.y + uTime * 0.012);
+    float twist = tall * 11.0 + uTime * 0.25;
+    float rung = step(0.72, aSeed.z);
+    float level = floor(tall * 26.0) / 26.0;
+    twist = mix(twist + strand, level * 11.0 + uTime * 0.25, rung);
+    float reach = mix(1.35 + (aSeed.w - 0.5) * 0.14, (aSeed.w - 0.5) * 2.7, rung);
+    vec3 helix = uHelix + vec3(cos(twist) * reach, mix(tall, level, rung) * 8.6 - 4.0, sin(twist) * reach);
+    float helixHeat = mix(smoothstep(0.55, 1.0, sin(tall * 20.0 - uTime * 1.6)), 0.1, rung);
+    float helixAlpha = mix(0.85, 0.4, rung) * smoothstep(0.0, 0.08, tall) * smoothstep(1.0, 0.92, tall);
+
     // Last: a sea of dots under the rising sun.
     float column = mod(aIndex, 180.0) / 179.0 - 0.5;
     float row = floor(aIndex / 180.0) / 61.0;
-    float far = mix(-198.0, -236.0, row);
+    float far = uEnd + mix(2.0, -36.0, row);
     float over = column * mix(26.0, 84.0, row);
     float wave = sin(over * 0.9 + uTime * 0.7) * 0.5 + sin(far * 0.8 + over * 0.35 - uTime * 0.6) * 0.5;
     vec3 sea = vec3(over, FLOOR + 0.55 + wave * 0.3, far);
@@ -423,12 +487,17 @@ export const dotsVertex = /* glsl */ `
     float t2 = smoothstep(1.1 + late * 0.5, 1.78 + late * 0.45, uTravel);
     float t3 = smoothstep(2.1 + late * 0.5, 2.78 + late * 0.45, uTravel);
     float t4 = smoothstep(3.1 + late * 0.5, 3.6 + late, uTravel);
-    float t5 = smoothstep(6.1 + late * 0.5, 6.7 + late * 0.5, uTravel);
-    vec3 pos = mix(mix(mix(mix(mix(portrait, sound, t1), exam, t2), network, t3), dust, t4), sea, t5);
+    float t5 = smoothstep(4.1 + late * 0.5, 4.78 + late * 0.45, uTravel);
+    float t6 = smoothstep(5.1 + late * 0.5, 5.6 + late, uTravel);
+    float t7 = smoothstep(6.1 + late * 0.5, 6.78 + late * 0.45, uTravel);
+    float t8 = smoothstep(7.1 + late * 0.5, 7.6 + late, uTravel);
+    float t9 = smoothstep(8.1 + late * 0.5, 8.7 + late * 0.5, uTravel);
+    vec3 pos = mix(mix(mix(mix(portrait, sound, t1), exam, t2), network, t3), dust, t4);
+    pos = mix(mix(mix(mix(mix(pos, core, t5), dust, t6), helix, t7), dust, t8), sea, t9);
 
     // On the way they swirl along the line of light instead of flying straight.
-    float air = sin(t1 * 3.14159) + sin(t2 * 3.14159) + sin(t3 * 3.14159);
-    float curl = aSeed.y * TAU + (t1 + t2 + t3) * 5.0;
+    float air = sin(t1 * 3.14159) + sin(t2 * 3.14159) + sin(t3 * 3.14159) + sin(t5 * 3.14159) + sin(t7 * 3.14159);
+    float curl = aSeed.y * TAU + (t1 + t2 + t3 + t5 + t7) * 5.0;
     pos.xy += vec2(cos(curl), sin(curl) * 0.75) * air * mix(0.5, 2.9, aSeed.z);
     pos += (vec3(aSeed.w, aSeed.z, aSeed.y) - 0.5) * (1.0 - uIntro) * 3.8;
     // Near the end of the intro's view, the dots lean away from the cursor.
@@ -436,21 +505,28 @@ export const dotsVertex = /* glsl */ `
     vec4 clip = projectionMatrix * mv;
     vec2 away = clip.xy / clip.w - uPointer;
     clip.xy += normalize(away + 0.0001) * smoothstep(0.24, 0.0, length(away)) * 0.045 * t1 * clip.w;
+    // A tap pushes a ring of dots outwards.
+    vec2 fromTap = (clip.xy / clip.w - uTap.xy) * vec2(uWide, 1.0);
+    float ringAt = length(fromTap) - uTap.z * 1.5;
+    clip.xy += normalize(fromTap + 0.0001) / vec2(uWide, 1.0) * exp(-ringAt * ringAt * 60.0) * exp(-uTap.z * 2.2) * 0.1 * clip.w;
     gl_Position = clip;
 
     float d = -mv.z;
     float unit = uLens / max(d, 0.1);
     float size = mix(mix(0.011, 0.021, tone), mix(0.02, 0.036, soundHeat), t1);
-    size = mix(mix(mix(mix(size, 0.04, t2), 0.045, t3), 0.035, t4), mix(0.05, 0.12, row), t5) * unit;
+    size = mix(mix(mix(size, 0.04, t2), 0.045, t3), 0.035, t4);
+    size = mix(mix(mix(mix(mix(size, mix(0.026, 0.044, chosen), t5), 0.035, t6), 0.042, t7), 0.035, t8), mix(0.05, 0.12, row), t9) * unit;
     gl_PointSize = clamp(size * uDotScale, 1.0, 11.0) * uPixelRatio;
     vHeat = mix(mix(mix((1.0 - uIntro) * step(0.6, aSeed.w), soundHeat, t1), examHeat, t2), networkHeat, t3);
-    vHeat = mix(mix(vHeat, 0.25, t4), seaHeat, t5);
+    vHeat = mix(mix(mix(mix(mix(mix(vHeat, 0.25, t4), chosen, t5), 0.25, t6), helixHeat, t7), 0.25, t8), seaHeat, t9);
     vHeat = max(vHeat, air * step(0.55, aSeed.x));
     vAlpha = mix(mix(mix(portraitAlpha, soundAlpha, t1), examAlpha, t2), networkAlpha, t3);
     // On the way every dot can be seen, so the stream never thins out.
     vAlpha = max(vAlpha, min(air, 1.0) * 0.6);
-    vAlpha = mix(mix(vAlpha, dustAlpha, t4), seaAlpha, t5) * uIntro * smoothstep(0.4, 2.0, d);
-    vAlpha *= mix(1.0, exp(-d * d * 0.0011), t1 * (1.0 - t5));
+    vAlpha = mix(vAlpha, dustAlpha, t4 * (1.0 - min(air, 1.0)));
+    vAlpha = mix(mix(mix(mix(mix(vAlpha, coreAlpha, t5), dustAlpha, t6), helixAlpha, t7), dustAlpha, t8), seaAlpha, t9);
+    vAlpha *= uIntro * smoothstep(0.4, 2.0, d);
+    vAlpha *= mix(1.0, exp(-d * d * 0.0011), t1 * (1.0 - t9));
     if (vAlpha < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;

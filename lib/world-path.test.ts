@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { holds, STOPS, travel } from "./world-path";
+import { holds, reading, STOPS, travel } from "./world-path";
 
 const screen = 800;
-const heights = [800, 1500, 1500, 1500, 900, 1900, 2600, 1100];
+const heights = [800, 1500, 1500, 1500, 2900, 2600, 1900, 900, 1400, 1100];
 const sections = heights.map((height, i) => {
   const top = heights.slice(0, i).reduce((sum, value) => sum + value, 0);
   return { top, bottom: top + height };
@@ -34,6 +34,13 @@ describe("camera path", () => {
     }
   });
 
+  it("reports how much of a section has been read", () => {
+    const last = STOPS.length - 1;
+    expect(reading(travel(stops[5][0], stops), 5, last)).toBeCloseTo(0);
+    expect(reading(travel((stops[5][0] + stops[5][1]) / 2, stops), 5, last)).toBeCloseTo(0.5);
+    expect(reading(travel(stops[6][0], stops), 5, last)).toBe(1);
+  });
+
   it("copes with sections shorter than the screen", () => {
     const short = holds([{ top: 0, bottom: 300 }, { top: 300, bottom: 400 }, { top: 400, bottom: 900 }], screen, 100);
     for (let i = 1; i < short.length; i++) expect(short[i][0]).toBeGreaterThan(short[i - 1][1]);
@@ -45,8 +52,8 @@ describe("page order", () => {
   it("has the sections in the order the camera visits them, and in the menu's order", () => {
     const read = (file: string) => readFileSync(path.join(process.cwd(), "app", file), "utf8");
     const order = [...read("page.tsx").matchAll(/<(\w+)Section \/>/g)].map(([, name]) => name.toLowerCase());
-    expect(order).toEqual(["hero", "work", "about", "experience", "credentials", "contact"]);
+    expect(order).toEqual(["hero", "work", "skills", "experience", "credentials", "about", "contact"]);
     const menu = [...read("components/navbar.tsx").matchAll(/name: "(\w+)", href: "\/#(\w+)" \}/g)].map(([, , id]) => id);
-    expect(menu.slice(0, 4)).toEqual(["work", "about", "experience", "contact"]);
+    expect(menu.slice(0, 5)).toEqual(["work", "skills", "experience", "about", "contact"]);
   });
 });

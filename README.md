@@ -50,7 +50,7 @@ Phone-size covers for the home page are `public/covers/<project>-phone.webp`, 78
 ```text
 app/                 Pages: home, /work/[slug], /resume, sitemap, robots
 app/components/      Home page sections, navigation, footer
-components/3d/       The particle scene (HeroScene) and its loader and fallback (HeroVisual)
+components/3d/       The 3D hall (world/), the dot portrait and the quality steps
 components/          Smooth scroll, video clips, structured data
 lib/device.ts        Checks for weak devices and missing graphics
 content/             All site content, with tests
@@ -63,13 +63,13 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - The dots stay behind the whole home page. They load after the text is visible.
 - The scene measures its own speed and steps down through `components/3d/quality.ts` on slow devices.
 - Titles, figures and the request diagram play once as they arrive (`components/motion.tsx`). The HTML is always complete without them.
-- Opening a project grows its image into the case study's cover (`components/project-link.tsx`), in browsers with view transitions.
+- The 3D canvas lives in `app/layout.tsx`, so opening a project flies the camera from the home page into its case study.
 - On phones, case studies show the phone cover and a tall crop of each clip. `focus` in `clips.ts` sets which part.
 - The home page is a 3D hall in `components/3d/world`. `lib/world-path.ts` turns the scroll position into a place along it,
   and each section marks its stop with `data-world`. `data-scene-box` marks the space a scene must fit.
+- A case study films its scene from a new angle for each `journey` step. The angles are in `components/3d/world/places.ts`.
 - Everything in the 3D scenes is made up by formulas. No student data is shown.
-- Visitors can turn the 3D off with "Simple view" in the footer or the phone menu.
-- Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. On a case study the same drawing acts out the four `journey` steps in `content/projects.ts` as the page scrolls.
+- Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. They show only where the 3D hall cannot run.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.
 - Without WebGL, a still portrait is drawn on a plain canvas.

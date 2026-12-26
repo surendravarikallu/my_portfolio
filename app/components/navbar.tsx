@@ -2,22 +2,23 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FileText, LayoutGrid, Mail, Menu, X } from "lucide-react";
-import { ViewSwitch } from "@/components/view-switch";
 import { contact } from "@/content/profile";
 
 const links = [
   { name: "Work", href: "/#work" },
-  { name: "About", href: "/#about" },
+  { name: "Skills", href: "/#skills" },
   { name: "Experience", href: "/#experience" },
+  { name: "About", href: "/#about" },
   { name: "Contact", href: "/#contact" },
 ];
 
 /** Sections in page order, and the menu entry each belongs to. */
 const sections = [
   ["work", "Work"],
-  ["about", "About"],
+  ["skills", "Skills"],
   ["experience", "Experience"],
   ["certificates", "Experience"],
+  ["about", "About"],
   ["contact", "Contact"],
 ];
 
@@ -154,7 +155,6 @@ export default function Navbar() {
               <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center">
                 LinkedIn
               </a>
-              <ViewSwitch className="flex h-11 items-center" />
             </p>
           </div>
         </div>

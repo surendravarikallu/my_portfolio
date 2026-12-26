@@ -3,7 +3,7 @@ import { FLOOR, places } from "./places";
 import { propFragment, propVertex } from "./shaders";
 
 /** Solid things in the project scenes. The number tells the shader what it is painting. */
-const KIND = { desk: 0, screen: 1, block: 2, tower: 3, bridge: 4 };
+const KIND = { desk: 0, screen: 1, block: 2, tower: 3, bridge: 4, gate: 5, beam: 6 };
 
 export const DESKS = { columns: 5, rows: 4, across: 1.75, deep: 1.55 };
 export const BLOCKS = 5;
@@ -24,6 +24,7 @@ interface Box {
   at: Vector3;
   size: Vector3;
   turn?: number;
+  roll?: number;
 }
 
 function build(boxes: Box[], uniforms: Record<string, IUniform>, defines: Record<string, unknown>) {
@@ -33,8 +34,8 @@ function build(boxes: Box[], uniforms: Record<string, IUniform>, defines: Record
     boxes.length
   );
   const kinds = new Float32Array(boxes.length * 2);
-  boxes.forEach(({ kind, at, size, turn = 0 }, i) => {
-    mesh.setMatrixAt(i, new Matrix4().compose(at, new Quaternion().setFromEuler(new Euler(0, turn, 0)), size));
+  boxes.forEach(({ kind, at, size, turn = 0, roll = 0 }, i) => {
+    mesh.setMatrixAt(i, new Matrix4().compose(at, new Quaternion().setFromEuler(new Euler(0, turn, roll)), size));
     kinds[i * 2] = kind;
     kinds[i * 2 + 1] = (Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
   });
@@ -97,6 +98,33 @@ export function portal(shared: Shared, defines: Record<string, unknown>) {
       size: new Vector3(length, 0.05, 0.42),
       turn: Math.atan2(-spot.z, spot.x),
     });
+  }
+  return build(boxes, shared, defines);
+}
+
+/** Gates of light that the camera flies through behind the smaller projects. Each is turned a little further. */
+export function gates(shared: Shared, defines: Record<string, unknown>, from: number, to: number) {
+  const boxes: Box[] = [];
+  const [wide, tall] = [7.4, 4.8];
+  let i = 0;
+  for (let z = from; z > to; z -= 3.6, i++) {
+    const roll = i * 0.12;
+    const place = (x: number, y: number) =>
+      new Vector3(x * Math.cos(roll) - y * Math.sin(roll), 0.5 + x * Math.sin(roll) + y * Math.cos(roll), z);
+    for (const side of [-1, 1]) {
+      boxes.push({ kind: KIND.gate, at: place((side * wide) / 2, 0), size: new Vector3(0.05, tall, 0.05), roll });
+      boxes.push({ kind: KIND.gate, at: place(0, (side * tall) / 2), size: new Vector3(wide, 0.05, 0.05), roll });
+    }
+  }
+  return build(boxes, shared, defines);
+}
+
+/** Beams along the timeline. They light up one after the other as the camera walks past. */
+export function beams(shared: Shared, defines: Record<string, unknown>, from: number, to: number) {
+  const boxes: Box[] = [];
+  let side = 1;
+  for (let z = from; z > to; z -= 4.2, side = -side) {
+    boxes.push({ kind: KIND.beam, at: new Vector3(side * 4.4, FLOOR + 5, z), size: new Vector3(0.09, 10, 0.09) });
   }
   return build(boxes, shared, defines);
 }

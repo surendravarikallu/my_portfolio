@@ -1,24 +1,33 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { checkGraphics, isLowPower } from "@/lib/device";
-import { useSimple } from "@/lib/view";
+import type { World } from "./create-world";
+import { shotsFor } from "./places";
 import { StillPortrait } from "./StillPortrait";
 
 /**
- * The 3D hall behind the home page. It loads only after the text has painted.
- * Without WebGL, on weak devices and with reduced motion, the page shows a still portrait and flat artwork instead.
+ * The 3D hall behind the home page and the case studies. It stays when the page changes, so the camera can fly
+ * from one to the other. It loads only after the text has painted. Without WebGL, on weak devices and with reduced
+ * motion, the pages show a still portrait and flat artwork instead.
  */
 export function WorldCanvas() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const shade = useRef<HTMLDivElement>(null);
+  const world = useRef<World | null>(null);
+  const path = usePathname();
+  const shots = shotsFor(path);
+  const current = useRef(shots);
+  current.current = shots;
+  const wanted = Boolean(shots);
   const reduced = useReducedMotion();
-  const simple = useSimple();
   const [portrait, setPortrait] = useState<Uint16Array | null>(null);
   const [flat, setFlat] = useState(false);
 
   useEffect(() => {
+    if (!wanted || portrait) return;
     const stop = new AbortController();
     const start = async () => {
       try {
@@ -34,45 +43,51 @@ export function WorldCanvas() {
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true, signal: stop.signal });
     return () => stop.abort();
-  }, []);
+  }, [wanted, portrait]);
 
   useEffect(() => {
     if (!portrait) return;
     const graphics = checkGraphics();
-    if (reduced || simple || isLowPower() || graphics === "none") {
+    if (reduced || isLowPower() || graphics === "none") {
       setFlat(true);
       return;
     }
     setFlat(false);
-    let world: { dispose(): void } | undefined;
     let stopped = false;
     const root = document.documentElement;
+    const end = () => {
+      delete root.dataset.hall;
+      world.current?.dispose();
+      world.current = null;
+    };
     import("./create-world")
       .then(({ createWorld }) => {
         if (stopped || !canvas.current || !shade.current) return;
         root.dataset.hall = "on";
-        world = createWorld({
+        world.current = createWorld({
           canvas: canvas.current,
           shade: shade.current,
           portrait,
           startLevel: graphics === "software" ? 2 : 0,
           onLost: () => {
-            world?.dispose();
-            world = undefined;
+            end();
             setFlat(true);
           },
         });
+        world.current.show(current.current);
       })
       .catch(() => {
-        delete root.dataset.hall;
+        end();
         setFlat(true);
       });
     return () => {
       stopped = true;
-      delete root.dataset.hall;
-      world?.dispose();
+      end();
     };
-  }, [portrait, reduced, simple]);
+  }, [portrait, reduced]);
+
+  // The new page is in place by now, so the camera can read its layout.
+  useEffect(() => world.current?.show(shots), [shots]);
 
   useEffect(() => {
     const { dataset } = document.documentElement;
@@ -82,7 +97,8 @@ export function WorldCanvas() {
     } else if (portrait) delete dataset.flat;
   }, [flat, portrait]);
 
-  if (flat && portrait) {
+  if (flat) {
+    if (!portrait || path !== "/") return null;
     return (
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[100svh]" aria-hidden="true">
         <StillPortrait portrait={portrait} />
@@ -91,7 +107,7 @@ export function WorldCanvas() {
   }
   return (
     <div className="hall pointer-events-none fixed inset-x-0 top-0 h-[100lvh]" aria-hidden="true">
-      <canvas ref={canvas} className="h-full w-full" />
+      <canvas ref={canvas} className="h-full w-full opacity-0 transition-opacity duration-700" />
       <div ref={shade} className="absolute inset-0 bg-background opacity-0" />
     </div>
   );

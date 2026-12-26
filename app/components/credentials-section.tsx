@@ -4,14 +4,14 @@ import { type Credential, mainCredentials, otherCredentials } from "@/content/cr
 
 function Row({ credential, small = false }: { credential: Credential; small?: boolean }) {
   return (
-    <li className="border-b border-border">
+    <li className="rise border-b border-border">
       <a
         href={credential.href}
         target="_blank"
         rel="noopener noreferrer"
         className={`group grid gap-x-10 gap-y-1 transition-colors hover:text-signal sm:grid-cols-[1fr_auto] sm:items-baseline ${small ? "py-4" : "py-6"}`}
       >
-        <span className={small ? "font-medium" : "font-display text-xl font-semibold leading-snug tracking-tight sm:text-2xl"}>
+        <span className={small ? "font-medium" : "font-display text-xl font-bold leading-snug tracking-tight sm:text-2xl lg:text-3xl"}>
           {credential.title}
         </span>
         <span className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -26,7 +26,7 @@ function Row({ credential, small = false }: { credential: Credential; small?: bo
 
 export default function CredentialsSection() {
   return (
-    <section id="certificates" aria-labelledby="credentials-title" className="section">
+    <section id="certificates" data-veil data-world="credentials" aria-labelledby="credentials-title" className="section">
       <Headline id="credentials-title">Certifications</Headline>
       <ul className="mt-12 border-t border-border">
         {mainCredentials.map((credential) => (

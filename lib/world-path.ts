@@ -1,5 +1,5 @@
-/** Stops along the hall, in page order. Each matches a `data-world` attribute on the page. */
-export const STOPS = ["portrait", "skillnox-ai", "skillnox", "kitaghire", "more", "about", "experience", "contact"] as const;
+/** Stops along the hall on the home page, in page order. Each matches a `data-world` attribute on the page. */
+export const STOPS = ["portrait", "skillnox-ai", "skillnox", "kitaghire", "more", "skills", "experience", "credentials", "about", "contact"] as const;
 export type Stop = (typeof STOPS)[number];
 
 /** How far the camera creeps while a section is being read, as a share of the way to the next stop. */
@@ -41,4 +41,11 @@ export function travel(scroll: number, stops: readonly (readonly [number, number
     }
   }
   return last;
+}
+
+/** How far through a stop's section the reader is, from 0 to 1, for a position from `travel`. */
+export function reading(at: number, i: number, last: number) {
+  const arrive = i === 0 ? 0 : i - DRIFT / 2;
+  const leave = i === last ? i : i + DRIFT / 2;
+  return clamp((at - arrive) / (leave - arrive));
 }

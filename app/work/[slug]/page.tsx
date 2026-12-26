@@ -56,26 +56,28 @@ export default async function CaseStudyPage({ params }: Props) {
   return (
     <>
       <Navbar />
-      <main id="main-content" data-case={`/work/${project.slug}`} className="mx-auto max-w-[1400px] px-5 pb-16 pt-20 sm:pb-24 sm:pt-24 sm:px-8 lg:px-12 lg:pt-28">
-        <BackLink href="/#work">Back to all work</BackLink>
-        <header className="mt-7 grid gap-x-16 gap-y-5 sm:mt-10 sm:gap-y-8 lg:grid-cols-[1.6fr_1fr] lg:items-end">
-          <div>
-            <p className="text-lg font-medium text-signal">{project.title}</p>
-            <h1 className="mt-3 text-balance sm:mt-4 font-display text-[clamp(2.5rem,6vw,5.75rem)] font-extrabold leading-[0.95] tracking-[-0.035em]">
-              {project.headline}
-            </h1>
-          </div>
-          <div>
-            <p className="text-pretty text-lg leading-relaxed text-muted-foreground">{project.summary}</p>
-            <a href={project.url} target="_blank" rel="noopener noreferrer" className="text-link mt-3">
-              Visit {project.url.replace("https://", "")}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+      <main id="main-content" data-zone={project.slug} data-case={`/work/${project.slug}`} className="case">
+        <header data-shot="open" className="case-open">
+          <div data-pin className="project-pin">
+            <div data-scene-box className="project-scene" />
+            <div data-enter className="project-text">
+              <BackLink href="/#work">Back to all work</BackLink>
+              <p className="mt-6 text-lg font-medium text-signal lg:mt-10">{project.title}</p>
+              <h1 className="mt-2 text-balance font-display text-[clamp(2.25rem,9.6vw,3.75rem)] font-black leading-[0.95] tracking-[-0.045em] lg:text-[clamp(2.75rem,4.3vw,4.75rem)]">
+                {project.headline}
+              </h1>
+              <p className="mt-4 max-w-[32rem] text-pretty leading-snug text-foreground/80 sm:text-lg sm:leading-relaxed lg:mt-6">{project.summary}</p>
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="text-link mt-2 lg:mt-4">
+                Visit {project.url.replace("https://", "")}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </header>
 
         <ProjectJourney project={{ slug: project.slug, title: project.title, journey: project.journey }} />
 
+        <div data-shot="rest" className="mx-auto max-w-[1400px] px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16 lg:px-12">
         <dl className="mt-8 border-t border-border sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-8 sm:border-t-0">
           {project.stats.map((stat) => (
             <div
@@ -83,7 +85,7 @@ export default async function CaseStudyPage({ params }: Props) {
               className="flex flex-row-reverse items-center justify-end gap-4 border-b border-border py-3.5 sm:flex-col-reverse sm:items-start sm:gap-0 sm:border-b-0 sm:py-0"
             >
               <dt className="text-pretty leading-snug text-muted-foreground sm:mt-2">{stat.label}</dt>
-              <dd className="w-[7.5rem] shrink-0 font-display text-4xl font-semibold leading-none tracking-[-0.04em] sm:w-auto sm:text-[clamp(2.75rem,5vw,4.5rem)]">
+              <dd className="w-[7.5rem] shrink-0 font-display text-4xl font-black leading-none tracking-[-0.05em] text-signal sm:w-auto sm:text-[clamp(3rem,6vw,6rem)]">
                 <CountUp value={stat.value} />
               </dd>
             </div>
@@ -113,7 +115,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <h2 className="case-title">What it does</h2>
           <ul className="mt-6 max-w-[52rem] border-t border-border">
             {project.built.map((item) => (
-              <li key={item} className="border-b border-border py-4 text-pretty text-lg leading-relaxed">
+              <li key={item} className="rise border-b border-border py-4 text-pretty text-lg leading-relaxed">
                 {item}
               </li>
             ))}
@@ -178,7 +180,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <h2 className="case-title">Decisions that mattered</h2>
           <div className="mt-4">
             {project.decisions.map((decision) => (
-              <div key={decision.title} className="grid gap-x-16 gap-y-3 border-b border-border py-8 lg:grid-cols-[1fr_1.6fr]">
+              <div key={decision.title} className="rise grid gap-x-16 gap-y-3 border-b border-border py-8 lg:grid-cols-[1fr_1.6fr]">
                 <h3 className="text-balance font-display text-2xl font-semibold leading-tight tracking-tight">{decision.title}</h3>
                 <p className="case-body">{decision.body}</p>
               </div>
@@ -205,7 +207,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 </thead>
                 <tbody>
                   {project.results.rows.map((row) => (
-                    <tr key={row.metric} className="border-b border-border">
+                    <tr key={row.metric} className="rise border-b border-border">
                       <th scope="row" className="py-4 pr-2 font-normal sm:py-5 sm:pr-6">
                         {row.metric}
                       </th>
@@ -231,7 +233,7 @@ export default async function CaseStudyPage({ params }: Props) {
         <nav aria-label="Next case study" className="mt-16 border-t border-border pt-10 sm:mt-28">
           <Link href={`/work/${next.slug}`} className="group block">
             <span className="text-muted-foreground">Next: {next.title}</span>
-            <span className="mt-3 flex items-center justify-between gap-6 text-balance font-display text-[clamp(1.9rem,4vw,3.5rem)] font-semibold leading-tight tracking-[-0.03em] transition-colors group-hover:text-signal">
+            <span className="mt-3 flex items-center justify-between gap-6 text-balance font-display text-[clamp(2.25rem,5.6vw,5.5rem)] font-black leading-[0.95] tracking-[-0.03em] transition-colors group-hover:text-signal">
               {next.headline}
               <ArrowRight className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
             </span>
@@ -239,6 +241,7 @@ export default async function CaseStudyPage({ params }: Props) {
         </nav>
         <div className="mt-14">
           <BackLink href="/#work">Back to all work</BackLink>
+        </div>
         </div>
       </main>
       <Footer />

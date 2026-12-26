@@ -1,15 +1,16 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CountUp } from "@/components/motion";
-import { ProjectLink } from "@/components/project-link";
+import { ProjectRail } from "@/components/project-rail";
 import { ProjectArt } from "@/components/project-art";
-import { caseStudies, otherProjects, type CaseStudy } from "@/content/projects";
+import { caseStudies, type CaseStudy } from "@/content/projects";
 
 /** One project per screen. It pins while its scene plays in the hall behind it. See components/3d/world. */
 function Project({ project }: { project: CaseStudy }) {
   return (
     <li data-world={project.slug} data-zone={project.slug} className="project">
       <div data-pin className="project-pin">
-        <div data-scene-box data-project-image className="project-scene">
+        <div data-scene-box className="project-scene">
           {/* Shown where the hall is not: weak devices, reduced motion and browsers without WebGL. */}
           <div className="project-flat">
             <ProjectArt slug={project.slug} />
@@ -28,10 +29,10 @@ function Project({ project }: { project: CaseStudy }) {
             </span>{" "}
             <span className="max-w-[11rem] text-sm leading-snug sm:text-base">{project.highlight.label}</span>
           </p>
-          <ProjectLink href={`/work/${project.slug}`} className="button-primary mt-5 lg:mt-9">
+          <Link href={`/work/${project.slug}`} className="button-primary mt-5 lg:mt-9">
             Read the case study
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </ProjectLink>
+          </Link>
         </div>
       </div>
     </li>
@@ -50,38 +51,7 @@ export default function WorkSection() {
         ))}
       </ul>
 
-      <div data-world="more" className="section">
-      <h3 className="section-title">More projects</h3>
-      <p className="mt-5 max-w-[38rem] text-pretty text-lg leading-relaxed text-muted-foreground">
-        I designed and built the three above on my own, guided by my college&apos;s placement officer and system
-        administrators. These are smaller projects and hackathon entries.
-      </p>
-      <ul className="mt-8 border-t border-border">
-        {otherProjects.map((project) => (
-          <li
-            key={project.title}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 border-b border-border py-4 lg:py-6 lg:grid-cols-[13rem_1fr_15rem_9rem] lg:items-baseline"
-          >
-            <h4 className="font-display text-xl font-semibold tracking-tight">{project.title}</h4>
-            <p className="order-1 col-span-2 max-w-[38rem] text-pretty leading-relaxed text-muted-foreground lg:order-none lg:col-span-1">
-              {project.description}
-            </p>
-            <p className="order-2 col-span-2 text-sm text-muted-foreground lg:order-none lg:col-span-1">{project.stack}</p>
-            <p className="flex gap-5 text-sm font-medium max-lg:[&>a]:inline-flex max-lg:[&>a]:h-11 max-lg:[&>a]:items-center lg:justify-end">
-              {project.demo && (
-                <a href={project.demo} target="_blank" rel="noopener noreferrer" className="inline-link" aria-label={`${project.title} demo`}>
-                  Demo
-                </a>
-              )}
-              <a href={project.code} target="_blank" rel="noopener noreferrer" className="inline-link" aria-label={`${project.title} code`}>
-                Code
-              </a>
-            </p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-sm text-muted-foreground">Some demos sleep when unused and take up to a minute to open.</p>
-      </div>
+      <ProjectRail />
     </section>
   );
 }

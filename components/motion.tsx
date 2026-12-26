@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useRef } from "react";
+import { type CSSProperties, type RefObject, useEffect, useRef } from "react";
 import { countText } from "@/lib/count";
 import { isLowPower } from "@/lib/device";
 
@@ -96,5 +96,20 @@ export function CountUp({ value }: { value: string }) {
       <span>{value}</span>
       <span aria-hidden="true" className="absolute left-0 top-0" />
     </span>
+  );
+}
+
+/** A paragraph whose words light up one by one as it scrolls up the screen. See .reading in globals.css. */
+export function ReadingText({ children }: { children: string }) {
+  const words = children.split(/\s+/).filter(Boolean);
+  return (
+    <p className="reading">
+      {words.flatMap((word, i) => [
+        i > 0 ? " " : "",
+        <span key={i} style={{ "--at": (i / words.length).toFixed(3) } as CSSProperties}>
+          {word}
+        </span>,
+      ])}
+    </p>
   );
 }
