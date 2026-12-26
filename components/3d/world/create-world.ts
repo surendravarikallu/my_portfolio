@@ -31,17 +31,21 @@ import { createSpeedCheck, qualities } from "../quality";
 import { HOLD } from "@/lib/tour";
 import { FLOOR, frames, isHome, places, type Shot } from "./places";
 import { beams, examHall, gates, portal, TOWERS, towerAt } from "./props";
+import { createLabels } from "./labels";
 import * as glsl from "./shaders";
 
+/** A time that never comes round, for steps that play once and then stay to be read. */
+const ONCE = 1e6;
 /** When each step of a case study makes a sound: every so many seconds, at these shares of that time. */
 const cues: Record<string, { every: number; at: number[]; sound: Moment }> = {
-  "1-1": { every: 9, at: [0.02, 0.2, 0.4, 0.6], sound: "gather" },
-  "1-2": { every: 9, at: [0.03, 0.27, 0.51], sound: "skill" },
+  "1-0": { every: ONCE, at: [0.4, 0.9, 1.4, 1.9].map((t) => t / ONCE), sound: "gather" },
+  "1-1": { every: ONCE, at: [0.6, 1.6, 2.6, 3.6].map((t) => t / ONCE), sound: "gather" },
+  "1-2": { every: ONCE, at: [0.3, 1.6, 3.4].map((t) => t / ONCE), sound: "skill" },
   "2-0": { every: 6, at: [0.44], sound: "settle" },
   "2-2": { every: 3.6, at: [0.02], sound: "tower" },
-  "2-3": { every: 10, at: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], sound: "gather" },
-  "3-0": { every: 7, at: [0.1, 0.3, 0.5, 0.7], sound: "gather" },
-  "3-1": { every: 7, at: [0.2, 0.3, 0.4, 0.5, 0.6], sound: "desk" },
+  "2-3": { every: ONCE, at: [1, 2, 3, 4, 5, 6, 7.2].map((t) => t / ONCE), sound: "gather" },
+  "3-0": { every: ONCE, at: [0.7, 2.1, 3.5, 5].map((t) => t / ONCE), sound: "gather" },
+  "3-1": { every: 10, at: [0.2, 0.3, 0.4, 0.5, 0.6], sound: "desk" },
   "3-3": { every: 3.33, at: [0.1], sound: "card" },
 };
 
@@ -106,13 +110,15 @@ interface Options {
   canvas: HTMLCanvasElement;
   /** Laid over the world to dim it behind text. */
   shade: HTMLElement;
+  /** Holds the words that belong to the scenes. */
+  words: HTMLElement;
   portrait: Uint16Array;
   startLevel: number;
   onLost: () => void;
 }
 
 /** Builds the hall and moves the camera through it as the page scrolls. */
-export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Options): World {
+export function createWorld({ canvas, shade, words, portrait, startLevel, onLost }: Options): World {
   const renderer = new WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, alpha: false, stencil: false });
   const scene = new Scene();
   scene.background = new Color(FOG);
@@ -322,6 +328,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   scene.add(cover);
   camera.layers.set(OPENING);
 
+  const labels = createLabels(words);
   let level = startLevel;
   let width = 1;
   let height = 1;
@@ -631,7 +638,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     haloPower.value = 0.5 * grown * shared.uSolid.value.x;
     // Scenes far from the camera are not drawn.
     exam.mesh.visible = Math.abs(z - places.skillnox.target[2]) < 42;
-    if (exam.mesh.visible) exam.update(dt, shared.uAct.value.y * (1 - tale.x * 0.95) * (1 - tale.w * 0.95), 1 + tale.y * 2);
+    if (exam.mesh.visible) exam.update(dt, shared.uAct.value.y * (1 - tale.x * 0.95) * (1 - tale.w * 0.95), 1 + tale.y);
     network.visible = Math.abs(z - places.kitaghire.target[2]) < 42;
     tunnel.visible = z < more + 55 && form > 3.2 && form < 4.55;
     beamsLit((walk + 9 - z + 15.5) / 4.2, (i) => Math.abs(form - 6) < 0.6 && live.play?.("beam", i));
@@ -646,6 +653,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     sun.visible = rise.value > 0.001;
     sun.position.set(0, -8 + 9.6 * rise.value, END - 40);
     shade.style.opacity = dim.toFixed(3);
+    labels.draw(camera, form, tale, clock, exam.blocks, dotUniforms.uLens.value, width, height);
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
@@ -745,6 +753,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
       layout();
     },
     dispose() {
+      labels.dispose();
       live.replay = null;
       Object.assign(live, { rush: 0, burst: 0, voice: 0, sun: 0 });
       cancelAnimationFrame(frame);

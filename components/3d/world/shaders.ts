@@ -400,6 +400,17 @@ const tales = /* glsl */ `
     float tall = (a - 0.34) / 0.66;
     return vec3((b - 0.5) * 0.56 * sqrt(1.0 - tall * tall * 0.8), tall * 0.58, 0.0);
   }
+  // A point on a rectangle with round corners.
+  vec2 frame(float along, vec2 half1) {
+    float at = along * 4.0 * (half1.x + half1.y);
+    vec2 p;
+    if (at < 2.0 * half1.x) p = vec2(at - half1.x, half1.y);
+    else if ((at -= 2.0 * half1.x) < 2.0 * half1.y) p = vec2(half1.x, half1.y - at);
+    else if ((at -= 2.0 * half1.y) < 2.0 * half1.x) p = vec2(half1.x - at, -half1.y);
+    else p = vec2(-half1.x, at - 2.0 * half1.x - half1.y);
+    vec2 inner = clamp(p, 0.22 - half1, half1 - 0.22);
+    return inner + normalize(p - inner) * 0.22;
+  }
   // Loops from 0 to 1, and is dark for a moment before it starts again.
   float loop(float clock, float period) { return fract(clock / period); }
   float ending(float beat) { return 1.0 - smoothstep(0.94, 1.0, beat); }
@@ -414,51 +425,35 @@ const tales = /* glsl */ `
     alpha = mix(alpha, smoothstep(0.0, 0.1, gone) * (1.0 - gone), on.x);
     heat = mix(heat, 1.0 - gone, on.x);
 
-    // It listens: the student's voice, and the transcript being written below it.
+    // It listens: the student's voice, above the frame in which the transcript is written. The words are in labels.ts.
     vec3 voice;
-    float seen = 0.95;
     float warm = 0.0;
-    if (d < 0.5) {
+    if (d < 0.6) {
       float bar = floor(a * 46.0);
       float loud = abs(sin(bar * 0.9 + uClock.y * 2.7) * sin(bar * 0.37 - uClock.y * 1.6)) * sin((bar + 0.5) / 46.0 * 3.14159);
-      voice = vec3((bar / 45.0 - 0.5) * 4.3 + (r3 - 0.5) * 0.035, 0.42 + (r1 - 0.5) * (0.08 + loud * 1.1), 0.9);
+      voice = vec3((bar / 45.0 - 0.5) * 4.3 + (r3 - 0.5) * 0.035, 0.5 + (r1 - 0.5) * (0.08 + loud * 1.0), 0.9);
     } else {
-      float line = floor(b * 4.0);
-      float reach = line < 0.5 ? 1.0 : line < 1.5 ? 0.86 : line < 2.5 ? 0.94 : 0.52;
-      float written = clamp(loop(uClock.y, 9.0) * 5.0 - line, 0.0, 1.0);
-      voice = vec3((a - 0.5) * 4.3, -0.55 - line * 0.4 + (c - 0.5) * 0.13, 0.9);
-      seen = step(a, written * reach) * step(0.17, fract(a * (6.0 + line) + line * 0.37)) * ending(loop(uClock.y, 9.0));
-      warm = smoothstep(0.09, 0.0, written * reach - a) * step(written, 0.999);
+      voice = vec3(vec2(0.0, -1.0) + frame(a, vec2(2.3, 0.9)) + (vec2(r1, r3) - 0.5) * 0.03, 0.9);
+      warm = 0.8;
     }
     pos = mix(pos, uOrb + voice, on.y);
-    alpha = mix(alpha, seen, on.y);
+    alpha = mix(alpha, 0.95, on.y);
     heat = mix(heat, warm, on.y);
 
-    // It follows up: a question, the answer, and the next question, which picks up a word of that answer.
-    float beat = loop(uClock.z, 9.0);
-    float turn = floor(b * 3.4);
-    vec2 middle = turn < 0.5 ? vec2(0.6, 0.48) : turn < 1.5 ? vec2(-0.6, -0.5) : vec2(0.6, -1.48);
-    vec3 talk;
-    float asked = turn > 0.5 && turn < 1.5 ? 0.0 : 0.85;
-    float shown = smoothstep(turn * 0.24, turn * 0.24 + 0.07, beat);
-    if (turn > 2.5) {
-      float go = fract(r1 + uClock.z * 0.45);
-      talk = vec3(mix(vec2(0.35, -0.38), vec2(-0.2, -1.36), go) + vec2(sin(go * 3.14159) * 0.6, 0.0), 0.95);
+    // It follows up: a question, the answer, and a next question that grows out of the answer.
+    float turn = min(floor(b * 3.0), 2.0);
+    float side = turn == 1.0 ? -0.35 : 0.35;
+    vec3 talk = vec3(vec2(side, 0.5 - turn * 1.12) + frame(a, vec2(2.0, 0.45)) + (vec2(r1, r3) - 0.5) * 0.03, 0.9);
+    float shown = smoothstep(0.0, 0.4, uClock.z - (turn < 0.5 ? 0.3 : turn < 1.5 ? 1.6 : 3.4));
+    float asked = turn == 1.0 ? 0.0 : 0.85;
+    if (d > 0.9) {
+      float go = fract(r1 + uClock.z * 0.7);
+      talk = vec3(-0.9 + (c - 0.5) * 0.05, mix(-1.07, -1.29, go), 0.9);
       asked = 1.0;
-      shown = smoothstep(0.4, 0.47, beat) * 0.8;
-    } else if (r3 < 0.5) {
-      vec2 round = vec2(cos(a * 6.28318), sin(a * 6.28318));
-      talk = vec3(middle + sign(round) * pow(abs(round), vec2(0.28, 0.45)) * vec2(1.6, 0.38), 0.9);
-    } else {
-      float line = step(0.5, r1);
-      talk = vec3(middle + vec2((a - 0.5) * 2.6, 0.12 - line * 0.24 + (c - 0.5) * 0.09), 0.9);
-      shown *= step(0.16, fract(a * 6.0 + line * 0.4 + turn * 0.2)) * step(a, 1.0 - line * 0.35);
-      // The word that is picked up.
-      float word = (1.0 - line) * (turn < 1.5 ? step(0.86, a) : step(a, 0.2));
-      asked = turn > 0.5 ? mix(asked, 1.0, word) : asked;
+      shown = smoothstep(2.8, 3.2, uClock.z);
     }
     pos = mix(pos, uOrb + talk, on.z);
-    alpha = mix(alpha, shown * ending(beat) * 0.95, on.z);
+    alpha = mix(alpha, shown * 0.95, on.z);
     heat = mix(heat, asked, on.z);
   }
 
@@ -484,7 +479,7 @@ const tales = /* glsl */ `
     } else alpha *= 1.0 - on.z * 0.75;
 
     // Nothing gets dropped: 5,000 requests, one for each virtual user, and each lands in its own place.
-    float fill = loop(uClock.w, 10.0);
+    float fill = min(uClock.w / 10.0, 0.93);
     float row = floor(aIndex / 100.0);
     vec3 slot = uExam + vec3((mod(aIndex, 100.0) - 49.5) * 0.088, 1.5 + row * 0.088, -2.6);
     float leaves = row / 50.0 * 0.52 + d * 0.08;
@@ -504,7 +499,7 @@ const tales = /* glsl */ `
     if (d < 0.36) {
       one = person(r1, r2) * 2.3 + vec3(0.0, 0.55, 0.3);
       // The figure fills up with colour from the feet.
-      warm = smoothstep(0.1, 0.0, one.y - 0.55 - loop(uClock.x, 7.0) * 3.2) * 0.9;
+      warm = smoothstep(0.1, 0.0, one.y - 0.55 - min(uClock.x / 7.0, 1.0) * 3.2) * 0.9;
       seen = 0.95;
     } else if (d < 0.86) {
       float row = floor(b * 8.0);
@@ -523,7 +518,7 @@ const tales = /* glsl */ `
     heat = mix(heat, warm, on.x);
 
     // The office opens a drive: the rules sweep over the students, and those who qualify light up and step forward.
-    float beat = loop(uClock.y, 7.0);
+    float beat = loop(uClock.y, 10.0);
     float line = mix(-3.6, 3.6, smoothstep(0.1, 0.62, beat));
     vec3 crowd;
     if (d < 0.07) {
@@ -637,7 +632,7 @@ export const dotsVertex = /* glsl */ `
     float line = floor(aSeed.y * 5.0);
     float along = aSeed.x;
     float mark = 0.62 + 0.32 * fract(sin(line * 12.9 + 4.0) * 43.7);
-    vec3 card = uOrb + vec3((along - 0.5) * 4.0, 0.55 - line * 0.5 + (aSeed.z - 0.5) * 0.15, 0.9);
+    vec3 card = uOrb + vec3((along - 0.5) * 4.0, 0.62 - line * 0.6 + (aSeed.z - 0.5) * 0.13, 0.9);
     float filled = step(along, mark * smoothstep(line * 0.12, line * 0.12 + 0.5, uScore));
     sound = mix(sound, card, smoothstep(aSeed.w * 0.3, 0.7 + aSeed.w * 0.3, uScore));
     soundHeat = mix(soundHeat, filled, uScore);

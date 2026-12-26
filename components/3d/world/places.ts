@@ -79,8 +79,8 @@ const routes: Record<string, Shot[]> = {
   "/": home,
   "/work/skillnox-ai": film("skillnox-ai", [
     { turn: 0.16, rise: 0.06, size: [8, 5.2] },
-    { turn: -0.12, rise: 0.04, size: [5.2, 5.2] },
-    { turn: 0.14, rise: 0.03, size: [5.2, 5.2] },
+    { turn: 0, rise: 0, size: [5.2, 5.2] },
+    { turn: 0, rise: 0, size: [5.2, 5.2] },
     { turn: 0, rise: 0.03, size: [5.4, 5.2], score: true },
   ]),
   "/work/skillnox": film("skillnox", [

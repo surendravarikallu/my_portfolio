@@ -896,3 +896,33 @@ html.lenis body {
   height: 1px;
   width: 1px;
 }
+
+/* Words that belong to a scene in the hall. See components/3d/world/labels.ts. */
+.hall-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  color: hsl(var(--foreground));
+  text-shadow: 0 0 0.3em hsl(var(--background)), 0 0 0.6em hsl(var(--background)), 0 0 1em hsl(var(--background));
+  will-change: transform;
+}
+.hall-label[hidden] {
+  display: none;
+}
+.hall-label[data-left] {
+  text-align: left;
+}
+.hall-label[data-plate] {
+  padding: 0 0.35em;
+  border-radius: 0.3em;
+  background: hsl(var(--background) / 0.82);
+}
+.hall-label mark {
+  background: none;
+  color: #ffb08f;
+}

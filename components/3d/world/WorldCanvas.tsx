@@ -23,6 +23,7 @@ if (typeof window !== "undefined" && shotsFor(window.location.pathname) && !redu
 export function WorldCanvas() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const shade = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLDivElement>(null);
   const world = useRef<World | null>(null);
   const path = usePathname();
   const shots = shotsFor(path);
@@ -68,11 +69,12 @@ export function WorldCanvas() {
     };
     loadWorld()
       .then(({ createWorld }) => {
-        if (stopped || !canvas.current || !shade.current) return;
+        if (stopped || !canvas.current || !shade.current || !words.current) return;
         root.dataset.hall = "on";
         world.current = createWorld({
           canvas: canvas.current,
           shade: shade.current,
+          words: words.current,
           portrait,
           startLevel: graphics === "software" ? 2 : 0,
           onLost: () => {
@@ -114,6 +116,7 @@ export function WorldCanvas() {
   return (
     <div className="hall pointer-events-none fixed inset-x-0 top-0 h-[100lvh]" aria-hidden="true">
       <canvas ref={canvas} className="h-full w-full opacity-0 transition-opacity duration-300" />
+      <div ref={words} />
       <div ref={shade} className="absolute inset-0 bg-background opacity-0" />
     </div>
   );
