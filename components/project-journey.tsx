@@ -1,61 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import type { CaseStudy } from "@/content/projects";
-import { journeyStep } from "@/lib/journey";
+import { live } from "@/lib/live";
+import { useProgress } from "@/lib/use-progress";
 import { ProjectArt } from "./project-art";
 
 /**
- * The opening scene of a case study. It pins to the screen while the project's artwork
- * acts out each step. On very short screens it is a plain picture with the steps below.
+ * The story of a project in four steps. It pins to the screen while the camera films the scene from a new place
+ * for each one (see `film` in components/3d/world/places.ts). Without the hall it is a picture with the steps below.
  */
 export function ProjectJourney({ project }: { project: Pick<CaseStudy, "slug" | "title" | "journey"> }) {
   const root = useRef<HTMLElement>(null);
-  const step = useRef<number | null>(0);
   const [active, setActive] = useState(0);
   const count = project.journey.length;
 
-  useEffect(() => {
-    const update = () => {
-      const section = root.current;
-      const stage = section?.firstElementChild as HTMLElement | null;
-      if (!section || !stage) return;
-      const room = section.offsetHeight - stage.offsetHeight;
-      if (room < 50) {
-        step.current = null;
-        return;
-      }
-      const pinnedAt = parseFloat(getComputedStyle(stage).top) || 0;
-      step.current = journeyStep((pinnedAt - section.getBoundingClientRect().top) / room, count);
-      setActive(Math.round(step.current));
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [count]);
+  // The text changes halfway through each camera move.
+  useProgress(root, (progress) => {
+    if (progress === null) return;
+    const next = Math.min(Math.floor(progress * count + 0.25), count - 1);
+    if (next !== active) live.play?.("step", next);
+    setActive(next);
+  });
 
   return (
-    <section ref={root} data-journey aria-label={`How ${project.title} works, step by step`} className="journey mt-9 sm:mt-14">
-      <div data-case-cover className="journey-stage overflow-hidden rounded-3xl border border-foreground/15 bg-background">
-        <div className="journey-art relative">
-          <ProjectArt slug={project.slug} step={step} active={active} />
+    <section ref={root} aria-label={`How ${project.title} works, step by step`} className="journey">
+      {project.journey.map(({ title }, i) => (
+        <span key={title} aria-hidden="true" data-shot={`step-${i}`} className="journey-slice" style={{ "--i": i } as CSSProperties} />
+      ))}
+      <div data-pin className="journey-pin">
+        <div data-scene-box className="journey-scene">
+          <div className="project-flat">
+            <ProjectArt slug={project.slug} />
+          </div>
         </div>
-        <ol className="journey-steps">
-          {project.journey.map(({ title, body }, i) => (
-            <li key={title} data-state={i === active ? "current" : i < active ? "past" : "next"}>
-              <h2 className="text-balance font-display text-[1.75rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-4xl xl:text-5xl">{title}</h2>
-              <p className="mt-2.5 text-pretty leading-snug text-muted-foreground sm:mt-4 sm:text-lg sm:leading-relaxed">{body}</p>
-            </li>
-          ))}
-        </ol>
-        <div aria-hidden="true" className="journey-marks">
-          {project.journey.map(({ title }, i) => (
-            <span key={title} className={i <= active ? "bg-signal" : "bg-foreground/20"} />
-          ))}
+        <div className="journey-text">
+          <ol className="journey-steps">
+            {project.journey.map(({ title, body }, i) => (
+              <li key={title} data-state={i === active ? "current" : i < active ? "past" : "next"}>
+                <h2 className="text-balance font-display text-[2.25rem] font-black leading-[0.95] tracking-[-0.045em] sm:text-5xl lg:text-[clamp(3rem,4.8vw,5rem)]">{title}</h2>
+                <p className="mt-3 max-w-[30rem] text-pretty leading-snug text-foreground/80 sm:text-lg sm:leading-relaxed lg:mt-6 lg:text-xl">{body}</p>
+              </li>
+            ))}
+          </ol>
+          <div aria-hidden="true" className="journey-marks">
+            {project.journey.map(({ title }, i) => (
+              <span key={title} data-on={i <= active} />
+            ))}
+          </div>
         </div>
       </div>
     </section>

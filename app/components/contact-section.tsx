@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { Headline } from "@/components/motion";
 import { contact } from "@/content/profile";
+import ProfileLinks from "./profile-links";
 
 const field =
   "mt-2 w-full rounded-lg border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-foreground/40";
@@ -31,10 +32,10 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section min-h-[100svh] !pb-[30svh]">
+    <section id="contact" data-world="contact" aria-labelledby="contact-title" className="section min-h-[100svh] !pb-[30svh]">
       <Headline
         id="contact-title"
-        className="max-w-[9ch] font-display text-[clamp(3.75rem,11vw,10rem)] font-semibold leading-[0.92] tracking-[-0.05em]"
+        className="contact-title"
       >
         Hiring? Let&apos;s talk.
       </Headline>
@@ -55,6 +56,7 @@ export default function ContactSection() {
             <br />
             {contact.location}
           </p>
+          <ProfileLinks className="mt-4" />
         </div>
 
         <form onSubmit={onSubmit} className="space-y-6">

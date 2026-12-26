@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useRef } from "react";
+import { createContext, type CSSProperties, type RefObject, useContext, useEffect, useRef } from "react";
 import { countText } from "@/lib/count";
 import { isLowPower } from "@/lib/device";
 
@@ -25,7 +25,7 @@ export function useArrival(ref: RefObject<HTMLElement | null>, arm: () => void, 
         observer.disconnect();
         steps.current.play();
       },
-      { threshold }
+      { threshold },
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -48,7 +48,7 @@ export function Headline({ id, className = "section-title", children }: { id: st
         word.style.setProperty("--line", String(line));
       }
       ref.current!.dataset.lines = "in";
-    }
+    },
   );
 
   return (
@@ -63,10 +63,15 @@ export function Headline({ id, className = "section-title", children }: { id: st
   );
 }
 
+/** Whether the words around a figure are showing, for places where they share one screen. See project-stack.tsx. */
+export const Shown = createContext<boolean | null>(null);
+
 /** A figure that counts up to its value. Its final width is reserved, so nothing beside it moves. */
 export function CountUp({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const frame = useRef(0);
+  const shown = useContext(Shown);
+  const before = useRef(shown);
 
   const show = (text: string | null) => {
     const [final, moving] = ref.current!.children as unknown as HTMLElement[];
@@ -74,21 +79,30 @@ export function CountUp({ value }: { value: string }) {
     moving.textContent = text ?? "";
   };
 
+  const count = () => {
+    if (countText(value, 0) === null) return;
+    cancelAnimationFrame(frame.current);
+    const start = performance.now();
+    const step = (now: number) => {
+      if (!ref.current) return;
+      const t = Math.min(Math.max((now - start) / 1100, 0), 1);
+      show(t === 1 ? null : countText(value, 1 - (1 - t) ** 4));
+      if (t < 1) frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+
   useArrival(
     ref,
-    () => show(countText(value, 0)),
-    () => {
-      if (countText(value, 0) === null) return;
-      const start = performance.now();
-      const step = (now: number) => {
-        if (!ref.current) return;
-        const t = Math.min(Math.max((now - start) / 1100, 0), 1);
-        show(t === 1 ? null : countText(value, 1 - (1 - t) ** 4));
-        if (t < 1) frame.current = requestAnimationFrame(step);
-      };
-      frame.current = requestAnimationFrame(step);
-    }
+    () => shown === null && show(countText(value, 0)),
+    () => shown === null && count(),
   );
+  // It counts as its words fade in, not while they are still hidden.
+  useEffect(() => {
+    const appeared = shown && before.current === false;
+    before.current = shown;
+    if (appeared && !isLowPower() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) count();
+  });
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   return (
@@ -96,5 +110,20 @@ export function CountUp({ value }: { value: string }) {
       <span>{value}</span>
       <span aria-hidden="true" className="absolute left-0 top-0" />
     </span>
+  );
+}
+
+/** A paragraph whose words light up one by one as it scrolls up the screen. See .reading in globals.css. */
+export function ReadingText({ children }: { children: string }) {
+  const words = children.split(/\s+/).filter(Boolean);
+  return (
+    <p className="reading">
+      {words.flatMap((word, i) => [
+        i > 0 ? " " : "",
+        <span key={i} style={{ "--at": (i / words.length).toFixed(3) } as CSSProperties}>
+          {word}
+        </span>,
+      ])}
+    </p>
   );
 }

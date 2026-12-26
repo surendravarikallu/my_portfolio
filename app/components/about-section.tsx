@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { Headline } from "@/components/motion";
-import { skills } from "@/content/profile";
+import { Headline, ReadingText } from "@/components/motion";
+import { strengths } from "@/content/profile";
 
 export default function AboutSection() {
   return (
-    <section id="about" aria-labelledby="about-title" className="section">
+    <section id="about" data-world="about" aria-labelledby="about-title" className="section">
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div className="relative aspect-square max-w-md lg:sticky lg:top-24 lg:aspect-[4/5] reveal-photo overflow-hidden rounded-xl bg-card">
           <Image
@@ -19,26 +19,26 @@ export default function AboutSection() {
 
         <div>
           <Headline id="about-title">I learn by building things people use</Headline>
-          <div className="mt-7 max-w-[40rem] space-y-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            <p>
+          <div className="mt-7 max-w-[40rem] space-y-5 text-pretty text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
+            <ReadingText>
               I study computer science at KITS Akshar Institute of Technology and graduate in 2027. In 2025 I started
               building software for my own college. Students and staff now use it for exams, interview practice and
-              placements, and over 3,000 candidates have registered on the exam platform alone.
-            </p>
-            <p>
+              placements, and over 1,000 students have registered on the exam platform alone.
+            </ReadingText>
+            <ReadingText>
               I built it on my own, with guidance from the college&apos;s Training and Placement Officer and its system
-              administrators. I am now looking for a software, full-stack or backend role.
-            </p>
+              administrators.
+            </ReadingText>
           </div>
 
-          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border pt-7 sm:mt-12 sm:block sm:pt-0">
-            {skills.map((skill) => (
-              <div key={skill.group} className="sm:grid sm:grid-cols-[9rem_1fr] sm:gap-1 sm:border-b sm:border-border sm:py-4">
-                <dt className="font-medium">{skill.group}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-muted-foreground sm:mt-0 sm:text-base">{skill.items}</dd>
-              </div>
+          <ul className="mt-10 border-t border-border sm:mt-12">
+            {strengths.map(({ title, body }) => (
+              <li key={title} className="rise grid gap-x-8 gap-y-2 border-b border-border py-5 sm:grid-cols-[1fr_1.35fr] sm:py-6">
+                <h3 className="text-balance font-display text-xl font-bold leading-tight tracking-tight">{title}</h3>
+                <p className="text-pretty leading-relaxed text-muted-foreground">{body}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
       </div>
     </section>

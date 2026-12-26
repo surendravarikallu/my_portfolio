@@ -1,66 +1,43 @@
-import { Download } from "lucide-react";
-import { HeroVisual } from "@/components/3d/HeroVisual";
-import { Story } from "./story";
+import { PORTRAIT } from "@/lib/portrait";
+import { ArrowDown, Download } from "lucide-react";
+import ProfileLinks from "./profile-links";
 
-const steps = [
-  {
-    title: "I build the whole product.",
-    body: "The screens people use, the server behind them and the database underneath. I design it, build it, launch it and keep it running.",
-  },
-  {
-    title: "I make sure it holds up.",
-    body: "I test my work before people depend on it. One platform I built answered every request in a load test with 5,000 virtual users.",
-    links: [{ href: "/work/skillnox", label: "See how I tested it" }],
-  },
-  {
-    title: "I bring people along.",
-    body: "As a Google Student Ambassador I ran more than seven workshops, mentored over 300 students and grew a campus developer community from zero to over 150 members.",
-  },
-  {
-    title: "I graduate in 2027.",
-    body: "I am looking for a full-time software, full-stack or backend role, and I can relocate anywhere in India.",
-    links: [
-      { href: "/#contact", label: "Contact me" },
-      { href: "/resume", label: "View resume" },
-    ],
-  },
-];
-
+/**
+ * On wide screens the name runs along the bottom, over the foot of the portrait. On phones the portrait hangs at the
+ * top and all the text sits below it, so nothing important is behind the browser's own bars.
+ */
 export default function HeroSection() {
   return (
-    <div id="home" className="relative">
-      <HeroVisual />
-
-      <div className="relative">
-        <section
-          aria-label="Introduction"
-          className="mx-auto flex min-h-[100svh] w-full max-w-[1400px] flex-col px-5 pt-20 sm:px-8 sm:pt-28 lg:justify-center lg:px-12 lg:pt-16"
-        >
-          <div data-hero-text className="max-w-[44rem] lg:max-w-[min(46rem,52vw)]">
-            <h1 className="font-display text-[clamp(3.25rem,19vw,5.5rem)] lg:text-[clamp(5rem,8vw,7.5rem)] font-semibold leading-[0.9] tracking-[-0.045em]">
-              Surendra <span className="block">Varikallu</span>
-            </h1>
-            <p className="mt-4 text-balance font-display text-[clamp(1.375rem,2.3vw,2rem)] font-medium leading-tight tracking-[-0.02em] lg:mt-8">
-              Full-stack and backend engineer who builds software people rely on.
-            </p>
-            <p className="mt-3 max-w-[32rem] text-pretty leading-relaxed text-muted-foreground sm:text-lg lg:mt-5">
-              Final-year computer science student in Guntur, India. Open to full-time roles.
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3 lg:mt-10">
-              <a href="/resume.pdf?v=2026-12" download="Surendra-Varikallu-Resume.pdf" className="button-primary">
-                Download resume
-                <Download className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a href="#contact" className="text-link">
-                Contact me
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <Story steps={steps} />
+    <section
+      id="home"
+      data-world="portrait"
+      aria-label="Introduction"
+      className="hero relative mx-auto flex min-h-[100svh] w-full max-w-[1400px] flex-col px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-20 sm:px-8 lg:px-12 lg:pb-10 lg:pt-28"
+    >
+      <div data-hero-text className="relative mt-auto flex max-w-[44rem] flex-col lg:mt-0 lg:max-w-none lg:flex-1">
+        <h1 className="hero-name lg:order-last lg:mt-auto">
+          Surendra <span className="block">Varikallu</span>
+        </h1>
+        <p className="mt-4 max-w-[34rem] text-balance font-display text-[clamp(1.25rem,2.3vw,2.125rem)] font-semibold leading-tight tracking-[-0.02em] lg:mt-0 lg:max-w-[min(34rem,42vw)]">
+          Full-stack and backend engineer who builds software people rely on.
+        </p>
+        <p className="mt-2 max-w-[32rem] text-pretty leading-snug text-muted-foreground sm:text-lg sm:leading-relaxed lg:mt-5 lg:max-w-[min(32rem,40vw)]">
+          Final-year computer science student in Guntur, India. Open to full-time roles.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 lg:mt-8 lg:gap-x-7">
+          <a href="/resume.pdf?v=2026-12-26" download="Surendra-Varikallu-Resume.pdf" className="button-primary max-sm:px-5">
+            Download resume
+            <Download className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="#work" className="text-link">
+            See my work
+            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+          </a>
+          {/* Beside the buttons on short, wide screens, so the name keeps its room. */}
+          <ProfileLinks className="basis-full lg:mt-1 [@media(min-width:1200px)_and_(max-height:780px)]:mt-0 [@media(min-width:1200px)_and_(max-height:780px)]:basis-auto" />
+        </div>
       </div>
-    </div>
+      <link rel="preload" href={PORTRAIT} as="fetch" crossOrigin="anonymous" />
+    </section>
   );
 }

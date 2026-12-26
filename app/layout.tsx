@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google'
+import { Archivo, Inter, JetBrains_Mono } from 'next/font/google'
+import { WorldCanvas } from '@/components/3d/world/WorldCanvas'
 import SmoothScroll from '@/components/smooth-scroll'
 import { StructuredData } from '@/components/seo/StructuredData'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-sans' })
-const display = Bricolage_Grotesque({ subsets: ['latin'], display: 'swap', variable: '--font-display' })
+// The width axis lets headlines run wide on desktop and narrower on phones. See .font-display in globals.css.
+const display = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font-display', axes: ['wdth'] })
 const mono = JetBrains_Mono({ subsets: ['latin'], display: 'swap', variable: '--font-mono', preload: false })
 
 export const viewport: Viewport = {
@@ -83,6 +85,19 @@ export const metadata: Metadata = {
   },
 }
 
+/**
+ * Holds the words back until the fonts have loaded, for two seconds at most, so they appear once and never re-wrap.
+ * `data-seen` skips the entrance after the first visit, so a refresh shows the page at once.
+ */
+const firstPaint = `(function(){
+var r=document.documentElement,b=getComputedStyle(document.body),d=r.dataset,t;
+try{if(sessionStorage.getItem("seen"))d.seen="";sessionStorage.setItem("seen","1")}catch(e){}
+function go(){if(d.wait===undefined)return;clearTimeout(t);delete d.wait;setTimeout(function(){d.seen=""},1600)}
+if(!document.fonts)return;
+d.wait="";t=setTimeout(go,2000);
+function load(name,weight){return document.fonts.load(weight+" 1em "+b.getPropertyValue(name),"Sv")}
+Promise.all([load("--font-display",800),load("--font-sans",400)]).then(go,go)})()`
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -91,12 +106,14 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.variable} ${display.variable} ${mono.variable} relative bg-background font-sans text-foreground antialiased selection:bg-signal selection:text-background`} suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: firstPaint }} />
         <StructuredData />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-foreground focus:px-5 focus:py-3 focus:text-background">
           Skip to content
         </a>
+        <WorldCanvas />
         <SmoothScroll>
-          {children}
+          <div className="relative overflow-x-clip">{children}</div>
         </SmoothScroll>
       </body>
     </html>

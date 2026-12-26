@@ -5,19 +5,21 @@ import ExperienceSection from "./components/experience-section";
 import Footer from "./components/footer";
 import HeroSection from "./components/hero-section";
 import Navbar from "./components/navbar";
+import SkillsSection from "./components/skills-section";
 import WorkSection from "./components/work-section";
 
 export default function Portfolio() {
   return (
     <>
       <Navbar />
-      <main id="main-content">
+      <main id="main-content" className="relative">
         <HeroSection />
         <div className="relative">
           <WorkSection />
-          <AboutSection />
+          <SkillsSection />
           <ExperienceSection />
           <CredentialsSection />
+          <AboutSection />
           <ContactSection />
         </div>
       </main>

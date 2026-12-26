@@ -5,14 +5,16 @@ export interface Quality {
   dots: number;
   /** Shortest time between drawn frames, in milliseconds. */
   interval: number;
+  /** The floor reflects the hall. */
+  mirror?: boolean;
   /** Draw only when the page scrolls. */
   still?: boolean;
 }
 
 /** Best first. The scene moves down this list whenever it cannot keep up. */
 export const qualities: Quality[] = [
-  { dpr: 2, dots: 1, interval: 0 },
-  { dpr: 1, dots: 1, interval: 0 },
+  { dpr: 2, dots: 1, interval: 0, mirror: true },
+  { dpr: 1, dots: 1, interval: 0, mirror: true },
   { dpr: 1, dots: 0.5, interval: 0 },
   { dpr: 0.8, dots: 0.5, interval: 30 },
   { dpr: 0.8, dots: 0.5, interval: 30, still: true },

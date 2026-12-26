@@ -1,9 +1,9 @@
 # surendravarikallu.dev
 
-Portfolio of Surendra Varikallu. Next.js (App Router), TypeScript, Tailwind CSS and React Three Fiber.
+Portfolio of Surendra Varikallu. Next.js (App Router), TypeScript, Tailwind CSS and Three.js.
 
-The home page opens with a portrait made of 11,000 dots. Scrolling rearranges them to tell the story: building the
-whole product, making it hold up, bringing people along, and graduating in 2027. The projects come right after it.
+The home page is a dark hall that the camera flies through as you scroll. It opens with a portrait made of 11,000 dots,
+which then stream ahead to build the scene for each project.
 
 ## Commands
 
@@ -50,7 +50,7 @@ Phone-size covers for the home page are `public/covers/<project>-phone.webp`, 78
 ```text
 app/                 Pages: home, /work/[slug], /resume, sitemap, robots
 app/components/      Home page sections, navigation, footer
-components/3d/       The particle scene (HeroScene) and its loader and fallback (HeroVisual)
+components/3d/       The 3D hall (world/), the dot portrait and the quality steps
 components/          Smooth scroll, video clips, structured data
 lib/device.ts        Checks for weak devices and missing graphics
 content/             All site content, with tests
@@ -63,10 +63,18 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - The dots stay behind the whole home page. They load after the text is visible.
 - The scene measures its own speed and steps down through `components/3d/quality.ts` on slow devices.
 - Titles, figures and the request diagram play once as they arrive (`components/motion.tsx`). The HTML is always complete without them.
-- Opening a project grows its image into the case study's cover (`components/project-link.tsx`), in browsers with view transitions.
+- The 3D canvas lives in `app/layout.tsx`, so opening a project flies the camera from the home page into its case study.
 - On phones, case studies show the phone cover and a tall crop of each clip. `focus` in `clips.ts` sets which part.
-- The story is pinned. Its text and the dots share one set of measurements in `components/3d/scroll-stage.ts`.
-- Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. On a case study the same drawing acts out the four `journey` steps in `content/projects.ts` as the page scrolls.
+- The home page is a 3D hall in `components/3d/world`. `lib/world-path.ts` turns the scroll position into a place along it,
+  and each section marks its stop with `data-world`. `data-scene-box` marks the space a scene must fit.
+- A case study films its scene from a new angle for each `journey` step. The angles are in `components/3d/world/places.ts`.
+- The three main projects share one pinned screen (`components/project-stack.tsx`). One fast flick or wheel spin tours them with a pause at each; the rules are in `lib/tour.ts`.
+- The three projects open the same way: `uBorn` counts the seconds since each scene's dots began to gather, first as the object itself, and `uSolid` is how much of the solid object has appeared out of them.
+- In a case study the dots act out the step being read: `tales` in `shaders.ts`, with the camera for each step in `film` (`places.ts`), its notes in `cues` (`create-world.ts`) and its words in `labels.ts`. If a step's words change in `content/projects.ts`, change its scene too.
+- The opening shows only the dots, gathering into the portrait. The hall is prepared after they settle and fades in behind them (`veil` in `create-world.ts`), so the portrait is drawn in one place and never swapped. If `public/portrait.bin` changes, raise the number in `lib/portrait.ts`.
+- Sound is off until the visitor presses the speaker button (`lib/sound.ts`). It is generated in the browser, with no audio files, from the same values that draw each frame (`lib/live.ts`), so it stays in sync.
+- Everything in the 3D scenes is made up by formulas. No student data is shown.
+- Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. They show only where the 3D hall cannot run.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.
 - Without WebGL, a still portrait is drawn on a plain canvas.

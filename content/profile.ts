@@ -74,3 +74,22 @@ export const skills = [
   { group: "Testing", items: "k6 load testing, Jest, Vitest, PyTest" },
   { group: "Platforms", items: "ServiceNow, SAP ABAP Cloud, AWS" },
 ];
+
+export const strengths = [
+  {
+    title: "I build the whole product",
+    body: "The screens people use, the server behind them and the database underneath. I design it, launch it and keep it running.",
+  },
+  {
+    title: "I make sure it holds up",
+    body: "I test before people depend on it. One platform answered every request in a load test with 5,000 virtual users.",
+  },
+  {
+    title: "I bring people along",
+    body: "As a Google Student Ambassador I mentored over 300 students and grew a campus community from zero to over 150 members.",
+  },
+  {
+    title: "I am ready to join",
+    body: "I am looking for a full-time software, full-stack or backend role, and I can relocate anywhere in India.",
+  },
+];
