@@ -24,7 +24,7 @@ export default function HeroSection() {
           Final-year computer science student in Guntur, India. Open to full-time roles.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 lg:mt-8 lg:gap-x-7">
-          <a href="/resume.pdf?v=2026-12" download="Surendra-Varikallu-Resume.pdf" className="button-primary max-sm:px-5">
+          <a href="/resume.pdf?v=2026-12-26" download="Surendra-Varikallu-Resume.pdf" className="button-primary max-sm:px-5">
             Download resume
             <Download className="h-4 w-4" aria-hidden="true" />
           </a>

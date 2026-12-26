@@ -23,7 +23,7 @@ export default function AboutSection() {
             <ReadingText>
               I study computer science at KITS Akshar Institute of Technology and graduate in 2027. In 2025 I started
               building software for my own college. Students and staff now use it for exams, interview practice and
-              placements, and over 3,000 candidates have registered on the exam platform alone.
+              placements, and over 1,000 students have registered on the exam platform alone.
             </ReadingText>
             <ReadingText>
               I built it on my own, with guidance from the college&apos;s Training and Placement Officer and its system

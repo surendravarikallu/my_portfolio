@@ -43,7 +43,7 @@ export const caseStudies: CaseStudy[] = [
     since: "Since November 2025",
     stack: ["React", "Node.js", "FastAPI", "PostgreSQL", "Redis", "Groq", "NVIDIA NIM"],
     stats: [
-      { value: "350", label: "registered students" },
+      { value: "350+", label: "active final-year students" },
       { value: "364", label: "interviews held" },
       { value: "0.67 s", label: "median time for the AI to score" },
     ],
@@ -107,7 +107,7 @@ export const caseStudies: CaseStudy[] = [
     since: "Since September 2025",
     stack: ["React", "Node.js", "Socket.IO", "PostgreSQL", "Redis", "Docker"],
     stats: [
-      { value: "3,000+", label: "registered candidates in 5 departments" },
+      { value: "1,000+", label: "registered students in 5 departments" },
       { value: "5,000", label: "virtual users in the load test" },
       { value: "0", label: "failed requests of 146,045" },
     ],
@@ -166,12 +166,12 @@ export const caseStudies: CaseStudy[] = [
       "A placement management and alumni portal for KITS Akshar, from recruitment drives and training to the graduates who came before.",
     cover: { src: "/covers/kitaghire.webp", alt: "KITAghire sign-in page with a list of current recruitment drives" },
     phone: { src: "/covers/kitaghire-phone.webp", alt: "KITAghire on a phone" },
-    highlight: { value: "1,500+", label: "students it serves" },
+    highlight: { value: "350+", label: "final-year students it serves" },
     url: "https://kitaghire.in",
     since: "Since September 2025",
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Drizzle ORM"],
     stats: [
-      { value: "1,500+", label: "students it serves" },
+      { value: "350+", label: "final-year students it serves" },
       { value: "23", label: "database tables behind it" },
       { value: "3", label: "report formats: Excel, PDF and Word" },
     ],

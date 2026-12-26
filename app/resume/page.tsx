@@ -92,13 +92,13 @@ export default function ResumePage() {
         <BackLink href="/">Back to home</BackLink>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
           <h1 className="section-title">Resume</h1>
-          <a href="/resume.pdf?v=2026-12" download="Surendra-Varikallu-Resume.pdf" className="button-primary">
+          <a href="/resume.pdf?v=2026-12-26" download="Surendra-Varikallu-Resume.pdf" className="button-primary">
             Download PDF
             <Download className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
         <object
-          data="/resume.pdf?v=2026-12#view=FitH"
+          data="/resume.pdf?v=2026-12-26#view=FitH"
           type="application/pdf"
           aria-label="Resume of Surendra Varikallu"
           className="mt-10 hidden h-[85vh] w-full rounded-xl border border-border bg-card md:block"
