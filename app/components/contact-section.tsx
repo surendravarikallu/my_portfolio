@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { Headline } from "@/components/motion";
 import { contact } from "@/content/profile";
+import ProfileLinks from "./profile-links";
 
 const field =
   "mt-2 w-full rounded-lg border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-foreground/40";
@@ -55,6 +56,7 @@ export default function ContactSection() {
             <br />
             {contact.location}
           </p>
+          <ProfileLinks className="mt-4" />
         </div>
 
         <form onSubmit={onSubmit} className="space-y-6">

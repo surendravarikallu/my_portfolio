@@ -1,5 +1,6 @@
 import { PORTRAIT } from "@/lib/portrait";
 import { ArrowDown, Download } from "lucide-react";
+import ProfileLinks from "./profile-links";
 
 /**
  * On wide screens the name runs along the bottom, over the foot of the portrait. On phones the portrait hangs at the
@@ -32,6 +33,8 @@ export default function HeroSection() {
             See my work
             <ArrowDown className="h-4 w-4" aria-hidden="true" />
           </a>
+          {/* Beside the buttons on short, wide screens, so the name keeps its room. */}
+          <ProfileLinks className="basis-full lg:mt-1 [@media(min-width:1200px)_and_(max-height:780px)]:mt-0 [@media(min-width:1200px)_and_(max-height:780px)]:basis-auto" />
         </div>
       </div>
       <link rel="preload" href={PORTRAIT} as="fetch" crossOrigin="anonymous" />
