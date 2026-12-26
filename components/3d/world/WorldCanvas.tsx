@@ -7,6 +7,13 @@ import { checkGraphics, isLowPower } from "@/lib/device";
 import type { World } from "./create-world";
 import { shotsFor } from "./places";
 import { StillPortrait } from "./StillPortrait";
+import { PORTRAIT } from "@/lib/portrait";
+
+const loadWorld = () => import("./create-world");
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The 3D code starts loading with the page instead of after it, so the opening starts sooner.
+if (typeof window !== "undefined" && shotsFor(window.location.pathname) && !reducedMotion() && !isLowPower()) loadWorld().catch(() => {});
 
 /**
  * The 3D hall behind the home page and the case studies. It stays when the page changes, so the camera can fly
@@ -31,9 +38,9 @@ export function WorldCanvas() {
     let stopped = false;
     const start = async () => {
       try {
-        // Usually the page has the dots already. See components/early-portrait.tsx.
-        const early = (window as { __portrait?: Promise<ArrayBuffer> }).__portrait;
-        const data = await (early ?? fetch("/portrait.bin?v=1").then((response) => (response.ok ? response.arrayBuffer() : Promise.reject())));
+        const response = await fetch(PORTRAIT);
+        if (!response.ok) return;
+        const data = await response.arrayBuffer();
         await document.fonts.ready;
         if (!stopped) setPortrait(new Uint16Array(data));
       } catch {
@@ -53,31 +60,14 @@ export function WorldCanvas() {
     }
     setFlat(false);
     let stopped = false;
-    // The page draws the opening itself (components/early-portrait.tsx). Building the hall takes the computer a moment,
-    // so it waits until the dots have settled, or until the visitor scrolls on.
-    const early = document.querySelector("[data-early]") ? (window as { __early?: { done: boolean } }).__early : undefined;
-    const waiting = new AbortController();
-    const settled = new Promise<void>((resolve) => {
-      const go = () => {
-        waiting.abort();
-        resolve();
-      };
-      if (!early || early.done || window.scrollY > 40) return go();
-      const once = { signal: waiting.signal, passive: true };
-      window.addEventListener("portrait-ready", go, once);
-      window.addEventListener("scroll", () => window.scrollY > 40 && go(), once);
-      const timer = window.setTimeout(go, 6000);
-      waiting.signal.addEventListener("abort", () => window.clearTimeout(timer));
-    });
     const root = document.documentElement;
     const end = () => {
       delete root.dataset.hall;
-      delete root.dataset.drawn;
       world.current?.dispose();
       world.current = null;
     };
-    Promise.all([import("./create-world"), settled])
-      .then(([{ createWorld }]) => {
+    loadWorld()
+      .then(({ createWorld }) => {
         if (stopped || !canvas.current || !shade.current) return;
         root.dataset.hall = "on";
         world.current = createWorld({
@@ -85,8 +75,6 @@ export function WorldCanvas() {
           shade: shade.current,
           portrait,
           startLevel: graphics === "software" ? 2 : 0,
-          settled: early && root.dataset.drawn === undefined ? () => early.done : null,
-          onTakeOver: () => (root.dataset.drawn = ""),
           onLost: () => {
             end();
             setFlat(true);
@@ -100,7 +88,6 @@ export function WorldCanvas() {
       });
     return () => {
       stopped = true;
-      waiting.abort();
       end();
     };
   }, [portrait, reduced]);
@@ -117,8 +104,7 @@ export function WorldCanvas() {
   }, [flat, portrait]);
 
   if (flat) {
-    // The page's own portrait stays where there is one.
-    if (!portrait || path !== "/" || document.querySelector("[data-early]")?.getAttribute("width")) return null;
+    if (!portrait || path !== "/") return null;
     return (
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[100svh]" aria-hidden="true">
         <StillPortrait portrait={portrait} />
@@ -127,7 +113,7 @@ export function WorldCanvas() {
   }
   return (
     <div className="hall pointer-events-none fixed inset-x-0 top-0 h-[100lvh]" aria-hidden="true">
-      <canvas ref={canvas} className="h-full w-full opacity-0 transition-opacity duration-[600ms]" />
+      <canvas ref={canvas} className="h-full w-full opacity-0 transition-opacity duration-300" />
       <div ref={shade} className="absolute inset-0 bg-background opacity-0" />
     </div>
   );

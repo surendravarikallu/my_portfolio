@@ -869,20 +869,6 @@ html.lenis body {
   }
 }
 
-/* The opening, drawn by the page itself until the hall takes over. */
-.early-portrait {
-  position: absolute;
-  z-index: -2;
-  top: 0;
-  left: 50%;
-  width: 100vw;
-  height: 100lvh;
-  translate: -50% 0;
-  pointer-events: none;
-}
-[data-drawn] .early-portrait {
-  display: none;
-}
 .sound-button {
   display: none;
 }

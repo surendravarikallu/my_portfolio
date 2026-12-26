@@ -360,7 +360,6 @@ export const dotsVertex = /* glsl */ `
   attribute float aIndex;
   uniform float uTime;
   uniform float uIntro;
-  uniform float uShow;
   uniform float uTravel;
   uniform float uPixelRatio;
   uniform float uLens; // CSS pixels per world unit at a distance of one unit
@@ -389,7 +388,7 @@ export const dotsVertex = /* glsl */ `
     // 0: the portrait. Flat and still, so the face is never distorted.
     float tone = aPortrait.z;
     vec3 portrait = vec3(aPortrait.xy, 0.0);
-    float sweep = mix(-4.0, 7.0, fract(uTime * 0.125));
+    float sweep = mix(-4.0, 7.0, fract(uTime * 0.125 + 0.7));
     float shine = smoothstep(0.75, 0.0, abs(aPortrait.x + aPortrait.y * 0.45 - sweep));
     float twinkle = 0.9 + 0.1 * sin(uTime * 1.1 + aSeed.x * TAU);
     // Leaving the first screen, the portrait bursts open and the camera flies through it.
@@ -512,12 +511,10 @@ export const dotsVertex = /* glsl */ `
     float air = sin(t1 * 3.14159) + sin(t2 * 3.14159) + sin(t3 * 3.14159) + sin(t5 * 3.14159) + sin(t7 * 3.14159);
     float curl = aSeed.y * TAU + (t1 + t2 + t3 + t5 + t7) * 5.0;
     pos.xy += vec2(cos(curl), sin(curl) * 0.75) * air * mix(0.5, 2.9, aSeed.z);
-    // The opening: dots float all around, then each finds its place in its own time.
-    float go = clamp((uIntro * 2.25 - 0.45 - 0.75 * (aSeed.z * 0.65 + aSeed.x * 0.35)) / 1.05, 0.0, 1.0);
-    go = go < 0.5 ? 4.0 * go * go * go : 1.0 - pow(2.0 - 2.0 * go, 3.0) * 0.5;
-    float loose = 1.0 - go;
-    vec3 adrift = (vec3(aSeed.w, aSeed.y, aSeed.x) - 0.5) * vec3(13.0, 8.0, 6.0) + vec3(sin(uTime * 1.1 + aSeed.x * TAU), cos(uTime * 0.9 + aSeed.z * TAU), 0.0) * 0.3;
-    pos += adrift * loose + vec3(cos(aSeed.x * TAU + go * 5.0), sin(aSeed.x * TAU + go * 5.0), 0.0) * sin(go * 3.14159) * (0.2 + aSeed.y * 0.6);
+    // The opening: dots float around their places, slow down and settle into the face.
+    float loose = 1.0 - uIntro;
+    pos += (vec3(aSeed.w, aSeed.z, aSeed.y) - 0.5) * loose * vec3(5.2, 4.2, 3.8);
+    pos.xy += vec2(sin(uTime * 1.3 + aSeed.x * TAU), cos(uTime * 1.1 + aSeed.y * TAU)) * loose * 0.16;
     // Near the end of the intro's view, the dots lean away from the cursor.
     vec4 mv = viewMatrix * vec4(pos, 1.0);
     vec4 clip = projectionMatrix * mv;
@@ -535,7 +532,7 @@ export const dotsVertex = /* glsl */ `
     size = mix(mix(mix(size, 0.04, t2), 0.045, t3), 0.035, t4);
     size = mix(mix(mix(mix(mix(size, mix(0.026, 0.044, chosen), t5), 0.035, t6), 0.042, t7), 0.035, t8), mix(0.05, 0.12, row), t9) * unit;
     gl_PointSize = clamp(size * uDotScale, 1.0, mix(11.0, 20.0, burst * (1.0 - t1))) * uPixelRatio;
-    vHeat = mix(mix(mix(smoothstep(0.0, 0.2, loose) * step(0.86, aSeed.z), soundHeat, t1), examHeat, t2), networkHeat, t3);
+    vHeat = mix(mix(mix(loose * step(0.6, aSeed.w), soundHeat, t1), examHeat, t2), networkHeat, t3);
     vHeat = mix(mix(mix(mix(mix(mix(vHeat, 0.25, t4), chosen, t5), 0.25, t6), helixHeat, t7), 0.25, t8), seaHeat, t9);
     vHeat = max(vHeat, air * step(0.55, aSeed.x));
     vAlpha = mix(mix(mix(portraitAlpha, soundAlpha, t1), examAlpha, t2), networkAlpha, t3);
@@ -543,7 +540,7 @@ export const dotsVertex = /* glsl */ `
     vAlpha = max(vAlpha, min(air, 1.0) * 0.6);
     vAlpha = mix(vAlpha, dustAlpha, t4 * (1.0 - min(air, 1.0)));
     vAlpha = mix(mix(mix(mix(mix(vAlpha, coreAlpha, t5), dustAlpha, t6), helixAlpha, t7), dustAlpha, t8), seaAlpha, t9);
-    vAlpha *= uShow * smoothstep(0.0, 0.14, uIntro) * smoothstep(0.4, 2.0, d);
+    vAlpha *= uIntro * smoothstep(0.4, 2.0, d);
     vAlpha *= mix(1.0, exp(-d * d * 0.0011), t1 * (1.0 - t9));
     if (vAlpha < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
@@ -558,6 +555,17 @@ export const dotsFragment = /* glsl */ `
     float disc = 1.0 - smoothstep(0.36, 0.5, d);
     gl_FragColor = vec4(mix(vec3(0.937, 0.914, 0.867), uAccent, vHeat), disc * vAlpha);
   }
+`;
+
+/** Covers the hall, but not the dots, until it is ready to be seen. */
+export const veilVertex = /* glsl */ `
+  void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+
+export const veilFragment = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uVeil;
+  void main() { gl_FragColor = vec4(uColor, uVeil); }
 `;
 
 /** Streaks of light that rush past while the camera travels between scenes. */

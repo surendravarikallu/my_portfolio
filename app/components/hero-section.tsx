@@ -1,4 +1,4 @@
-import { EarlyPortrait } from "@/components/early-portrait";
+import { PORTRAIT } from "@/lib/portrait";
 import { ArrowDown, Download } from "lucide-react";
 
 /**
@@ -34,7 +34,7 @@ export default function HeroSection() {
           </a>
         </div>
       </div>
-      <EarlyPortrait />
+      <link rel="preload" href={PORTRAIT} as="fetch" crossOrigin="anonymous" fetchPriority="high" />
     </section>
   );
 }

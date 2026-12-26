@@ -33,6 +33,8 @@ import { FLOOR, frames, isHome, places, type Shot } from "./places";
 import { beams, examHall, gates, portal, TOWERS, towerAt } from "./props";
 import * as glsl from "./shaders";
 
+/** The camera layer of the opening. Everything else is on layer 0. */
+const OPENING = 1;
 const FOG = "#0c0c0b";
 const PORTRAIT_SIZE = places.portrait.size[0];
 /** Only the nearest lights are added up, to keep phones fast. */
@@ -93,15 +95,11 @@ interface Options {
   shade: HTMLElement;
   portrait: Uint16Array;
   startLevel: number;
-  /** The page itself is drawing the portrait. Tells whether its dots have settled. Null when it is not. */
-  settled: (() => boolean) | null;
-  /** Called in the frame in which the hall's own dots take over from the page's. */
-  onTakeOver: () => void;
   onLost: () => void;
 }
 
 /** Builds the hall and moves the camera through it as the page scrolls. */
-export function createWorld({ canvas, shade, portrait, startLevel, settled, onTakeOver, onLost }: Options): World {
+export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Options): World {
   const renderer = new WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, alpha: false, stencil: false });
   const scene = new Scene();
   scene.background = new Color(FOG);
@@ -162,7 +160,8 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
   const orbAt = new Vector3(...places["skillnox-ai"].target);
   const voice = { value: 0 };
   const orb = new Mesh(
-    new IcosahedronGeometry(1, 42),
+    // Its fine shape takes a moment to build, so that waits until the opening is over. See `prepare`.
+    new BufferGeometry(),
     new ShaderMaterial({ uniforms: { uTime: shared.uTime, uVoice: voice }, vertexShader: glsl.orbVertex, fragmentShader: glsl.orbFragment })
   );
   orb.position.copy(orbAt);
@@ -241,9 +240,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
   const dotUniforms = {
     uTime: shared.uTime,
     uVoice: voice,
-    uIntro: { value: settled ? 1 : 0 },
-    // Hidden while the page's own portrait is on the screen, or the two would add up and flash.
-    uShow: { value: settled ? 0 : 1 },
+    uIntro: { value: 0 },
     uAct: shared.uAct,
     uTravel: { value: 0 },
     uPixelRatio: { value: 1 },
@@ -279,7 +276,29 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
   );
   dots.frustumCulled = false;
   dots.renderOrder = 2;
+  dots.layers.enable(OPENING);
   scene.add(dots);
+
+  // The opening shows only the dots, so it starts early and runs smoothly. The hall is prepared once the portrait has
+  // settled, and appears around it as this cover fades. The dots themselves are never swapped or redrawn elsewhere.
+  const veil = { value: 1 };
+  const cover = new Mesh(
+    new PlaneGeometry(2, 2),
+    new ShaderMaterial({
+      uniforms: { uColor: { value: fog }, uVeil: veil },
+      vertexShader: glsl.veilVertex,
+      fragmentShader: glsl.veilFragment,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    })
+  );
+  cover.frustumCulled = false;
+  cover.renderOrder = 1;
+  // Not on the layer that the floor reflects.
+  cover.layers.set(OPENING);
+  scene.add(cover);
+  camera.layers.set(OPENING);
 
   let level = startLevel;
   let width = 1;
@@ -336,8 +355,6 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
       renderer.setSize(width, height, false);
     }
     dotUniforms.uPixelRatio.value = ratio;
-    dotUniforms.uDotScale.value = quality.dots < 1 ? 1.35 : 1;
-    cloud.setDrawRange(0, Math.floor(total * quality.dots));
     const mirrored = Boolean(quality.mirror) && width >= 768;
     floorMaterial.uniforms.uMirror.value = mirrored ? 1 : 0;
     floor.onBeforeRender = mirrored ? mirror : noMirror;
@@ -375,16 +392,32 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
   let speed = 0;
   let wake = 0;
   let shown = false;
-  let ready = 0;
-  let compiled = false;
+  let ready = false;
+  let hall: "waiting" | "preparing" | "ready" = "waiting";
+  let warm = 0;
+  let scattering = false;
+  let share = qualities[startLevel].dots;
   let burst = 0;
   // The moments that make a sound, at the values where the shaders show them.
-  const gathered = createCrossings(Array.from({ length: 14 }, (_, i) => 0.3 + (i / 13) * 0.56));
-  const whole = createCrossings([0.9]);
+  const gathered = createCrossings(Array.from({ length: 12 }, (_, i) => 0.12 + (i / 11) * 0.72));
+  const whole = createCrossings([0.93]);
   const desks = createCrossings([0.08, 0.25, 0.42, 0.59]);
   const offices = createCrossings([0.26, 0.38, 0.5, 0.62, 0.74]);
   const beamsLit = createCrossings(Array.from({ length: 9 }, (_, i) => i));
   let group = -1;
+
+  /** Prepares every scene in the background, so none stutters the first time it comes into view. */
+  const prepare = () => {
+    hall = "preparing";
+    orb.geometry = new IcosahedronGeometry(1, 42);
+    renderer
+      .compileAsync(scene, camera)
+      .catch(() => {})
+      .then(() => {
+        hall = "ready";
+        camera.layers.enable(0);
+      });
+  };
 
   const draw = (dt: number) => {
     if (!stops.length) return;
@@ -404,12 +437,29 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
     const time = shared.uTime.value;
     // Speech comes in phrases, with short pauses.
     voice.value = Math.max(0, Math.sin(time * 1.1) * 0.6 + Math.sin(time * 2.7) * 0.4 + 0.25) * 0.8;
-    dotUniforms.uIntro.value = Math.min(dotUniforms.uIntro.value + dt / 2.25, 1);
+    const intro = dotUniforms.uIntro;
+    if (scattering) {
+      intro.value = Math.max(intro.value - dt * 2.4, 0);
+      scattering = intro.value > 0;
+    } else intro.value += (1 - intro.value) * (1 - Math.exp(-dt * 2));
+    // When the device needs fewer dots they leave a few at a time, so nothing blinks.
+    share += Math.min(Math.max(qualities[level].dots - share, -dt * 0.4), dt * 0.4);
+    cloud.setDrawRange(0, Math.floor(total * share));
+    dotUniforms.uDotScale.value = 1 + (1 - share) * 0.7;
     if (dotUniforms.uTravel.value < 0.1) {
       gathered(dotUniforms.uIntro.value, (i) => live.play?.("gather", i));
       whole(dotUniforms.uIntro.value, () => live.play?.("settle", 0));
     }
-    wake += dt;
+    if (hall === "waiting" && (intro.value > 0.997 || window.scrollY > 40 || !isHome(shots))) prepare();
+    if (hall === "ready") {
+      // The first few pictures of the hall take longest, so they are drawn while it is still covered.
+      warm++;
+      if (warm > 4) {
+        veil.value = Math.max(veil.value - dt / (window.scrollY > 40 ? 0.5 : 1.8), 0);
+        wake += dt;
+      }
+      cover.visible = veil.value > 0;
+    }
     shared.uWake.value = Math.max(wake - 0.35, 0) * 30;
     dotUniforms.uPointer.value.lerp(pointer, 1 - Math.exp(-dt * 7));
     dotUniforms.uSkill.value += (live.skill - dotUniforms.uSkill.value) * (1 - Math.exp(-dt * 6));
@@ -539,13 +589,9 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
     sun.visible = rise.value > 0.001;
     sun.position.set(0, -8 + 9.6 * rise.value, END - 40);
     shade.style.opacity = dim.toFixed(3);
-    // The hall fades in around the page's portrait first. Then its own dots replace it, in one frame.
-    const takeOver = !dotUniforms.uShow.value && ready && ((performance.now() - ready > 650 && settled?.()) || window.scrollY > 40);
-    if (takeOver) dotUniforms.uShow.value = 1;
     renderer.render(scene, camera);
-    if (takeOver) onTakeOver();
     if (!ready) {
-      ready = performance.now();
+      ready = true;
       canvas.style.opacity = "1";
     }
   };
@@ -561,10 +607,12 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
 
   let frame = 0;
   let last = 0;
+  let started = false;
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
-    if (!shown || !compiled) return;
-    if (ready) check(now);
+    if (!shown || !started) return;
+    // Loading is not a sign of a slow device, so the check starts once the hall is there.
+    if (!veil.value) check(now);
     // The dimmed world behind text needs half the frames, which saves battery.
     const quiet = flight === 1 && Number(shade.style.opacity) > 0.65 && Math.abs(travel(window.scrollY, stops) - progress) < 0.002;
     if (now - last < Math.max(qualities[level].interval, quiet ? 30 : 0)) return;
@@ -604,13 +652,12 @@ export function createWorld({ canvas, shade, portrait, startLevel, settled, onTa
   window.addEventListener("pointercancel", onEnd, options);
   canvas.addEventListener("webglcontextlost", onLost, { once: true, signal: listeners.signal });
 
-  // Everything is prepared before the first picture, so no scene stutters the first time it comes into view.
   renderer
-    .compileAsync(scene, camera)
+    .compileAsync(dots, camera, scene)
     .catch(() => {})
-    .then(() => (compiled = true));
+    .then(() => (started = true));
   live.replay = () => {
-    if (dotUniforms.uShow.value && dotUniforms.uTravel.value < 0.05) dotUniforms.uIntro.value = 0;
+    if (dotUniforms.uTravel.value < 0.05) scattering = true;
   };
 
   const observer = new ResizeObserver(() => {
