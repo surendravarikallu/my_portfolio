@@ -51,6 +51,8 @@ export interface Shot extends View {
   slice?: boolean;
   /** The interview's sound settles into a scorecard. */
   score?: boolean;
+  /** Which step of a case study the scene acts out, from 1 to 4. See `tales` in shaders.ts. */
+  step?: number;
 }
 
 const home: Shot[] = STOPS.map((stop, form) => ({
@@ -68,7 +70,7 @@ function film(stop: Stop, steps: Angle[]): Shot[] {
   const base = { target, turn, rise, size, dim: 0, form: STOPS.indexOf(stop) };
   return [
     { ...base, swing, section: '[data-shot="open"]', box: '[data-shot="open"] [data-scene-box]' },
-    ...steps.map((step, i) => ({ ...base, ...step, section: `[data-shot="step-${i}"]`, box: ".journey [data-scene-box]", slice: true })),
+    ...steps.map((step, i) => ({ ...base, ...step, step: i + 1, section: `[data-shot="step-${i}"]`, box: ".journey [data-scene-box]", slice: true })),
     { ...base, turn: 0, rise: 0.36, size: [12, 8], swing: 1.5, dim: 0.86, section: '[data-shot="rest"]' },
   ];
 }
@@ -76,21 +78,21 @@ function film(stop: Stop, steps: Angle[]): Shot[] {
 const routes: Record<string, Shot[]> = {
   "/": home,
   "/work/skillnox-ai": film("skillnox-ai", [
-    { turn: 0.1, rise: 0.02, size: [4.6, 4] },
-    { turn: 0.55, rise: 0.46, size: [8, 5.6] },
-    { turn: -0.75, rise: 0.08, size: [6.6, 4.6] },
+    { turn: 0.16, rise: 0.06, size: [8, 5.2] },
+    { turn: -0.12, rise: 0.04, size: [5.2, 5.2] },
+    { turn: 0.14, rise: 0.03, size: [5.2, 5.2] },
     { turn: 0, rise: 0.03, size: [5.4, 5.2], score: true },
   ]),
   "/work/skillnox": film("skillnox", [
-    { target: [-2.2, -1.7, -57.4], turn: -0.2, rise: 0.2, size: [6.4, 4] },
+    { target: [-2.2, -1.8, -57.4], turn: -0.16, rise: 0.36, size: [10, 6] },
     { target: [-2.2, -0.7, -62], turn: 0.1, rise: 0.14, size: [9.4, 5] },
-    { turn: -0.4, rise: 0.72, size: [11, 8] },
-    { target: [-2.2, -0.8, -60], turn: 0.6, rise: 0.3, size: [11.5, 7] },
+    { target: [-2.2, -1.5, -58.6], turn: 0.12, rise: 0.42, size: [9.4, 6] },
+    { target: [-2.2, 0.4, -61], turn: 0.2, rise: 0.1, size: [10, 6.8] },
   ]),
   "/work/kitaghire": film("kitaghire", [
-    { target: [2.4, -1.8, -90], turn: -0.2, rise: 0.42, size: [6, 4] },
-    { target: [1.4, -0.7, -92], turn: 0.1, rise: 0.16, size: [7, 6] },
-    { target: [3.2, -1.3, -90.8], turn: -0.6, rise: 0.3, size: [8, 5] },
+    { target: [2.4, -1.2, -89.8], turn: 0, rise: 0.08, size: [6.4, 4] },
+    { target: [2.4, -1.5, -89], turn: 0.16, rise: 0.3, size: [7.4, 5] },
+    { target: [2.4, -1.1, -91], turn: -0.3, rise: 0.3, size: [8.4, 5.4] },
     { turn: 0.3, rise: 0.46, size: [12, 8] },
   ]),
 };

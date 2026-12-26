@@ -392,6 +392,9 @@ html:has(.menu[open]) {
     .projects {
       height: 460svh;
     }
+    .projects > .projects-mark {
+      top: calc(var(--at) * (100% - 100svh));
+    }
     .projects-pin {
       position: sticky;
       top: 0;
@@ -881,4 +884,15 @@ html.lenis body {
 [data-hall] .sound-button {
   visibility: visible;
   opacity: 1;
+}
+
+/* Links to one project lead here, so coming back from a case study continues at the same project. */
+.projects {
+  position: relative;
+}
+.projects-mark {
+  position: absolute;
+  top: calc(var(--i) * 100%);
+  height: 1px;
+  width: 1px;
 }

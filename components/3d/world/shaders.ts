@@ -204,6 +204,9 @@ export const propFragment = /* glsl */ `
   varying vec3 vLocal;
   varying vec3 vSize;
   varying vec2 vKind;
+  uniform vec4 uTale;
+  uniform vec4 uClock;
+  uniform vec2 uRanks[5]; // place and height of each ranking block
   ${appear}
 
   float hash(vec2 p) {
@@ -224,12 +227,23 @@ export const propFragment = /* glsl */ `
       float row = (EXAM_Z + 4.65 - vPos.z) / 1.55;
       float turn = row * 0.17 + vKind.y * 0.12;
       float on = smoothstep(turn, turn + 0.05, uAct.y);
+      // In the case study they all come on together, just as the room arrives.
+      float beat = fract(uClock.x / 6.0);
+      on = mix(on, smoothstep(0.42, 0.47, beat) * (1.0 - smoothstep(0.94, 1.0, beat)), uTale.x);
       float front = step(0.9, n.z);
       vec2 uv = vLocal.xy + 0.5;
       float line = floor(uv.y * 7.0);
       float written = hash(vec2(line, floor(vKind.y * 90.0))) * 0.6 + 0.2;
       float ink = step(0.12, uv.x) * step(uv.x, 0.12 + written * smoothstep(0.0, 0.6, t * 2.2 - (6.0 - line) * 0.1)) * step(0.35, fract(uv.y * 7.0)) * step(0.5, line) * step(line, 5.5);
-      color = mix(color, light * (0.24 + ink * 0.62) + 0.02, front * on);
+      // Every screen agrees: each shows the ranking as it stands, and flashes as the change reaches it.
+      float bars = 0.0;
+      for (int i = 0; i < 5; i++) {
+        float place = (uRanks[i].x / 1.6 + 2.5) / 5.0;
+        bars = max(bars, step(abs(uv.x - place), 0.075) * step(uv.y, 0.1 + uRanks[i].y * 0.19));
+      }
+      ink = mix(ink, bars * step(0.1, uv.y), step(0.5, uTale.z));
+      float spread = distance(vPos.xz, vec2(EXAM_X, EXAM_Z - 2.3)) - fract(uClock.z / 3.6) * 9.0;
+      color = mix(color, light * (0.24 + ink * 0.62 + exp(-spread * spread * 2.5) * 0.5 * uTale.z) + 0.02, front * on);
     } else if (vKind.x > 1.5 && vKind.x < 2.5) {
       // Ranking blocks: brighter with height, with a lit cap.
       float height = vLocal.y + 0.5;
@@ -369,6 +383,199 @@ export const haloFragment = /* glsl */ `
   }
 `;
 
+/**
+ * What the dots act out in each step of a case study. `uTale` holds how much each of the four steps is on show, and
+ * `uClock` the seconds since each came into view, so every little story starts at its beginning.
+ */
+const tales = /* glsl */ `
+  uniform vec4 uTale;
+  uniform vec4 uClock;
+
+  // A small standing figure, one unit tall. It always faces the front.
+  vec3 person(float a, float b) {
+    if (a < 0.34) {
+      float turn = b * 6.28318;
+      return vec3(vec2(cos(turn), sin(turn)) * sqrt(a / 0.34) * 0.17 + vec2(0.0, 0.83), 0.0);
+    }
+    float tall = (a - 0.34) / 0.66;
+    return vec3((b - 0.5) * 0.56 * sqrt(1.0 - tall * tall * 0.8), tall * 0.58, 0.0);
+  }
+  // Loops from 0 to 1, and is dark for a moment before it starts again.
+  float loop(float clock, float period) { return fract(clock / period); }
+  float ending(float beat) { return 1.0 - smoothstep(0.94, 1.0, beat); }
+
+  void interview(float a, float b, float c, float d, float r1, float r3, vec4 on, inout vec3 pos, inout float alpha, inout float heat) {
+    // It asks out loud: waves of sound leave the orb on both sides.
+    float wave = floor(b * 7.0);
+    float gone = fract(wave / 7.0 + uClock.x * 0.2);
+    float bend = (a - 0.5) * 1.5;
+    float away = 1.75 + gone * 2.4;
+    pos = mix(pos, uOrb + vec3((step(0.5, r3) * 2.0 - 1.0) * cos(bend) * away, sin(bend) * away, (c - 0.5) * 0.2), on.x);
+    alpha = mix(alpha, smoothstep(0.0, 0.1, gone) * (1.0 - gone), on.x);
+    heat = mix(heat, 1.0 - gone, on.x);
+
+    // It listens: the student's voice, and the transcript being written below it.
+    vec3 voice;
+    float seen = 0.95;
+    float warm = 0.0;
+    if (d < 0.5) {
+      float bar = floor(a * 46.0);
+      float loud = abs(sin(bar * 0.9 + uClock.y * 2.7) * sin(bar * 0.37 - uClock.y * 1.6)) * sin((bar + 0.5) / 46.0 * 3.14159);
+      voice = vec3((bar / 45.0 - 0.5) * 4.3 + (r3 - 0.5) * 0.035, 0.42 + (r1 - 0.5) * (0.08 + loud * 1.1), 0.9);
+    } else {
+      float line = floor(b * 4.0);
+      float reach = line < 0.5 ? 1.0 : line < 1.5 ? 0.86 : line < 2.5 ? 0.94 : 0.52;
+      float written = clamp(loop(uClock.y, 9.0) * 5.0 - line, 0.0, 1.0);
+      voice = vec3((a - 0.5) * 4.3, -0.55 - line * 0.4 + (c - 0.5) * 0.13, 0.9);
+      seen = step(a, written * reach) * step(0.17, fract(a * (6.0 + line) + line * 0.37)) * ending(loop(uClock.y, 9.0));
+      warm = smoothstep(0.09, 0.0, written * reach - a) * step(written, 0.999);
+    }
+    pos = mix(pos, uOrb + voice, on.y);
+    alpha = mix(alpha, seen, on.y);
+    heat = mix(heat, warm, on.y);
+
+    // It follows up: a question, the answer, and the next question, which picks up a word of that answer.
+    float beat = loop(uClock.z, 9.0);
+    float turn = floor(b * 3.4);
+    vec2 middle = turn < 0.5 ? vec2(0.6, 0.48) : turn < 1.5 ? vec2(-0.6, -0.5) : vec2(0.6, -1.48);
+    vec3 talk;
+    float asked = turn > 0.5 && turn < 1.5 ? 0.0 : 0.85;
+    float shown = smoothstep(turn * 0.24, turn * 0.24 + 0.07, beat);
+    if (turn > 2.5) {
+      float go = fract(r1 + uClock.z * 0.45);
+      talk = vec3(mix(vec2(0.35, -0.38), vec2(-0.2, -1.36), go) + vec2(sin(go * 3.14159) * 0.6, 0.0), 0.95);
+      asked = 1.0;
+      shown = smoothstep(0.4, 0.47, beat) * 0.8;
+    } else if (r3 < 0.5) {
+      vec2 round = vec2(cos(a * 6.28318), sin(a * 6.28318));
+      talk = vec3(middle + sign(round) * pow(abs(round), vec2(0.28, 0.45)) * vec2(1.6, 0.38), 0.9);
+    } else {
+      float line = step(0.5, r1);
+      talk = vec3(middle + vec2((a - 0.5) * 2.6, 0.12 - line * 0.24 + (c - 0.5) * 0.09), 0.9);
+      shown *= step(0.16, fract(a * 6.0 + line * 0.4 + turn * 0.2)) * step(a, 1.0 - line * 0.35);
+      // The word that is picked up.
+      float word = (1.0 - line) * (turn < 1.5 ? step(0.86, a) : step(a, 0.2));
+      asked = turn > 0.5 ? mix(asked, 1.0, word) : asked;
+    }
+    pos = mix(pos, uOrb + talk, on.z);
+    alpha = mix(alpha, shown * ending(beat) * 0.95, on.z);
+    heat = mix(heat, asked, on.z);
+  }
+
+  void examDay(float a, float b, float c, float d, vec3 desk, vec3 screen, vec4 on, inout vec3 pos, inout float alpha, inout float heat) {
+    // Everyone arrives at once: the whole room reaches its desks in the same moment, and every screen comes on.
+    float beat = loop(uClock.x, 6.0);
+    float go = smoothstep(d * 0.1, 0.38 + d * 0.1, beat);
+    vec3 door = uExam + vec3((step(0.5, c) * 2.0 - 1.0) * (6.5 + b * 2.0), 0.6 + c * 1.2, 0.5 + b * 4.0);
+    vec3 come = mix(door, screen, go);
+    come.y += sin(go * 3.14159) * 0.8;
+    pos = mix(pos, come, on.x);
+    alpha = mix(alpha, smoothstep(0.02, 0.2, go) * mix(0.95, 0.3, smoothstep(0.46, 0.56, beat)) * ending(beat), on.x);
+    heat = mix(heat, go, on.x);
+
+    // Every screen agrees: each change spreads from the ranking over every desk.
+    if (d < 0.6) {
+      float front = loop(uClock.z, 3.6);
+      float turn = a * 3.14159;
+      float far = front * 9.0 + b * 0.3;
+      pos = mix(pos, uExam + vec3(cos(turn) * far, 1.3 + (c - 0.5) * 0.08, -2.3 + sin(turn) * far), on.z);
+      alpha = mix(alpha, (1.0 - front) * smoothstep(0.0, 0.08, front), on.z);
+      heat = mix(heat, 1.0, on.z);
+    } else alpha *= 1.0 - on.z * 0.75;
+
+    // Nothing gets dropped: 5,000 requests, one for each virtual user, and each lands in its own place.
+    float fill = loop(uClock.w, 10.0);
+    float row = floor(aIndex / 100.0);
+    vec3 slot = uExam + vec3((mod(aIndex, 100.0) - 49.5) * 0.088, 1.5 + row * 0.088, -2.6);
+    float leaves = row / 50.0 * 0.52 + d * 0.08;
+    float lands = smoothstep(leaves, leaves + 0.14, fill);
+    vec3 sent = mix(desk, slot, lands);
+    sent.z += sin(lands * 3.14159) * 0.9;
+    pos = mix(pos, sent, on.w);
+    alpha = mix(alpha, step(aIndex, 4999.5) * smoothstep(leaves, leaves + 0.02, fill) * ending(fill), on.w);
+    heat = mix(heat, 0.35 + 0.65 * smoothstep(0.0, 0.2, fill - leaves - 0.1), on.w);
+  }
+
+  void placement(float a, float b, float c, float d, float r1, float r2, float r3, vec3 alumni, vec3 wait, vec4 on, inout vec3 pos, inout float alpha, inout float heat) {
+    // Follow one student: grades and results stream in from both sides and complete one record.
+    vec3 one;
+    float seen;
+    float warm;
+    if (d < 0.36) {
+      one = person(r1, r2) * 2.3 + vec3(0.0, 0.55, 0.3);
+      // The figure fills up with colour from the feet.
+      warm = smoothstep(0.1, 0.0, one.y - 0.55 - loop(uClock.x, 7.0) * 3.2) * 0.9;
+      seen = 0.95;
+    } else if (d < 0.86) {
+      float row = floor(b * 8.0);
+      float side = mod(row, 2.0) * 2.0 - 1.0;
+      float go = fract(a + uClock.x * 0.12);
+      one = vec3(side * mix(3.5, 0.2, go), mix(0.75 + row * 0.3, 1.3 + (row - 3.5) * 0.06, go * go) + (c - 0.5) * 0.07, 0.3);
+      seen = step(0.34, fract(a * 7.0 + row * 0.3)) * smoothstep(0.0, 0.12, go) * smoothstep(1.0, 0.9, go);
+      warm = go;
+    } else {
+      one = vec3(cos(a * 6.28318) * 1.05, 0.56, 0.3 + sin(a * 6.28318) * 1.05);
+      seen = 0.7;
+      warm = 1.0;
+    }
+    pos = mix(pos, uPortal + one, on.x);
+    alpha = mix(alpha, seen, on.x);
+    heat = mix(heat, warm, on.x);
+
+    // The office opens a drive: the rules sweep over the students, and those who qualify light up and step forward.
+    float beat = loop(uClock.y, 7.0);
+    float line = mix(-3.6, 3.6, smoothstep(0.1, 0.62, beat));
+    vec3 crowd;
+    if (d < 0.07) {
+      crowd = vec3(line, c * 1.7, a * 3.7);
+      warm = 1.0;
+      seen = 0.8 * (1.0 - smoothstep(0.6, 0.66, beat));
+    } else {
+      vec2 at = floor(vec2(a * 11.0, b * 6.0));
+      float fits = step(0.52, fract(sin(dot(at, vec2(12.99, 78.23))) * 437.585));
+      float x = (at.x - 5.0) * 0.58;
+      float judged = smoothstep(0.0, 0.5, line - x);
+      crowd = person(r1, r2) * 0.56 + vec3(x + mod(at.y, 2.0) * 0.2, 0.02 + fits * judged * 0.22, 0.2 + at.y * 0.62);
+      warm = fits * judged;
+      seen = mix(0.6, mix(0.14, 1.0, fits), judged);
+    }
+    pos = mix(pos, uPortal + crowd, on.y);
+    alpha = mix(alpha, seen * ending(beat) * smoothstep(0.0, 0.04, beat), on.y);
+    heat = mix(heat, warm, on.y);
+
+    // The student meets a company: those students cross the bridges, each to a company.
+    float who = floor(a * 30.0);
+    vec3 firm = uTowers[int(mod(who, 5.0))];
+    // Six on each bridge, evenly apart.
+    float walk = fract(floor(who / 5.0) / 6.0 + mod(who, 5.0) * 0.13 + uClock.z * 0.06);
+    vec3 way = vec3(firm.x, 0.0, firm.y);
+    vec3 stride = way * mix(0.2, 0.86, walk) + person(r1, r2) * 0.74 + vec3(0.0, 0.55 + abs(sin(walk * 50.0)) * 0.05, 0.0);
+    pos = mix(pos, uPortal + stride, on.z);
+    alpha = mix(alpha, smoothstep(0.0, 0.08, walk) * smoothstep(1.0, 0.93, walk), on.z);
+    heat = mix(heat, smoothstep(0.3, 0.85, walk), on.z);
+
+    // A graduate stays in touch: news runs back from the ring of alumni to the college in the middle.
+    vec3 touch = alumni;
+    seen = 0.9;
+    warm = 0.8;
+    if (d > 0.9) {
+      touch = wait;
+      warm = 0.0;
+    } else if (d > 0.45) {
+      float which = floor(a * 12.0);
+      float turn = which / 12.0 * 6.28318 - uClock.w * 0.06;
+      vec3 from = vec3(cos(turn) * 4.75, 2.5, sin(turn) * 3.42);
+      touch = mix(from, vec3(0.0, 0.75, 0.0), r1) + vec3(0.0, sin(r1 * 3.14159) * 1.3, 0.0) + (vec3(c, r2, r3) - 0.5) * 0.06;
+      float news = fract(r1 - uClock.w * 0.3 + which * 0.37);
+      seen = 0.3 + 0.7 * pow(news, 5.0);
+      warm = 1.0 - news * 0.6;
+    }
+    pos = mix(pos, uPortal + touch, on.w);
+    alpha = mix(alpha, seen, on.w);
+    heat = mix(heat, warm, on.w);
+  }
+`;
+
 /** Every dot on the site. They leave the portrait and stream ahead to build the next scene. */
 export const dotsVertex = /* glsl */ `
   attribute vec4 aSeed;
@@ -400,6 +607,7 @@ export const dotsVertex = /* glsl */ `
   varying float vHeat;
   varying float vAlpha;
   const float TAU = 6.28318;
+  ${tales}
 
   void main() {
     // 0: the portrait. Flat and still, so the face is never distorted.
@@ -489,6 +697,15 @@ export const dotsVertex = /* glsl */ `
     network = mix(network, uPortal + vec3(firm.x + foot.x * 1.1, r2 * firm.z, firm.y + foot.y * 1.1), held.z);
     networkAlpha = mix(networkAlpha, 0.9, held.z);
 
+    // In a case study the dots act out the step being read.
+    if (uTale.x + uTale.y + uTale.z + uTale.w > 0.001) {
+      vec4 on = smoothstep(vec4(aSeed.w * 0.3), vec4(0.7 + aSeed.w * 0.3), uTale);
+      float r3 = fract(aSeed.y * 71.0);
+      if (uTravel < 1.5) interview(aSeed.x, aSeed.y, aSeed.z, aSeed.w, r1, r3, on, sound, soundAlpha, soundHeat);
+      else if (uTravel < 2.5) examDay(aSeed.x, aSeed.y, aSeed.z, aSeed.w, desk, screen, on, exam, examAlpha, examHeat);
+      else placement(aSeed.x, aSeed.y, aSeed.z, aSeed.w, r1, r2, r3, alumni, wait, on, network, networkAlpha, networkHeat);
+    }
+
     // 5: skills as rings turning around one centre. The group being read lights up and swings out.
     float ringId = floor(aSeed.x * 8.0);
     float chosen = smoothstep(1.0, 0.25, abs(ringId - uSkill));
@@ -572,6 +789,8 @@ export const dotsVertex = /* glsl */ `
     float size = mix(mix(0.011, 0.021, tone), mix(0.02, 0.036, soundHeat), t1);
     size = mix(mix(mix(size, 0.04, t2), 0.045, t3), 0.035, t4);
     size = mix(mix(mix(mix(mix(size, mix(0.026, 0.044, chosen), t5), 0.035, t6), 0.042, t7), 0.035, t8), mix(0.05, 0.12, row), t9) * unit;
+    // Small figures need finer dots to be recognised.
+    if (uTravel > 2.5 && uTravel < 3.5) size *= 1.0 - 0.42 * max(uTale.y, uTale.z);
     gl_PointSize = clamp(size * uDotScale, 1.0, mix(11.0, 20.0, burst * (1.0 - t1))) * uPixelRatio;
     vHeat = mix(mix(mix(loose * step(0.6, aSeed.w), soundHeat, t1), examHeat, t2), networkHeat, t3);
     vHeat = mix(mix(mix(mix(mix(mix(vHeat, 0.25, t4), chosen, t5), 0.25, t6), helixHeat, t7), 0.25, t8), seaHeat, t9);

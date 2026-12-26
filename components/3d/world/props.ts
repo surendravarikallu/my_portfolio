@@ -65,7 +65,10 @@ export function examHall(shared: Shared, defines: Record<string, unknown>) {
   // Position and height of each block, shared with the dots that land on them.
   const blocks = Array.from({ length: BLOCKS }, (_, i) => new Vector2((i - 2) * 1.6, 1));
   const matrix = new Matrix4();
-  const update = (time: number, dt: number, act: number) => {
+  let clock = 0;
+  const update = (dt: number, act: number, pace: number) => {
+    clock += dt * pace;
+    const time = clock;
     const scores = blocks.map((_, i) => 2.5 + Math.sin(time * (0.23 + i * 0.05) + i * 2.1) * 1.15 + Math.sin(time * 0.11 + i * 4.4) * 0.6);
     blocks.forEach((block, i) => {
       const place = scores.filter((score) => score > scores[i]).length;

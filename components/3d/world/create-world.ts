@@ -25,13 +25,25 @@ import {
 } from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { createCrossings } from "@/lib/crossings";
-import { live } from "@/lib/live";
+import { live, type Moment } from "@/lib/live";
 import { holds, reading, STOPS, travel } from "@/lib/world-path";
 import { createSpeedCheck, qualities } from "../quality";
 import { HOLD } from "@/lib/tour";
 import { FLOOR, frames, isHome, places, type Shot } from "./places";
 import { beams, examHall, gates, portal, TOWERS, towerAt } from "./props";
 import * as glsl from "./shaders";
+
+/** When each step of a case study makes a sound: every so many seconds, at these shares of that time. */
+const cues: Record<string, { every: number; at: number[]; sound: Moment }> = {
+  "1-1": { every: 9, at: [0.02, 0.2, 0.4, 0.6], sound: "gather" },
+  "1-2": { every: 9, at: [0.03, 0.27, 0.51], sound: "skill" },
+  "2-0": { every: 6, at: [0.44], sound: "settle" },
+  "2-2": { every: 3.6, at: [0.02], sound: "tower" },
+  "2-3": { every: 10, at: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], sound: "gather" },
+  "3-0": { every: 7, at: [0.1, 0.3, 0.5, 0.7], sound: "gather" },
+  "3-1": { every: 7, at: [0.2, 0.3, 0.4, 0.5, 0.6], sound: "desk" },
+  "3-3": { every: 3.33, at: [0.1], sound: "card" },
+};
 
 /** The camera layer of the opening. Everything else is on layer 0. */
 const OPENING = 1;
@@ -43,6 +55,7 @@ const END = places.contact.target[2];
 const defines = {
   LAMPS,
   FLOOR: FLOOR.toFixed(2),
+  EXAM_X: `(${places.skillnox.target[0].toFixed(2)})`,
   EXAM_Z: `(${places.skillnox.target[2].toFixed(2)})`,
   PORTAL: `vec2(${places.kitaghire.target[0].toFixed(2)}, ${places.kitaghire.target[2].toFixed(2)})`,
 };
@@ -111,6 +124,9 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     uWake: { value: 0 },
     uAct: { value: new Vector3() },
     uSolid: { value: new Vector3() },
+    uTale: { value: new Vector4() },
+    uClock: { value: new Vector4() },
+    uRanks: { value: Array.from({ length: 5 }, () => new Vector2()) },
     uLamps: { value: Array.from({ length: LAMPS }, () => new Vector3()) },
     uLights: { value: Array.from({ length: LAMPS }, () => new Vector3()) },
   };
@@ -185,6 +201,7 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   scene.add(orb, halo);
 
   const exam = examHall(shared, defines);
+  shared.uRanks.value = exam.blocks;
   const network = portal(shared, defines);
   const more = places.more.target[2];
   const tunnel = gates(shared, defines, more + 12, more - 28);
@@ -243,6 +260,8 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     uVoice: voice,
     uIntro: { value: 0 },
     uAct: shared.uAct,
+    uTale: shared.uTale,
+    uClock: shared.uClock,
     uBorn: { value: new Vector3() },
     uTravel: { value: 0 },
     uPixelRatio: { value: 1 },
@@ -410,6 +429,16 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
   const beamsLit = createCrossings(Array.from({ length: 9 }, (_, i) => i));
   let group = -1;
 
+  /** Notes for the case study steps, in the same moments in which `tales` in shaders.ts shows them. */
+  const sayStep = (form: number, step: number, from: number, to: number) => {
+    const cue = cues[`${form}-${step}`];
+    if (!cue) return;
+    cue.at.forEach((share, i) => {
+      const when = share * cue.every;
+      if (Math.floor((from - when) / cue.every) < Math.floor((to - when) / cue.every)) live.play?.(cue.sound, i);
+    });
+  };
+
   /** Prepares every scene in the background, so none stutters the first time it comes into view. */
   const prepare = () => {
     hall = "preparing";
@@ -510,10 +539,23 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
       score = blend(old.score, score);
       dim = blend(old.dim, dim);
     }
+    // The step of the case study being read. Its clock starts when it comes into view.
+    const tale = shared.uTale.value as Vector4;
+    const clock = shared.uClock.value as Vector4;
+    for (let k = 0; k < 4; k++) {
+      const goalTale = mix(Number(a.step === k + 1), Number(b.step === k + 1));
+      const share = tale.getComponent(k) + (goalTale - tale.getComponent(k)) * (1 - Math.exp(-dt * 6));
+      const since = clock.getComponent(k);
+      tale.setComponent(k, share < 0.001 ? 0 : share);
+      clock.setComponent(k, share < 0.02 ? 0 : since + dt);
+      if (share > 0.6) sayStep(Math.round(a.form), k, since, since + dt);
+    }
     // On the home page a scene plays as its section is scrolled. A case study shows it complete.
     for (let i = 1; i <= 3; i++) {
       const played = Math.min(Math.max((progress - i + 0.3) / 0.26, 0), 1) * 0.3 + reading(progress, i, last) * 0.7;
-      const goalAct = isHome(shots) ? played : 1;
+      // While a student's record is filled in no company is open yet, and one opens with the drive.
+      const closed = i === 3 ? shared.uTale.value.x * 0.85 + shared.uTale.value.y * 0.4 : 0;
+      const goalAct = isHome(shots) ? played : 1 - closed;
       const now = shared.uAct.value.getComponent(i - 1);
       shared.uAct.value.setComponent(i - 1, jump ? goalAct : now + (goalAct - now) * (1 - Math.exp(-dt * 6)));
     }
@@ -554,7 +596,9 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
     const opened = Math.min(Math.max((form - 0.05) / 0.37, 0), 1);
     live.burst = dt && !jump ? Math.min(Math.abs(opened - burst) / dt / 1.6, 1) : 0;
     burst = opened;
-    live.voice = voice.value * Math.max(1 - Math.abs(form - 1) * 2.2, 0) * (1 - score);
+    // It makes room for the transcript, the conversation and the scorecard below it.
+    const above = Math.max(score, tale.y, tale.z);
+    live.voice = voice.value * Math.max(1 - Math.abs(form - 1) * 2.2, 0) * (1 - above);
     if (isHome(shots)) {
       desks(shared.uAct.value.y, (i) => Math.abs(form - 2) < 0.4 && live.play?.("desk", i));
       offices(shared.uAct.value.z, (i) => Math.abs(form - 3) < 0.4 && live.play?.("tower", i));
@@ -580,14 +624,14 @@ export function createWorld({ canvas, shade, portrait, startLevel, onLost }: Opt
 
     const z = camera.position.z;
     setLamps(z);
-    const grown = 1 - score * 0.58;
+    const grown = 1 - above * 0.58;
     orb.visible = halo.visible = shared.uSolid.value.x > 0 && Math.abs(z - orbAt.z) < 45;
     orb.scale.setScalar(1.45 * grown);
-    orb.position.y = halo.position.y = orbAt.y + score * 1.75;
+    orb.position.y = halo.position.y = orbAt.y + above * 1.75;
     haloPower.value = 0.5 * grown * shared.uSolid.value.x;
     // Scenes far from the camera are not drawn.
     exam.mesh.visible = Math.abs(z - places.skillnox.target[2]) < 42;
-    if (exam.mesh.visible) exam.update(time, dt, shared.uAct.value.y);
+    if (exam.mesh.visible) exam.update(dt, shared.uAct.value.y * (1 - tale.x * 0.95) * (1 - tale.w * 0.95), 1 + tale.y * 2);
     network.visible = Math.abs(z - places.kitaghire.target[2]) < 42;
     tunnel.visible = z < more + 55 && form > 3.2 && form < 4.55;
     beamsLit((walk + 9 - z + 15.5) / 4.2, (i) => Math.abs(form - 6) < 0.6 && live.play?.("beam", i));

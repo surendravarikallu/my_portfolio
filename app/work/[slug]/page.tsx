@@ -61,7 +61,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <div data-pin className="project-pin">
             <div data-scene-box className="project-scene" />
             <div data-enter className="project-text">
-              <BackLink href="/#work">Back to all work</BackLink>
+              <BackLink href={`/#${project.slug}`}>Back to all work</BackLink>
               <p className="mt-6 text-lg font-medium text-signal lg:mt-10">{project.title}</p>
               <h1 className="mt-2 text-balance font-display text-[clamp(2.25rem,9.6vw,3.75rem)] font-black leading-[0.95] tracking-[-0.045em] lg:text-[clamp(2.75rem,4.3vw,4.75rem)]">
                 {project.headline}
@@ -240,7 +240,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </Link>
         </nav>
         <div className="mt-14">
-          <BackLink href="/#work">Back to all work</BackLink>
+          <BackLink href={`/#${project.slug}`}>Back to all work</BackLink>
         </div>
         </div>
       </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Shown } from "@/components/motion";
 import { scrollToProgress, useProgress } from "@/lib/use-progress";
 import { HOLD, isFling, tourStops } from "@/lib/tour";
@@ -152,6 +152,10 @@ export function ProjectStack({ items }: { items: Item[] }) {
 
   return (
     <div ref={root} data-stack className="projects">
+      {/* Where links to one project lead, such as /#skillnox. The projects themselves share one place on the page. */}
+      {items.map(({ slug }, i) => (
+        <span key={slug} id={slug} aria-hidden="true" className="projects-mark" style={{ "--at": (i + HOLD / 2) / items.length, "--i": i / items.length } as CSSProperties} />
+      ))}
       <ul data-pin className="projects-pin">
         {items.map(({ slug, content }, i) => (
           <li
