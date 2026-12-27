@@ -436,7 +436,7 @@ html.lenis body {
 .lenis-stopped:not([data-touring]) {
   overflow: hidden;
 }
-/* Ends the page's own momentum while a fast scroll tours the projects. */
+/* Ends the page's own momentum while a strong scroll goes to the next project. */
 @media (pointer: coarse) {
   html[data-touring] {
     overflow: hidden;

@@ -1,8 +1,19 @@
-import { isFling, tourStops } from "./tour";
+import { isFling, nextStop, tourStops } from "./tour";
 
 describe("project tour", () => {
-  it("pauses in the middle of each project's hold and ends at the next section", () => {
+  it("stops in the middle of each project's hold and ends at the next section", () => {
     expect(tourStops(800, 3000, 3, 4100)).toEqual([1050, 2050, 3050, 4100]);
+  });
+
+  it("goes one stop at a time, and nowhere after the last", () => {
+    const stops = [1050, 2050, 3050, 4100];
+    expect(nextStop(stops, 0)).toBe(1050);
+    expect(nextStop(stops, 1050)).toBe(2050);
+    // The first project is already on screen here, so it is not the next one.
+    expect(nextStop(stops, 800)).toBe(2050);
+    expect(nextStop(stops, 3050)).toBe(4100);
+    expect(nextStop(stops, 4100)).toBeUndefined();
+    expect(nextStop([], 0)).toBeUndefined();
   });
 
   it("starts only for a fast flick upwards", () => {

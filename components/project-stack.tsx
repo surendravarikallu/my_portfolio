@@ -3,7 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Shown } from "@/components/motion";
 import { scrollToProgress, useProgress } from "@/lib/use-progress";
-import { HOLD, isFling, tourStops } from "@/lib/tour";
+import { HOLD, isFling, nextStop, tourStops } from "@/lib/tour";
 
 interface Item {
   slug: string;
@@ -16,11 +16,14 @@ interface Scroller {
 }
 
 const TRAVEL = 1000;
-const PAUSE = 750;
+/** A wheel or trackpad has come to rest after this long without turning. */
+const QUIET = 180;
+/** How long a wheel that keeps turning at full strength is held back after arriving. */
+const SETTLE = 900;
 
 /**
  * The main projects share one pinned screen. Their words fade in place, so nothing slides over the 3D scene, and
- * between two projects only the hall is seen. One fast scroll tours them all, with a short pause at each.
+ * between two projects only the hall is seen. One strong scroll goes to the next project and stops there.
  */
 export function ProjectStack({ items }: { items: Item[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -41,7 +44,7 @@ export function ProjectStack({ items }: { items: Item[] }) {
     let frame = 0;
     let timer = 0;
     let touring = false;
-    let skip: (() => void) | null = null;
+    let arrived = 0;
     const page = document.documentElement;
     const scroller = () => (window as { lenis?: Scroller }).lenis;
 
@@ -58,51 +61,42 @@ export function ProjectStack({ items }: { items: Item[] }) {
     const finish = () => {
       if (!touring) return;
       touring = false;
-      skip = null;
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       delete page.dataset.touring;
       scroller()?.start();
     };
 
-    const go = (left: number[]) => {
-      const [goal, ...rest] = left;
-      if (goal === undefined) return finish();
+    const start = (origin = window.scrollY) => {
+      const goal = nextStop(stops(), origin);
+      // Only from the intro or a project, never further down the page.
+      if (goal === undefined) return false;
+      touring = true;
+      arrived = 0;
+      page.dataset.touring = "";
+      scroller()?.stop();
       const from = window.scrollY;
       const began = performance.now();
       const step = (now: number) => {
         const t = Math.min(Math.max((now - began) / TRAVEL, 0), 1);
         window.scrollTo({ top: from + (goal - from) * t * t * (3 - 2 * t), behavior: "instant" });
         if (t < 1) frame = requestAnimationFrame(step);
-        else if (!rest.length) finish();
         else {
-          const next = () => {
-            window.clearTimeout(timer);
-            skip = null;
-            go(rest);
-          };
-          skip = next;
-          timer = window.setTimeout(next, PAUSE);
+          arrived = now;
+          timer = window.setTimeout(finish, QUIET);
         }
       };
       frame = requestAnimationFrame(step);
-    };
-
-    const start = () => {
-      const left = stops().filter((stop) => stop > window.scrollY + 40);
-      // Only from the intro or a project, never further down the page.
-      if (!left.length) return false;
-      touring = true;
-      page.dataset.touring = "";
-      scroller()?.stop();
-      go(left);
       return true;
     };
 
     // A finger: judged by its speed as it leaves the screen.
     let marks: { y: number; time: number }[] = [];
+    // Where the page was as the finger landed, because the drag itself already moves it.
+    let origin = 0;
     const onTouchStart = (event: TouchEvent) => {
       finish();
+      origin = window.scrollY;
       marks = event.touches.length === 1 ? [{ y: event.touches[0].clientY, time: event.timeStamp }] : [];
     };
     const onTouchMove = (event: TouchEvent) => {
@@ -111,27 +105,36 @@ export function ProjectStack({ items }: { items: Item[] }) {
     };
     const onTouchEnd = (event: TouchEvent) => {
       const lifted = event.changedTouches[0];
-      if (lifted && isFling(marks, { y: lifted.clientY, time: event.timeStamp })) start();
+      if (lifted && isFling(marks, { y: lifted.clientY, time: event.timeStamp })) start(origin);
       marks = [];
     };
 
     // A wheel or trackpad: judged by how much it turns within a moment.
     let turned: { by: number; time: number }[] = [];
-    let latest = 0;
+    let peak = 0;
+    let low = 0;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
-      const gap = event.timeStamp - latest;
-      latest = event.timeStamp;
+      const by = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
       if (touring) {
         event.preventDefault();
-        // Scrolling back takes over at once. A fresh push forward ends the pause.
-        if (event.deltaY < 0) finish();
-        else if (gap > 220) skip?.();
+        peak = Math.max(peak, by);
+        // A trackpad keeps sending ever smaller turns after a push. They must not carry on past the project,
+        // but a new push, which grows again, or a wheel still turning at full strength may.
+        const pushed = by > low * 1.5 + 10 || (by > peak * 0.8 && event.timeStamp - arrived > SETTLE);
+        // Scrolling back takes over at once.
+        if (by < 0 || (arrived && pushed)) finish();
+        else if (arrived) {
+          low = Math.min(low, by);
+          window.clearTimeout(timer);
+          timer = window.setTimeout(finish, QUIET);
+        }
         return;
       }
-      const by = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
       turned = [...turned.filter((turn) => event.timeStamp - turn.time < 260), { by, time: event.timeStamp }];
       if (turned.length < 3 || turned.reduce((sum, turn) => sum + turn.by, 0) < 450) return;
+      peak = by;
+      low = Infinity;
       turned = [];
       if (start()) event.preventDefault();
     };

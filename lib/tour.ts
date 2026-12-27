@@ -1,9 +1,14 @@
 /** The share of a project's scroll distance during which the camera stays with it. The rest is travel. */
 export const HOLD = 0.5;
 
-/** Scroll positions where a fast scroll pauses: the middle of each project's hold, then the section after them. */
+/** Scroll positions where a strong scroll stops: the middle of each project's hold, then the section after them. */
 export function tourStops(top: number, room: number, count: number, end: number) {
   return [...Array.from({ length: count }, (_, i) => top + (room * (i + HOLD / 2)) / count), end];
+}
+
+/** Where a strong scroll goes from here: the next stop, passing over a project that is already on screen. */
+export function nextStop(stops: number[], from: number) {
+  return stops.find((stop) => stop > from + (stops[1] - stops[0]) * 0.35);
 }
 
 interface Mark {
