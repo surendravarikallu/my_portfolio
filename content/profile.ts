@@ -58,7 +58,7 @@ export const awards = [
   {
     place: "3rd",
     title: "CSE department hackathon, KITS Akshar",
-    detail: "Student Connect, a place for students to share resources, built in 48 hours.",
+    detail: "Student Connect, a marketplace where students find short local jobs, built in 48 hours.",
     date: "Feb 2026",
     href: "https://www.linkedin.com/posts/surendra-varikallu-081914321_hackathon-python-django-ugcPost-7431210605279121408-JUdM",
   },

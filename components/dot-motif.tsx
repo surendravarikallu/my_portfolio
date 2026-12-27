@@ -10,7 +10,7 @@ const near = (distance: number, width: number) => Math.exp(-((distance / width) 
 const fields: Record<string, Field> = {
   // A smile that widens and rests.
   "Global Smile": (x, y, t) => near(y - (0.24 - x * x * (0.55 + 0.2 * Math.sin(t))), 0.09) * (Math.abs(x) < 0.78 ? 1 : 0),
-  // Two people drift together and share.
+  // A student and a client meet.
   "Student Connect": (x, y, t) => {
     const d = 0.42 + 0.2 * Math.sin(t * 0.9);
     return Math.min(near(Math.hypot(x - d, y), 0.25) + near(Math.hypot(x + d, y), 0.25) + near(y, 0.05) * (Math.abs(x) < d ? 0.5 : 0), 1);

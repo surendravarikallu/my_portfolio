@@ -224,7 +224,7 @@ export const otherProjects = [
   },
   {
     title: "Student Connect",
-    description: "Students share resources and work on projects together. Third prize at the CSE hackathon.",
+    description: "A marketplace where verified college students find short local jobs. Third prize at the CSE hackathon.",
     stack: "Python, Django, PostgreSQL",
     demo: "https://studentconnect-sjc1.onrender.com/",
     code: "https://github.com/surendravarikallu/HSJM",
