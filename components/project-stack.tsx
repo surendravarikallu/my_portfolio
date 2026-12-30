@@ -3,10 +3,11 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Shown } from "@/components/motion";
 import { scrollToProgress, useProgress } from "@/lib/use-progress";
-import { HOLD, isFling, nextStop, tourStops } from "@/lib/tour";
+import { HOLD, glide, isFling, nextStop, previousStop, tourStops } from "@/lib/tour";
 
 interface Item {
   slug: string;
+  title: string;
   content: ReactNode;
 }
 
@@ -15,7 +16,7 @@ interface Scroller {
   start(): void;
 }
 
-const TRAVEL = 1000;
+const TRAVEL = 1150;
 /** A wheel or trackpad has come to rest after this long without turning. */
 const QUIET = 180;
 /** How long a wheel that keeps turning at full strength is held back after arriving. */
@@ -23,20 +24,30 @@ const SETTLE = 900;
 
 /**
  * The main projects share one pinned screen. Their words fade in place, so nothing slides over the 3D scene, and
- * between two projects only the hall is seen. One strong scroll goes to the next project and stops there.
+ * between two projects only the hall is seen. One strong scroll goes to the next project, or back to the one before, and stops there.
  */
 export function ProjectStack({ items }: { items: Item[] }) {
   const root = useRef<HTMLDivElement>(null);
   // Which project's words are shown. None while travelling between two, and all where nothing pins.
   const [active, setActive] = useState<number | null>(0);
 
+  // The project nearest to the reader, also while travelling. None before the first and after the last.
+  const [nearest, setNearest] = useState(-1);
+
   useProgress(root, (progress) => {
-    if (progress === null) return setActive(null);
+    if (progress === null) {
+      setNearest(-1);
+      return setActive(null);
+    }
     // Nothing is shown until the screen has all but arrived, so the words do not cross the flight through the portrait.
-    if (root.current!.getBoundingClientRect().top > window.innerHeight * 0.25) return setActive(-1);
+    if (root.current!.getBoundingClientRect().top > window.innerHeight * 0.25) {
+      setNearest(-1);
+      return setActive(-1);
+    }
     const at = progress * items.length;
     const near = Math.round(at - HOLD / 2);
     const off = at - near;
+    setNearest(near < items.length && at < items.length - 1 + HOLD + 0.12 ? near : -1);
     setActive(near < items.length && off > -0.14 && off < HOLD + 0.12 ? near : -1);
   });
 
@@ -44,6 +55,8 @@ export function ProjectStack({ items }: { items: Item[] }) {
     let frame = 0;
     let timer = 0;
     let touring = false;
+    // Which way it goes: 1 is down the page, -1 is back up.
+    let way = 1;
     let arrived = 0;
     const page = document.documentElement;
     const scroller = () => (window as { lenis?: Scroller }).lenis;
@@ -67,11 +80,12 @@ export function ProjectStack({ items }: { items: Item[] }) {
       scroller()?.start();
     };
 
-    const start = (origin = window.scrollY) => {
-      const goal = nextStop(stops(), origin);
+    const start = (direction: number, origin = window.scrollY) => {
+      const goal = direction > 0 ? nextStop(stops(), origin) : previousStop(stops(), origin);
       // Only from the intro or a project, never further down the page.
       if (goal === undefined) return false;
       touring = true;
+      way = direction;
       arrived = 0;
       page.dataset.touring = "";
       scroller()?.stop();
@@ -79,7 +93,7 @@ export function ProjectStack({ items }: { items: Item[] }) {
       const began = performance.now();
       const step = (now: number) => {
         const t = Math.min(Math.max((now - began) / TRAVEL, 0), 1);
-        window.scrollTo({ top: from + (goal - from) * t * t * (3 - 2 * t), behavior: "instant" });
+        window.scrollTo({ top: from + (goal - from) * glide(t), behavior: "instant" });
         if (t < 1) frame = requestAnimationFrame(step);
         else {
           arrived = now;
@@ -105,7 +119,8 @@ export function ProjectStack({ items }: { items: Item[] }) {
     };
     const onTouchEnd = (event: TouchEvent) => {
       const lifted = event.changedTouches[0];
-      if (lifted && isFling(marks, { y: lifted.clientY, time: event.timeStamp })) start(origin);
+      const direction = lifted ? isFling(marks, { y: lifted.clientY, time: event.timeStamp }) : 0;
+      if (direction) start(direction, origin);
       marks = [];
     };
 
@@ -115,14 +130,15 @@ export function ProjectStack({ items }: { items: Item[] }) {
     let low = 0;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
-      const by = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
+      const turn = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
       if (touring) {
         event.preventDefault();
+        const by = turn * way;
         peak = Math.max(peak, by);
         // A trackpad keeps sending ever smaller turns after a push. They must not carry on past the project,
         // but a new push, which grows again, or a wheel still turning at full strength may.
         const pushed = by > low * 1.5 + 10 || (by > peak * 0.8 && event.timeStamp - arrived > SETTLE);
-        // Scrolling back takes over at once.
+        // Scrolling the other way takes over at once.
         if (by < 0 || (arrived && pushed)) finish();
         else if (arrived) {
           low = Math.min(low, by);
@@ -131,12 +147,13 @@ export function ProjectStack({ items }: { items: Item[] }) {
         }
         return;
       }
-      turned = [...turned.filter((turn) => event.timeStamp - turn.time < 260), { by, time: event.timeStamp }];
-      if (turned.length < 3 || turned.reduce((sum, turn) => sum + turn.by, 0) < 450) return;
-      peak = by;
+      turned = [...turned.filter(({ time }) => event.timeStamp - time < 260), { by: turn, time: event.timeStamp }];
+      const sum = turned.reduce((total, { by }) => total + by, 0);
+      if (turned.length < 3 || Math.abs(sum) < 450) return;
+      peak = Math.abs(turn);
       low = Infinity;
       turned = [];
-      if (start()) event.preventDefault();
+      if (start(Math.sign(sum))) event.preventDefault();
     };
 
     const listeners = new AbortController();
@@ -160,6 +177,15 @@ export function ProjectStack({ items }: { items: Item[] }) {
         <span key={slug} id={slug} aria-hidden="true" className="projects-mark" style={{ "--at": (i + HOLD / 2) / items.length, "--i": i / items.length } as CSSProperties} />
       ))}
       <ul data-pin className="projects-pin">
+        <li className="projects-index" data-shown={nearest >= 0}>
+          <nav aria-label="Main projects">
+            {items.map(({ slug, title }, i) => (
+              <a key={slug} href={`#${slug}`} data-zone={slug} aria-current={nearest === i ? "true" : undefined}>
+                {title}
+              </a>
+            ))}
+          </nav>
+        </li>
         {items.map(({ slug, content }, i) => (
           <li
             key={slug}

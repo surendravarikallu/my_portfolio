@@ -44,7 +44,7 @@ export default function WorkSection() {
       <h2 id="work-title" className="sr-only">
         Selected work
       </h2>
-      <ProjectStack items={caseStudies.map((project) => ({ slug: project.slug, content: <Project project={project} /> }))} />
+      <ProjectStack items={caseStudies.map((project) => ({ slug: project.slug, title: project.title, content: <Project project={project} /> }))} />
 
       <ProjectRail />
     </section>

@@ -15,6 +15,8 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
+  // Lets the page reach the edges of phones with a notch. The insets in globals.css keep the content clear of it.
+  viewportFit: 'cover',
 }
 
 export const metadata: Metadata = {
@@ -86,7 +88,8 @@ export const metadata: Metadata = {
 }
 
 /**
- * Holds the words back until the fonts have loaded, for two seconds at most, so they appear once and never re-wrap.
+ * Holds the words back until the fonts have loaded, for half a second at most, so they rarely re-wrap.
+ * On slower connections the fallback font shows first, because reading early matters more.
  * `data-seen` skips the entrance after the first visit, so a refresh shows the page at once.
  */
 const firstPaint = `(function(){
@@ -94,7 +97,7 @@ var r=document.documentElement,b=getComputedStyle(document.body),d=r.dataset,t;
 try{if(sessionStorage.getItem("seen"))d.seen="";sessionStorage.setItem("seen","1")}catch(e){}
 function go(){if(d.wait===undefined)return;clearTimeout(t);delete d.wait;setTimeout(function(){d.seen=""},1600)}
 if(!document.fonts)return;
-d.wait="";t=setTimeout(go,2000);
+d.wait="";t=setTimeout(go,500);
 function load(name,weight){return document.fonts.load(weight+" 1em "+b.getPropertyValue(name),"Sv")}
 Promise.all([load("--font-display",800),load("--font-sans",400)]).then(go,go)})()`
 

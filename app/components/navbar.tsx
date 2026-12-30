@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { FileText, LayoutGrid, Mail, Menu, X } from "lucide-react";
 import { SoundButton } from "@/components/sound-button";
 import { contact } from "@/content/profile";
@@ -34,6 +35,9 @@ const iconButton = "-mr-2.5 flex h-11 w-11 items-center justify-center";
 export default function Navbar() {
   const menu = useRef<HTMLDialogElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
+  const onResume = usePathname() === "/resume";
   const [scrolled, setScrolled] = useState(false);
   const [bar, setBar] = useState(false);
   const [current, setCurrent] = useState("");
@@ -59,6 +63,27 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // One line slides from link to link. It grows in place the first time, so it never flies in from the edge.
+  useEffect(() => {
+    const line = mark.current;
+    if (!line) return;
+    const place = () => {
+      const link = nav.current?.querySelector<HTMLElement>('[aria-current="location"]');
+      if (!link || !link.offsetWidth) return void delete line.dataset.on;
+      const fresh = line.dataset.on === undefined;
+      line.style.transform = `translateX(${link.offsetLeft}px) scaleX(${link.offsetWidth / 100})`;
+      if (fresh) {
+        line.style.transition = "none";
+        line.getBoundingClientRect();
+        line.style.transition = "";
+      }
+      line.dataset.on = "";
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [current]);
+
   // The menu button is gone on wide screens, so an open menu must not stay behind.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 768px)");
@@ -81,27 +106,25 @@ export default function Navbar() {
             SV
           </a>
 
-          <nav aria-label="Main" className="ml-auto hidden items-center gap-6 md:flex lg:gap-8">
+          <nav ref={nav} aria-label="Main" className="relative ml-auto hidden items-center gap-6 md:flex lg:gap-8">
             {links.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 aria-current={link.name === current ? "location" : undefined}
-                className="group relative py-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground"
+                className="py-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground"
               >
                 {link.name}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-1.5 h-0.5 origin-left scale-x-0 rounded-full bg-signal transition-transform duration-300 ease-out group-aria-[current]:scale-x-100"
-                />
               </a>
             ))}
             <a
               href="/resume"
-              className="inline-flex h-11 items-center rounded-full border border-foreground/25 px-5 lg:h-9 lg:px-4 text-sm font-medium transition-colors hover:border-foreground"
+              aria-current={onResume ? "page" : undefined}
+              className="inline-flex h-11 items-center rounded-full border border-foreground/25 px-5 text-sm font-medium transition-colors hover:border-foreground aria-[current]:border-signal lg:h-9 lg:px-4"
             >
               Resume
             </a>
+            <span ref={mark} aria-hidden="true" className="nav-mark" />
           </nav>
 
           <div className="flex items-center gap-1 md:ml-2">

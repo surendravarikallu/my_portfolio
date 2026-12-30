@@ -3,6 +3,8 @@ import type { Config } from "tailwindcss";
 const color = (name: string) => `hsl(var(--${name}) / <alpha-value>)`;
 
 export default {
+  // Phones keep a hover style after a tap, so only devices that can hover get them.
+  future: { hoverOnlyWhenSupported: true },
   content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
   theme: {
     extend: {

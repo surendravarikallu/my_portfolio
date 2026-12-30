@@ -795,7 +795,7 @@ export const dotsVertex = /* glsl */ `
     vAlpha = max(vAlpha, min(air, 1.0) * 0.6);
     vAlpha = mix(vAlpha, dustAlpha, t4 * (1.0 - min(air, 1.0)));
     vAlpha = mix(mix(mix(mix(mix(vAlpha, coreAlpha, t5), dustAlpha, t6), helixAlpha, t7), dustAlpha, t8), seaAlpha, t9);
-    vAlpha *= uIntro * smoothstep(0.4, 2.0, d);
+    vAlpha *= min(uIntro * 1.6, 1.0) * smoothstep(0.4, 2.0, d);
     vAlpha *= mix(1.0, exp(-d * d * 0.0011), t1 * (1.0 - t9));
     if (vAlpha < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }

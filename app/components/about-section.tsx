@@ -6,7 +6,7 @@ export default function AboutSection() {
   return (
     <section id="about" data-world="about" aria-labelledby="about-title" className="section">
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-        <div className="relative aspect-square max-w-md lg:sticky lg:top-24 lg:aspect-[4/5] reveal-photo overflow-hidden rounded-xl bg-card">
+        <div className="relative aspect-square max-w-md lg:sticky lg:top-24 lg:aspect-[4/5] reveal-photo photo-depth overflow-hidden rounded-xl bg-card">
           <Image
             src="/surendra-varikallu.webp"
             alt="Surendra Varikallu in a navy suit, outdoors on campus"
@@ -26,7 +26,7 @@ export default function AboutSection() {
               placements, and over 1,000 students have registered on the exam platform alone.
             </ReadingText>
             <ReadingText>
-              I built it on my own, with guidance from the college&apos;s Training and Placement Officer and its system
+              I built it on my own, with guidance from the college&rsquo;s Training and Placement Officer and its system
               administrators.
             </ReadingText>
           </div>

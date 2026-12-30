@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { isLowPower } from "@/lib/device";
 
 type Field = (x: number, y: number, t: number) => number;
@@ -19,7 +20,7 @@ const fields: Record<string, Field> = {
   "Bug Bounty": (x, y, t) => {
     const sweep = ((t * 0.35) % 1) * 2.6 - 1.3;
     const spot = near(Math.hypot(x - 0.3, y + 0.08), 0.13);
-    return Math.max(near(x - sweep, 0.07), spot * (sweep > 0.3 ? 1 : 0.25), x < sweep ? 0.14 : 0);
+    return Math.max(near(x - sweep, 0.07), spot * (sweep > 0.3 ? 1 : 0.5), x < sweep ? 0.14 : 0);
   },
   // Blocks join a chain.
   "Algo Assistant": (x, y, t) => {
@@ -38,13 +39,14 @@ const fields: Record<string, Field> = {
 
 export function DotMotif({ name }: { name: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current;
     const pen = canvas?.getContext("2d");
     const field = fields[name];
     if (!canvas || !pen || !field) return;
-    const calm = isLowPower() || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = isLowPower() || reduced;
     let frame = 0;
     let last = 0;
     const paint = (time: number) => {
@@ -85,7 +87,7 @@ export function DotMotif({ name }: { name: string }) {
       cancelAnimationFrame(frame);
       watch.disconnect();
     };
-  }, [name]);
+  }, [name, reduced]);
 
   return <canvas ref={ref} aria-hidden="true" className="h-full w-full" />;
 }

@@ -14,14 +14,24 @@
     --border: 50 5% 18%;
     --input: 50 5% 24%;
     --ring: 14 100% 62%;
+    --label: 18 100% 78%;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   }
 
   * {
     @apply border-border;
   }
 
+  html {
+    scrollbar-color: hsl(var(--input)) hsl(var(--background));
+    /* Lets a height animate to and from its content's own size. */
+    interpolate-size: allow-keywords;
+  }
+
   body {
     @apply bg-background text-foreground;
+    caret-color: hsl(var(--signal));
   }
 
   section[id] {
@@ -36,7 +46,7 @@
 
 @layer components {
   .section {
-    @apply mx-auto max-w-[1400px] px-5 pb-12 pt-[5.5rem] sm:px-8 sm:py-20 lg:px-12 lg:py-20;
+    @apply mx-auto max-w-[1400px] px-5 pb-12 pt-[5.5rem] sm:px-8 sm:pb-20 sm:pt-24 lg:px-12 lg:pt-28;
   }
 
   .section-title {
@@ -97,7 +107,7 @@
   /* The name is there from the start; the rest fades in after it, on the first visit only. See the script in layout.tsx. */
   [data-hero-text] > *,
   [data-enter] > * {
-    animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: enter 0.8s var(--ease-out) both;
   }
   [data-hero-text] > h1,
   [data-seen] [data-hero-text] > * {
@@ -120,15 +130,37 @@
   }
 
   .menu a {
-    animation: enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--i) * 45ms + 60ms);
+    animation: enter 0.24s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 25ms);
   }
 
-  .text-link > svg {
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  /* An icon moves the way it points. */
+  :is(.text-link, .button-primary) > svg {
+    transition: translate 0.25s var(--ease-out);
   }
-  .text-link:hover > svg {
-    transform: translateX(0.25rem);
+  @media (hover: hover) and (pointer: fine) {
+    :is(.text-link, .button-primary):hover > :is(.lucide-arrow-down, .lucide-download) {
+      translate: 0 0.15rem;
+    }
+    :is(.text-link, .button-primary):hover > .lucide-arrow-up-right {
+      translate: 0.125rem -0.125rem;
+    }
+  }
+
+  /* The form's answer. */
+  .reply {
+    animation: enter 0.3s var(--ease-out);
+  }
+
+  .more::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition: height 0.35s var(--ease-out), opacity 0.2s ease-out, content-visibility 0.35s allow-discrete;
+  }
+  .more[open]::details-content {
+    height: auto;
+    opacity: 1;
   }
 
   /* Section titles: each line rises from behind its own edge. See Headline in components/motion.tsx. */
@@ -140,7 +172,7 @@
   }
   [data-lines="in"] [data-word] > span {
     transform: none;
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--line, 0) * 0.11s);
+    transition: transform 0.9s var(--ease-out) calc(var(--line, 0) * 0.11s);
   }
 
   /* A request runs from stop to stop, lighting the way. See request-path.tsx. */
@@ -156,10 +188,10 @@
   }
   [data-path="run"] [data-trail] {
     transform: none;
-    transition: transform var(--leg) cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * var(--leg) + 0.15s);
+    transition: transform var(--leg) var(--ease-in-out) calc(var(--i) * var(--leg) + 0.15s);
   }
   [data-path="run"] [data-stop] {
-    animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * var(--leg) + 0.1s) forwards;
+    animation: arrive 0.5s var(--ease-out) calc(var(--i) * var(--leg) + 0.1s) forwards;
   }
   @media (min-width: 1024px) {
     [data-path="waiting"] [data-trail] {
@@ -168,12 +200,11 @@
   }
 
   @supports (animation-timeline: view()) {
-    /* Rows swing up out of the floor as they arrive. */
+    /* Rows settle into place as they arrive. */
     .rise {
       animation: rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-      transform-origin: 50% 100%;
+      animation-range: entry 0% entry 70%;
     }
 
     .reading {
@@ -182,7 +213,7 @@
     .reading > span {
       animation: ink linear both;
       animation-timeline: --reading;
-      animation-range: cover calc(14% + var(--at) * 34%) cover calc(20% + var(--at) * 34%);
+      animation-range: cover calc(10% + var(--at) * 18%) cover calc(16% + var(--at) * 18%);
     }
 
     .scroll-progress {
@@ -194,6 +225,29 @@
       animation: settle linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
+    }
+
+    /* Parallax. Near things leave faster than far ones: the words of the opening before the portrait, the name last. */
+    .hero [data-hero-text] {
+      animation: drift-off linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+    /* Only where the name is the last line, so it cannot slide over the words below it. */
+    @media (min-width: 1024px) {
+      .hero [data-hero-text] > h1.hero-name {
+        animation: hang-back linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+    }
+    /* The photo is a little larger than its frame and slides behind it. */
+    .photo-depth {
+      view-timeline: --photo;
+    }
+    .photo-depth > img {
+      animation: slide-behind linear both;
+      animation-timeline: --photo;
     }
 
     .draw-line {
@@ -220,13 +274,34 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: perspective(900px) translateY(4.5rem) rotateX(-32deg);
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes drift-off {
+  to {
+    translate: 0 -7svh;
+  }
+}
+
+@keyframes hang-back {
+  to {
+    translate: 0 14svh;
+  }
+}
+
+@keyframes slide-behind {
+  from {
+    transform: translateY(-4%) scale(1.1);
+  }
+  to {
+    transform: translateY(4%) scale(1.1);
   }
 }
 
 @keyframes ink {
   from {
-    opacity: 0.2;
+    opacity: 0.6;
   }
 }
 
@@ -269,7 +344,7 @@
 .menu {
   opacity: 0;
   clip-path: inset(0 0 100% 0);
-  transition: opacity 0.2s ease-out, clip-path 0.35s cubic-bezier(0.16, 1, 0.3, 1), display 0.35s allow-discrete,
+  transition: opacity 0.2s ease-out, clip-path 0.35s var(--ease-out), display 0.35s allow-discrete,
     overlay 0.35s allow-discrete;
 }
 .menu[open] {
@@ -336,6 +411,16 @@ html:has(.menu[open]) {
   background: hsl(var(--background));
 }
 [data-hall] .project-flat {
+  display: none;
+}
+/* The opening of a case study: kept away until it is certain that no hall is coming, so it never flashes. */
+.case-flat {
+  display: none;
+}
+[data-flat] .case-flat {
+  display: block;
+}
+[data-flat] .journey-scene {
   display: none;
 }
 @media (min-width: 640px) {
@@ -406,7 +491,7 @@ html:has(.menu[open]) {
     }
     /* The words stay where they are and fade, so nothing slides over the scene. */
     .project .project-text {
-      transition: opacity 0.45s ease-out, translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.45s ease-out, translate 0.7s var(--ease-out);
     }
     .project[data-on="false"] {
       pointer-events: none;
@@ -425,6 +510,15 @@ html:has(.menu[open]) {
     top: 0;
     height: 100svh;
   }
+}
+
+/* Phones with a notch, mostly when held sideways. */
+body {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.site-header,
+.menu {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 
 /* Lenis smooth scrolling */
@@ -548,11 +642,12 @@ html.lenis body {
   gap: 0 1.5rem;
   padding: 0.45rem 0 0.45rem 1rem;
   color: hsl(var(--muted-foreground));
-  transition: color 0.3s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.3s, transform 0.5s var(--ease-out);
 }
 .skill > dd {
   font-size: 0.875rem;
   line-height: 1.35;
+  text-wrap: pretty;
 }
 .skill::before {
   content: "";
@@ -562,7 +657,7 @@ html.lenis body {
   border-radius: 2px;
   background: hsl(var(--signal));
   transform: scaleY(0);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s var(--ease-out);
 }
 .skill > dt {
   color: hsl(var(--foreground));
@@ -747,7 +842,7 @@ html.lenis body {
       inset: 1.5rem 0 auto;
       opacity: 0;
       transform: translateY(2.5rem);
-      transition: opacity 0.2s ease-out, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease-out, transform 0.6s var(--ease-out);
     }
     .journey-steps > [data-state="past"] {
       transform: translateY(-2.5rem);
@@ -886,6 +981,83 @@ html.lenis body {
   opacity: 1;
 }
 
+/* The form's answer stays readable over the sea of dots. */
+.reply {
+  border-radius: 0.5rem;
+  background: hsl(var(--background) / 0.9);
+  padding: 0.5rem 0.75rem;
+  margin-left: -0.75rem;
+}
+
+/* The line under the section being read. It is 100px wide and scaled to the link. */
+.nav-mark {
+  position: absolute;
+  bottom: 0.1rem;
+  left: 0;
+  width: 100px;
+  height: 2px;
+  margin: 0 !important;
+  background: hsl(var(--signal));
+  transform-origin: left;
+  opacity: 0;
+  transition: transform 0.35s var(--ease-out), opacity 0.2s;
+}
+.nav-mark[data-on] {
+  opacity: 1;
+}
+
+/* Where the reader is among the main projects, and a quick way to the others. Only on screens with room below the words. */
+.projects-index {
+  display: none;
+}
+@media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not([data-flat]) .projects-index {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    bottom: 1.75rem;
+    left: max(3rem, calc(50% - 700px + 3rem));
+    transition: opacity 0.3s ease-out, visibility 0.3s;
+  }
+  .projects-index[data-shown="false"] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.projects-index nav {
+  display: flex;
+  gap: 2rem;
+}
+.projects-index a {
+  position: relative;
+  padding-block: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  transition: color 0.2s;
+}
+.projects-index a::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: hsl(var(--zone));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out);
+}
+.projects-index a[aria-current] {
+  color: hsl(var(--foreground));
+}
+.projects-index a[aria-current]::before {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .projects-index a:hover {
+    color: hsl(var(--foreground));
+  }
+}
+
 /* Links to one project lead here, so coming back from a case study continues at the same project. */
 .projects {
   position: relative;
@@ -924,5 +1096,5 @@ html.lenis body {
 }
 .hall-label mark {
   background: none;
-  color: #ffb08f;
+  color: hsl(var(--label));
 }

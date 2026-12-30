@@ -2,7 +2,8 @@ export interface Credential {
   title: string;
   issuer: string;
   year: string;
-  href: string;
+  /** Left out when the post is no longer public. */
+  href?: string;
   source: "Credly" | "LinkedIn";
 }
 
@@ -56,7 +57,6 @@ export const otherCredentials: Credential[] = [
     "title": "AI & Data Science Workshops",
     "issuer": "IIT Bombay TechFest 26",
     "year": "2026",
-    "href": "https://www.linkedin.com/posts/surendra-varikallu-081914321_iitbombay-techfest2026-ai-ugcPost-7427414842187309056-R47v",
     "source": "LinkedIn"
   },
   {
