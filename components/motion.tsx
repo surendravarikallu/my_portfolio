@@ -3,6 +3,7 @@
 import { createContext, type CSSProperties, type RefObject, useContext, useEffect, useRef } from "react";
 import { countText } from "@/lib/count";
 import { isLowPower } from "@/lib/device";
+import { prefersLessMotion } from "@/lib/motion-choice";
 
 /**
  * Prepares an element that is still below the screen, then plays it once when it arrives.
@@ -15,7 +16,7 @@ export function useArrival(ref: RefObject<HTMLElement | null>, arm: () => void, 
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || isLowPower() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!element || isLowPower() || prefersLessMotion()) return;
     if (element.getBoundingClientRect().top < window.innerHeight) return;
     steps.current.arm();
     const observer = new IntersectionObserver(
@@ -101,7 +102,7 @@ export function CountUp({ value }: { value: string }) {
   useEffect(() => {
     const appeared = shown && before.current === false;
     before.current = shown;
-    if (appeared && !isLowPower() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) count();
+    if (appeared && !isLowPower() && !prefersLessMotion()) count();
   });
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 

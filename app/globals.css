@@ -14,6 +14,9 @@
     --border: 50 5% 18%;
     --input: 50 5% 24%;
     --ring: 14 100% 62%;
+    --label: 18 100% 78%;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   }
 
   * {
@@ -97,7 +100,7 @@
   /* The name is there from the start; the rest fades in after it, on the first visit only. See the script in layout.tsx. */
   [data-hero-text] > *,
   [data-enter] > * {
-    animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: enter 0.8s var(--ease-out) both;
   }
   [data-hero-text] > h1,
   [data-seen] [data-hero-text] > * {
@@ -120,15 +123,17 @@
   }
 
   .menu a {
-    animation: enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--i) * 45ms + 60ms);
+    animation: enter 0.24s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 25ms);
   }
 
   .text-link > svg {
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.3s var(--ease-out);
   }
-  .text-link:hover > svg {
-    transform: translateX(0.25rem);
+  @media (hover: hover) and (pointer: fine) {
+    .text-link:hover > svg {
+      transform: translateX(0.25rem);
+    }
   }
 
   /* Section titles: each line rises from behind its own edge. See Headline in components/motion.tsx. */
@@ -140,7 +145,7 @@
   }
   [data-lines="in"] [data-word] > span {
     transform: none;
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--line, 0) * 0.11s);
+    transition: transform 0.9s var(--ease-out) calc(var(--line, 0) * 0.11s);
   }
 
   /* A request runs from stop to stop, lighting the way. See request-path.tsx. */
@@ -156,10 +161,10 @@
   }
   [data-path="run"] [data-trail] {
     transform: none;
-    transition: transform var(--leg) cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * var(--leg) + 0.15s);
+    transition: transform var(--leg) var(--ease-in-out) calc(var(--i) * var(--leg) + 0.15s);
   }
   [data-path="run"] [data-stop] {
-    animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * var(--leg) + 0.1s) forwards;
+    animation: arrive 0.5s var(--ease-out) calc(var(--i) * var(--leg) + 0.1s) forwards;
   }
   @media (min-width: 1024px) {
     [data-path="waiting"] [data-trail] {
@@ -182,7 +187,7 @@
     .reading > span {
       animation: ink linear both;
       animation-timeline: --reading;
-      animation-range: cover calc(14% + var(--at) * 34%) cover calc(20% + var(--at) * 34%);
+      animation-range: cover calc(10% + var(--at) * 18%) cover calc(16% + var(--at) * 18%);
     }
 
     .scroll-progress {
@@ -226,7 +231,7 @@
 
 @keyframes ink {
   from {
-    opacity: 0.2;
+    opacity: 0.6;
   }
 }
 
@@ -269,7 +274,7 @@
 .menu {
   opacity: 0;
   clip-path: inset(0 0 100% 0);
-  transition: opacity 0.2s ease-out, clip-path 0.35s cubic-bezier(0.16, 1, 0.3, 1), display 0.35s allow-discrete,
+  transition: opacity 0.2s ease-out, clip-path 0.35s var(--ease-out), display 0.35s allow-discrete,
     overlay 0.35s allow-discrete;
 }
 .menu[open] {
@@ -336,6 +341,16 @@ html:has(.menu[open]) {
   background: hsl(var(--background));
 }
 [data-hall] .project-flat {
+  display: none;
+}
+/* The opening of a case study: kept away until it is certain that no hall is coming, so it never flashes. */
+.case-flat {
+  display: none;
+}
+[data-flat] .case-flat {
+  display: block;
+}
+[data-flat] .journey-scene {
   display: none;
 }
 @media (min-width: 640px) {
@@ -406,7 +421,7 @@ html:has(.menu[open]) {
     }
     /* The words stay where they are and fade, so nothing slides over the scene. */
     .project .project-text {
-      transition: opacity 0.45s ease-out, translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.45s ease-out, translate 0.7s var(--ease-out);
     }
     .project[data-on="false"] {
       pointer-events: none;
@@ -425,6 +440,15 @@ html:has(.menu[open]) {
     top: 0;
     height: 100svh;
   }
+}
+
+/* Phones with a notch, mostly when held sideways. */
+body {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.site-header,
+.menu {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 
 /* Lenis smooth scrolling */
@@ -548,11 +572,12 @@ html.lenis body {
   gap: 0 1.5rem;
   padding: 0.45rem 0 0.45rem 1rem;
   color: hsl(var(--muted-foreground));
-  transition: color 0.3s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.3s, transform 0.5s var(--ease-out);
 }
 .skill > dd {
   font-size: 0.875rem;
   line-height: 1.35;
+  text-wrap: pretty;
 }
 .skill::before {
   content: "";
@@ -562,7 +587,7 @@ html.lenis body {
   border-radius: 2px;
   background: hsl(var(--signal));
   transform: scaleY(0);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s var(--ease-out);
 }
 .skill > dt {
   color: hsl(var(--foreground));
@@ -747,7 +772,7 @@ html.lenis body {
       inset: 1.5rem 0 auto;
       opacity: 0;
       transform: translateY(2.5rem);
-      transition: opacity 0.2s ease-out, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease-out, transform 0.6s var(--ease-out);
     }
     .journey-steps > [data-state="past"] {
       transform: translateY(-2.5rem);
@@ -881,6 +906,14 @@ html.lenis body {
   opacity: 0;
   transition: color 0.15s, opacity 0.5s;
 }
+.motion-button {
+  display: grid;
+  visibility: hidden;
+}
+:is([data-hall], [data-paused]) .motion-button,
+.motion-button[data-used] {
+  visibility: visible;
+}
 [data-hall] .sound-button {
   visibility: visible;
   opacity: 1;
@@ -924,5 +957,5 @@ html.lenis body {
 }
 .hall-label mark {
   background: none;
-  color: #ffb08f;
+  color: hsl(var(--label));
 }

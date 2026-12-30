@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { isLowPower } from "@/lib/device";
 
 type Field = (x: number, y: number, t: number) => number;
@@ -38,13 +39,14 @@ const fields: Record<string, Field> = {
 
 export function DotMotif({ name }: { name: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current;
     const pen = canvas?.getContext("2d");
     const field = fields[name];
     if (!canvas || !pen || !field) return;
-    const calm = isLowPower() || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = isLowPower() || reduced;
     let frame = 0;
     let last = 0;
     const paint = (time: number) => {
@@ -85,7 +87,7 @@ export function DotMotif({ name }: { name: string }) {
       cancelAnimationFrame(frame);
       watch.disconnect();
     };
-  }, [name]);
+  }, [name, reduced]);
 
   return <canvas ref={ref} aria-hidden="true" className="h-full w-full" />;
 }

@@ -15,6 +15,8 @@ export default function ContactSection() {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    // People never see this field, so only a program fills it in.
+    if (data.get("website")) return setStatus("error");
     setStatus("sending");
     try {
       const emailjs = (await import("@emailjs/browser")).default;
@@ -22,7 +24,7 @@ export default function ContactSection() {
         "service_41or11c",
         "template_2psgheo",
         { from_name: data.get("name"), email: data.get("email"), message: data.get("message") },
-        "f29AK1znO_Oxxaruo"
+        { publicKey: "f29AK1znO_Oxxaruo", blockHeadless: true, limitRate: { id: "contact", throttle: 10000 } }
       );
       form.reset();
       setStatus("sent");
@@ -62,17 +64,23 @@ export default function ContactSection() {
         <form onSubmit={onSubmit} className="space-y-6">
           <label className="block text-sm font-medium">
             Name
-            <input name="name" type="text" required autoComplete="name" className={`${field} h-12`} />
+            <input name="name" type="text" required maxLength={100} autoComplete="name" className={`${field} h-12`} />
           </label>
           <label className="block text-sm font-medium">
             Email
-            <input name="email" type="email" required autoComplete="email" className={`${field} h-12`} />
+            <input name="email" type="email" required maxLength={254} autoComplete="email" className={`${field} h-12`} />
           </label>
           <label className="block text-sm font-medium">
             Message
-            <textarea name="message" required rows={6} className={`${field} resize-y py-3 leading-relaxed`} />
+            <textarea name="message" required maxLength={5000} rows={6} className={`${field} resize-y py-3 leading-relaxed`} />
           </label>
-          <button type="submit" disabled={status === "sending"} className="button-primary disabled:opacity-60">
+          <div aria-hidden="true" className="sr-only">
+            <label>
+              Leave this empty
+              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
+          <button type="submit" disabled={status === "sending"} className="button-primary min-w-[10rem] justify-center disabled:opacity-60">
             {status === "sending" ? "Sending" : "Send message"}
           </button>
           <p role="status" className="min-h-6 text-sm">

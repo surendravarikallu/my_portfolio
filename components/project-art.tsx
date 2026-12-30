@@ -2,6 +2,7 @@
 
 import { type RefObject, useEffect, useRef } from "react";
 import type { CaseStudy } from "@/content/projects";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { isLowPower } from "@/lib/device";
 import { drawings } from "./project-art-draw";
 
@@ -17,6 +18,7 @@ interface Props {
 /** Draws a project's artwork, only while it is on screen and not covered by the next project. */
 export function ProjectArt({ slug, wide: wideCard = false, step, active }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduced = useReducedMotion();
   const redraw = useRef(() => {});
 
   useEffect(() => redraw.current(), [active]);
@@ -26,7 +28,7 @@ export function ProjectArt({ slug, wide: wideCard = false, step, active }: Props
     const pen = canvas?.getContext("2d");
     if (!canvas || !pen) return;
     const { draw, still } = drawings[slug];
-    const calm = isLowPower() || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = isLowPower() || reduced;
     const font = getComputedStyle(canvas).fontFamily;
     let width = 0;
     let height = 0;
@@ -110,7 +112,7 @@ export function ProjectArt({ slug, wide: wideCard = false, step, active }: Props
       card?.removeEventListener("pointermove", move);
       card?.removeEventListener("pointerleave", leave);
     };
-  }, [slug, wideCard, step]);
+  }, [slug, wideCard, step, reduced]);
 
   return <canvas ref={ref} role="img" aria-label={drawings[slug].description} className="absolute inset-0 h-full w-full" />;
 }

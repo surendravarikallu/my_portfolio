@@ -77,4 +77,5 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. They show only where the 3D hall cannot run.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.
+- The pause button in the header shows the same still version and remembers the choice (`lib/motion-choice.ts`).
 - Without WebGL, a still portrait is drawn on a plain canvas.

@@ -8,6 +8,7 @@ import { RequestPath } from "@/app/components/request-path";
 import Footer from "@/app/components/footer";
 import Navbar from "@/app/components/navbar";
 import { ClipPlayer } from "@/components/clip-player";
+import { ProjectArt } from "@/components/project-art";
 import { CountUp } from "@/components/motion";
 import { ProjectJourney } from "@/components/project-journey";
 import { clips } from "@/content/clips";
@@ -59,7 +60,12 @@ export default async function CaseStudyPage({ params }: Props) {
       <main id="main-content" data-zone={project.slug} data-case={`/work/${project.slug}`} className="case">
         <header data-shot="open" className="case-open">
           <div data-pin className="project-pin">
-            <div data-scene-box className="project-scene" />
+            <div data-scene-box className="project-scene">
+              {/* Only where the hall is not coming. The steps below then leave out the same picture. */}
+              <div className="project-flat case-flat">
+                <ProjectArt slug={project.slug} />
+              </div>
+            </div>
             <div data-enter className="project-text">
               <BackLink href={`/#${project.slug}`}>Back to all work</BackLink>
               <p className="mt-6 text-lg font-medium text-signal lg:mt-10">{project.title}</p>
@@ -226,7 +232,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 </tbody>
               </table>
             </div>
-            <p className="mt-5 max-w-[52rem] text-pretty text-sm leading-relaxed text-muted-foreground">{project.results.note}</p>
+            <p className="mt-5 max-w-[34rem] text-pretty text-sm leading-relaxed text-muted-foreground">{project.results.note}</p>
           </section>
         )}
 

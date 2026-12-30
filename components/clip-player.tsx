@@ -3,6 +3,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Pause, Play } from "lucide-react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { type Clip, clipSize } from "@/content/clips";
 
 interface ClipVideoProps {
@@ -17,12 +18,14 @@ export function ClipVideo({ clip, sizes, className }: ClipVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const stopped = useRef(false);
   const [playing, setPlaying] = useState(false);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
     // With reduced motion the clip waits for the play button.
-    stopped.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stopped.current = reduced;
+    if (reduced) video.pause();
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) video.pause();
@@ -32,7 +35,7 @@ export function ClipVideo({ clip, sizes, className }: ClipVideoProps) {
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, []);
+  }, [reduced]);
 
   const toggle = () => {
     const video = ref.current;

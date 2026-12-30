@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { prefersLessMotion } from "@/lib/motion-choice";
 import { checkGraphics, isLowPower } from "@/lib/device";
 import type { World } from "./create-world";
 import { shotsFor } from "./places";
@@ -10,10 +11,9 @@ import { StillPortrait } from "./StillPortrait";
 import { PORTRAIT } from "@/lib/portrait";
 
 const loadWorld = () => import("./create-world");
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The 3D code starts loading with the page instead of after it, so the opening starts sooner.
-if (typeof window !== "undefined" && shotsFor(window.location.pathname) && !reducedMotion() && !isLowPower()) loadWorld().catch(() => {});
+if (typeof window !== "undefined" && shotsFor(window.location.pathname) && !prefersLessMotion() && !isLowPower()) loadWorld().catch(() => {});
 
 /**
  * The 3D hall behind the home page and the case studies. It stays when the page changes, so the camera can fly
@@ -33,6 +33,7 @@ export function WorldCanvas() {
   const reduced = useReducedMotion();
   const [portrait, setPortrait] = useState<Uint16Array | null>(null);
   const [flat, setFlat] = useState(false);
+  const failed = useRef(false);
 
   useEffect(() => {
     if (!wanted || portrait) return;
@@ -54,12 +55,16 @@ export function WorldCanvas() {
 
   useEffect(() => {
     if (!portrait) return;
-    const graphics = checkGraphics();
-    if (reduced || isLowPower() || graphics === "none") {
+    const graphics = reduced || failed.current || isLowPower() ? "none" : checkGraphics();
+    if (graphics === "none") {
       setFlat(true);
       return;
     }
-    setFlat(false);
+    // The canvas has to be back on the page first. This runs again once it is.
+    if (flat) {
+      setFlat(false);
+      return;
+    }
     let stopped = false;
     const root = document.documentElement;
     const end = () => {
@@ -78,6 +83,7 @@ export function WorldCanvas() {
           portrait,
           startLevel: graphics === "software" ? 2 : 0,
           onLost: () => {
+            failed.current = true;
             end();
             setFlat(true);
           },
@@ -85,6 +91,7 @@ export function WorldCanvas() {
         world.current.show(current.current);
       })
       .catch(() => {
+        failed.current = true;
         end();
         setFlat(true);
       });
@@ -92,7 +99,7 @@ export function WorldCanvas() {
       stopped = true;
       end();
     };
-  }, [portrait, reduced]);
+  }, [portrait, reduced, flat]);
 
   // The new page is in place by now, so the camera can read its layout.
   useEffect(() => world.current?.show(shots), [shots]);
@@ -102,8 +109,8 @@ export function WorldCanvas() {
     if (flat) {
       delete dataset.hall;
       dataset.flat = "";
-    } else if (portrait) delete dataset.flat;
-  }, [flat, portrait]);
+    } else if (portrait && !reduced) delete dataset.flat;
+  }, [flat, portrait, reduced]);
 
   if (flat) {
     if (!portrait || path !== "/") return null;

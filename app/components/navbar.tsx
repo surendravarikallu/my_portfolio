@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FileText, LayoutGrid, Mail, Menu, X } from "lucide-react";
+import { MotionButton } from "@/components/motion-button";
 import { SoundButton } from "@/components/sound-button";
 import { contact } from "@/content/profile";
 
@@ -106,6 +107,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-1 md:ml-2">
           <SoundButton />
+          <MotionButton />
           <button
             type="button"
             onClick={() => menu.current?.showModal()}

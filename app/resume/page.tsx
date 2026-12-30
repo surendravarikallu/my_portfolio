@@ -9,10 +9,15 @@ import { mainCredentials } from "@/content/credentials";
 import { awards, contact, education, experience, skills } from "@/content/profile";
 import { caseStudies } from "@/content/projects";
 
+const title = "Resume | Surendra Varikallu";
+const description = "View or download the resume of Surendra Varikallu, full-stack and backend software engineer.";
+
 export const metadata: Metadata = {
-  title: "Resume | Surendra Varikallu",
-  description: "View or download the resume of Surendra Varikallu, full-stack and backend software engineer.",
+  title,
+  description,
   alternates: { canonical: "/resume" },
+  openGraph: { title, description, url: "/resume", type: "profile", images: ["/preview.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/preview.png"] },
 };
 
 function Part({ title, children }: { title: string; children: ReactNode }) {

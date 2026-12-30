@@ -53,7 +53,7 @@ describe("links", () => {
     const links = [
       ...caseStudies.map((project) => project.url),
       ...otherProjects.flatMap((project) => [project.demo, project.code].filter(Boolean)),
-      ...[...mainCredentials, ...otherCredentials, ...awards].map((item) => item.href),
+      ...[...mainCredentials, ...otherCredentials, ...awards].flatMap((item) => item.href ?? []),
       contact.github,
       contact.linkedin,
       contact.leetcode,
