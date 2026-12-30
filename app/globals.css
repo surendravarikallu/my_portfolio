@@ -472,7 +472,7 @@ html:has(.menu[open]) {
   }
 }
 /* The height is set before the hall loads, so the page never moves under the reader. data-flat means no hall is coming. */
-@media (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media ((min-height: 600px) or ((min-width: 1024px) and (min-height: 480px))) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   html:not([data-flat]) {
     .projects {
       height: 460svh;
@@ -779,7 +779,7 @@ html.lenis body {
 }
 
 /* What pins, where there is room for it. The heights are set before the hall loads, so the page never moves. */
-@media (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media ((min-height: 600px) or ((min-width: 1024px) and (min-height: 480px))) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   html:not([data-flat]) {
     .case-open {
       height: 135svh;
@@ -871,7 +871,7 @@ html.lenis body {
     }
   }
 }
-@media (min-height: 600px) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media (min-height: 480px) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   html:not([data-flat]) {
     .rail-card {
       width: min(34vw, 30rem);
@@ -1010,7 +1010,7 @@ html.lenis body {
 .projects-index {
   display: none;
 }
-@media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media (min-width: 1024px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   html:not([data-flat]) .projects-index {
     display: block;
     position: absolute;
@@ -1097,4 +1097,99 @@ html.lenis body {
 .hall-label mark {
   background: none;
   color: hsl(var(--label));
+}
+
+/* Laptops. Their browser windows are wide but short, often 500 to 750px high once Windows has scaled the screen up,
+   so everything on a pinned screen is sized by the height as well. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .project-pin {
+    padding-block: 4.75rem 3.75rem;
+  }
+  .project-text h3 {
+    font-size: min(6.6vw, 13svh);
+  }
+  .project-text h3 ~ p {
+    margin-top: 2.6svh;
+  }
+  .project-text h3 ~ p > span:first-child {
+    font-size: min(4.5rem, 10svh);
+  }
+  .project-text h3 ~ a {
+    margin-top: 3svh;
+  }
+  .projects-index {
+    bottom: 0.5rem !important;
+  }
+  .rail-head .section-title,
+  .skills-text .section-title {
+    font-size: clamp(2.25rem, 8svh, 4rem);
+  }
+  .journey-steps h2 {
+    font-size: min(4.8vw, 10svh);
+  }
+  .journey-steps h2 + p {
+    margin-top: 2.5svh;
+  }
+  html:not([data-flat]) {
+    .rail-pin {
+      gap: 2svh;
+      padding-block: 4.75rem 1rem;
+    }
+    .rail-head > p {
+      max-width: 60rem;
+      margin-top: 0.5rem;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .rail-art {
+      height: clamp(3.5rem, 100svh - 27.5rem, 10rem);
+    }
+    .rail-card {
+      min-height: 0;
+    }
+    .rail-card > div:last-child {
+      padding: clamp(0.875rem, 2.6svh, 1.75rem) 1.5rem;
+    }
+    .rail-card h4 {
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+    .rail-card h4 ~ p {
+      margin-top: 0.4rem;
+      line-height: 1.45;
+    }
+    .rail-card h4 ~ p:last-child {
+      margin-top: auto;
+      padding-top: 0;
+    }
+    .skills-pin {
+      padding-block: 4.75rem 1rem;
+    }
+    .skills-text > dl {
+      margin-top: 2svh;
+    }
+    .skill {
+      grid-template-columns: 7.5rem 1fr;
+      column-gap: 1rem;
+      padding-block: clamp(0.2rem, 1svh, 0.7rem);
+    }
+    .skill > dt {
+      font-size: 1.0625rem;
+    }
+    .skill > dd {
+      font-size: 0.875rem;
+    }
+  }
+}
+/* The opening of a case study has more words than fit here, so it scrolls like a normal page. */
+@media (min-width: 1024px) and (max-height: 719px) {
+  html:not([data-flat]) {
+    .case-open {
+      height: auto;
+    }
+    .case-open .project-pin {
+      position: relative;
+      height: auto;
+    }
+  }
 }
