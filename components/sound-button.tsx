@@ -10,9 +10,12 @@ import { setSound, soundOn } from "@/lib/sound";
 /** Sound is always off until this is pressed. It is hidden where the 3D hall does not run. */
 export function SoundButton() {
   const [on, setOn] = useState(false);
-  // Pausing the motion also turns the sound off.
   const reduced = useReducedMotion();
-  useEffect(() => setOn(soundOn()), [reduced]);
+  // The hall stops when the system asks for less motion, and its sound stops with it.
+  useEffect(() => {
+    if (reduced && soundOn()) setSound(false);
+    setOn(soundOn());
+  }, [reduced]);
   const path = usePathname();
   if (!shotsFor(path)) return null;
   const Icon = on ? Volume2 : VolumeX;

@@ -44,7 +44,7 @@ export default function CredentialsSection() {
           <Row key={credential.title} credential={credential} />
         ))}
       </ul>
-      <details className="group/more mt-6">
+      <details className="more group/more mt-6">
         <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
           <Plus className="h-4 w-4 transition-transform duration-200 group-open/more:rotate-45" aria-hidden="true" />
           {otherCredentials.length} more courses and certificates

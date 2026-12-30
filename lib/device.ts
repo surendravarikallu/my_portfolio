@@ -4,6 +4,17 @@ export function isLowPower() {
   return Boolean(nav.connection?.saveData) || (nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency ?? 8) <= 2;
 }
 
+const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/** True when the visitor's system asks for less motion. */
+export const prefersLessMotion = () => lessMotion().matches;
+
+export function watchMotion(listener: () => void) {
+  const setting = lessMotion();
+  setting.addEventListener("change", listener);
+  return () => setting.removeEventListener("change", listener);
+}
+
 /** Checks WebGL support, and whether a real graphics chip is behind it. */
 export function checkGraphics(): "none" | "software" | "hardware" {
   try {

@@ -27,7 +27,7 @@ export interface CaseStudy {
 }
 
 export const role =
-  "I designed and built this on my own, with guidance from the college's Training and Placement Officer and its system administrators.";
+  "I designed and built this on my own, with guidance from the college’s Training and Placement Officer and its system administrators.";
 
 export const caseStudies: CaseStudy[] = [
   {
@@ -50,7 +50,7 @@ export const caseStudies: CaseStudy[] = [
     journey: [
       { title: "It asks out loud", body: "A spoken interview for a technical, HR, coding or system design round." },
       { title: "It listens", body: "The student answers by voice, with a live transcript on screen." },
-      { title: "It follows up", body: "The next question builds on that answer, as a real interviewer's would." },
+      { title: "It follows up", body: "The next question builds on that answer, as a real interviewer’s would." },
       { title: "It scores", body: "The student gets a scorecard with a rubric that explains the result." },
     ],
     problem:
@@ -135,7 +135,7 @@ export const caseStudies: CaseStudy[] = [
     decisions: [
       {
         title: "Three places to find an answer",
-        body: "A leaderboard request checks the worker's memory, then Redis, and only then the database. When a score changes, Redis tells every worker to drop its old copy, so nobody sees a stale ranking.",
+        body: "A leaderboard request checks the worker’s memory, then Redis, and only then the database. When a score changes, Redis tells every worker to drop its old copy, so nobody sees a stale ranking.",
       },
       {
         title: "One question, asked once",
@@ -189,7 +189,7 @@ export const caseStudies: CaseStudy[] = [
       "Student and alumni records with bulk import and export",
       "Training attendance, tests and results",
       "Excel, PDF and Word reports generated from live data",
-      "A section for the college's National Service Scheme unit, including a blood donor register",
+      "A section for the college’s National Service Scheme unit, including a blood donor register",
     ],
     path: [
       { name: "Browser", detail: "Separate views for students and placement staff" },

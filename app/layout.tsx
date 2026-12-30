@@ -91,13 +91,11 @@ export const metadata: Metadata = {
  * Holds the words back until the fonts have loaded, for half a second at most, so they rarely re-wrap.
  * On slower connections the fallback font shows first, because reading early matters more.
  * `data-seen` skips the entrance after the first visit, so a refresh shows the page at once.
- * `data-paused` is the visitor's own choice to stop the motion. See lib/motion-choice.ts.
  */
 const firstPaint = `(function(){
 var r=document.documentElement,b=getComputedStyle(document.body),d=r.dataset,t;
 try{if(sessionStorage.getItem("seen"))d.seen="";sessionStorage.setItem("seen","1")}catch(e){}
 function go(){if(d.wait===undefined)return;clearTimeout(t);delete d.wait;setTimeout(function(){d.seen=""},1600)}
-try{if(localStorage.getItem("motion")==="paused"){d.paused="";d.flat=""}}catch(e){}
 if(!document.fonts)return;
 d.wait="";t=setTimeout(go,500);
 function load(name,weight){return document.fonts.load(weight+" 1em "+b.getPropertyValue(name),"Sv")}

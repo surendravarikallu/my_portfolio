@@ -34,7 +34,7 @@ export const places: Record<Stop, Place> = {
   more: { target: [0, 0.4, -132], turn: 0, rise: 0.02, size: [9, 7], light: "#ff6a3d", glow: 0.8, dim: 0.2, walk: 24 },
   skills: { target: [0, 0.6, -170], turn: 0.1, rise: 0.1, size: [6.4, 6], light: "#ff6a3d", glow: 1.1, dim: 0, swing: 0.5 },
   experience: { target: [0, 0.6, -206], turn: 0, rise: 0.04, size: [9, 7], light: "#ffdcb8", glow: 0.7, dim: 0.3, walk: 26 },
-  credentials: { target: [0, 0.6, -246], turn: 0.1, rise: 0.04, size: [6, 8], light: "#ff8a5c", glow: 1.2, dim: 0.15, swing: 0.6 },
+  credentials: { target: [0, 0.6, -246], turn: 0.1, rise: 0.04, size: [6, 8], light: "#ff8a5c", glow: 1.2, dim: 0.35, swing: 0.6 },
   about: { target: [0, 0.4, -274], turn: -0.1, rise: 0.05, size: [9, 7], light: "#ffdcb8", glow: 0.9, dim: 0.6, walk: 8 },
   contact: { target: [0, 0.8, -304], turn: 0, rise: 0.03, size: [9, 7], light: "#ff6a3d", glow: 1.1, dim: 0.1 },
 };

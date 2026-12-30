@@ -2,8 +2,7 @@
 
 import { createContext, type CSSProperties, type RefObject, useContext, useEffect, useRef } from "react";
 import { countText } from "@/lib/count";
-import { isLowPower } from "@/lib/device";
-import { prefersLessMotion } from "@/lib/motion-choice";
+import { isLowPower, prefersLessMotion } from "@/lib/device";
 
 /**
  * Prepares an element that is still below the screen, then plays it once when it arrives.

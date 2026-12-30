@@ -20,7 +20,10 @@ export function ProjectRail() {
     const cards = [...list.children] as HTMLElement[];
     if (progress === null) {
       list.style.transform = "";
-      for (const card of cards) card.style.transform = "";
+      for (const card of cards) {
+        card.style.transform = "";
+        card.querySelector("canvas")!.style.transform = "";
+      }
       return;
     }
     // The first and last cards rest a moment before the page moves on.
@@ -36,6 +39,8 @@ export function ProjectRail() {
     for (const card of cards) {
       const off = Math.min(Math.max((card.offsetLeft + card.offsetWidth / 2 - middle) / screen, -1.2), 1.2);
       card.style.transform = `perspective(1100px) translateZ(${-Math.abs(off) * 260}px) rotateY(${-off * 42}deg)`;
+      // The drawing sits deeper than its card, so it moves less.
+      card.querySelector("canvas")!.style.transform = `translateX(${-off * 12}%) scale(1.2)`;
     }
   });
 
@@ -45,7 +50,7 @@ export function ProjectRail() {
         <div className="rail-head mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12">
           <h3 className="section-title">More projects</h3>
           <p className="mt-3 max-w-[38rem] text-pretty leading-relaxed text-muted-foreground lg:mt-4 lg:text-lg">
-            I designed and built the three above on my own, guided by my college&apos;s placement officer and system
+            I designed and built the three above on my own, guided by my college&rsquo;s placement officer and system
             administrators. These are smaller projects and hackathon entries.
           </p>
         </div>

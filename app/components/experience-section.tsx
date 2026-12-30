@@ -15,7 +15,7 @@ export default function ExperienceSection() {
       <h3 className="mt-16 font-display text-3xl font-semibold tracking-[-0.02em] lg:mt-20">Hackathons</h3>
       <ul className="mt-8 grid gap-5 lg:grid-cols-2">
         {awards.map((award) => (
-          <li key={award.title} className="rise flex items-start gap-6 rounded-3xl border border-foreground/15 bg-background/60 p-6 lg:p-9">
+          <li key={award.title} className="rise flex flex-col items-start gap-5 rounded-3xl sm:flex-row sm:gap-6 border border-foreground/15 bg-background/60 p-6 lg:p-9">
             <span className="font-display text-7xl font-black leading-[0.8] lg:text-8xl tracking-[-0.04em] text-signal">{award.place}</span>
             <div>
               <h4 className="font-medium">

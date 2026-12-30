@@ -68,7 +68,7 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - The home page is a 3D hall in `components/3d/world`. `lib/world-path.ts` turns the scroll position into a place along it,
   and each section marks its stop with `data-world`. `data-scene-box` marks the space a scene must fit.
 - A case study films its scene from a new angle for each `journey` step. The angles are in `components/3d/world/places.ts`.
-- The three main projects share one pinned screen (`components/project-stack.tsx`). One strong flick or wheel spin goes to the next project and stops there; the rules are in `lib/tour.ts`.
+- The three main projects share one pinned screen (`components/project-stack.tsx`). One strong flick or wheel spin goes to the next project, or back to the one before, and stops there; the rules are in `lib/tour.ts`.
 - The three projects open the same way: `uBorn` counts the seconds since each scene's dots began to gather, first as the object itself, and `uSolid` is how much of the solid object has appeared out of them.
 - In a case study the dots act out the step being read: `tales` in `shaders.ts`, with the camera for each step in `film` (`places.ts`), its notes in `cues` (`create-world.ts`) and its words in `labels.ts`. If a step's words change in `content/projects.ts`, change its scene too.
 - The opening shows only the dots, gathering into the portrait. The hall is prepared after they settle and fades in behind them (`veil` in `create-world.ts`), so the portrait is drawn in one place and never swapped. If `public/portrait.bin` changes, raise the number in `lib/portrait.ts`.
@@ -77,5 +77,4 @@ scripts/portrait.py  Turns the photo into the dot portrait
 - Each project has a live dot drawing (`components/project-art-draw.ts`). They are illustrations and use no real data. They show only where the 3D hall cannot run.
 - Phones get their own project cards, a full-screen menu, a bottom bar and a text version of the resume.
 - With reduced motion turned on, dots stay still and smooth scrolling is off.
-- The pause button in the header shows the same still version and remembers the choice (`lib/motion-choice.ts`).
 - Without WebGL, a still portrait is drawn on a plain canvas.

@@ -121,7 +121,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <h2 className="case-title">What it does</h2>
           <ul className="mt-6 max-w-[52rem] border-t border-border">
             {project.built.map((item) => (
-              <li key={item} className="rise border-b border-border py-4 text-pretty text-lg leading-relaxed">
+              <li key={item} className="border-b border-border py-4 text-pretty text-lg leading-relaxed">
                 {item}
               </li>
             ))}
@@ -134,7 +134,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <Image src={project.phone.src} alt={project.phone.alt} fill sizes="(max-width: 639px) 72vw, 1px" className="object-cover object-top" />
           </div>
         </div>
-        <div className="mt-14 hidden overflow-hidden rounded-xl border border-border sm:block">
+        <div className="reveal-photo mt-14 hidden overflow-hidden rounded-xl border border-border sm:block">
           <Image
             src={project.cover.src}
             alt={project.cover.alt}
@@ -186,7 +186,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <h2 className="case-title">Decisions that mattered</h2>
           <div className="mt-4">
             {project.decisions.map((decision) => (
-              <div key={decision.title} className="rise grid gap-x-16 gap-y-3 border-b border-border py-8 lg:grid-cols-[1fr_1.6fr]">
+              <div key={decision.title} className="grid gap-x-16 gap-y-3 border-b border-border py-8 lg:grid-cols-[1fr_1.6fr]">
                 <h3 className="text-balance font-display text-2xl font-semibold leading-tight tracking-tight">{decision.title}</h3>
                 <p className="case-body">{decision.body}</p>
               </div>
@@ -213,7 +213,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 </thead>
                 <tbody>
                   {project.results.rows.map((row) => (
-                    <tr key={row.metric} className="rise border-b border-border">
+                    <tr key={row.metric} className="border-b border-border">
                       <th scope="row" className="py-4 pr-2 font-normal sm:py-5 sm:pr-6">
                         {row.metric}
                       </th>

@@ -64,6 +64,9 @@ const defines = {
   PORTAL: `vec2(${places.kitaghire.target[0].toFixed(2)}, ${places.kitaghire.target[2].toFixed(2)})`,
 };
 
+/** Seconds in which the dots gather into the portrait. */
+const GATHER = 1.2;
+
 /** Colours are mixed in the shaders exactly as they appear on screen. */
 const plain = (hex: string) => new Color(hex).convertLinearToSRGB();
 const fog = plain(FOG);
@@ -398,7 +401,7 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
       const stack = element?.closest<HTMLElement>("[data-stack]");
       const pin = stack?.querySelector<HTMLElement>("[data-pin]");
       if (stack && pin && getComputedStyle(pin).position === "sticky") {
-        const items = [...pin.children];
+        const items = [...pin.querySelectorAll("[data-world]")];
         const part = (stack.offsetHeight - pin.offsetHeight) / items.length;
         const start = stack.getBoundingClientRect().top + window.scrollY + part * items.indexOf(element!);
         return { top: start + screen * 0.12, bottom: start + part * HOLD + screen * 0.95 };
@@ -425,6 +428,8 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
   let hall: "waiting" | "preparing" | "ready" = "waiting";
   let warm = 0;
   let scattering = false;
+  /** How much of the opening's time has passed, from 0 to 1. */
+  let gathering = 0;
   let share = qualities[startLevel].dots;
   let burst = 0;
   // The moments that make a sound, at the values where the shaders show them.
@@ -481,7 +486,12 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
     if (scattering) {
       intro.value = Math.max(intro.value - dt * 2.4, 0);
       scattering = intro.value > 0;
-    } else intro.value += (1 - intro.value) * (1 - Math.exp(-dt * 2));
+      gathering = 0;
+    } else {
+      // Fast at first and gentle at the end, but it does end: recruiters should not wait for a face.
+      gathering = Math.min(gathering + dt / GATHER, 1);
+      intro.value = 1 - (1 - gathering) ** 3;
+    }
     // When the device needs fewer dots they leave a few at a time, so nothing blinks.
     share += Math.min(Math.max(qualities[level].dots - share, -dt * 0.4), dt * 0.4);
     cloud.setDrawRange(0, Math.floor(total * share));
@@ -495,7 +505,7 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
       // The first few pictures of the hall take longest, so they are drawn while it is still covered.
       warm++;
       if (warm > 4) {
-        veil.value = Math.max(veil.value - dt / (window.scrollY > 40 ? 0.5 : 1.8), 0);
+        veil.value = Math.max(veil.value - dt / (window.scrollY > 40 ? 0.5 : 0.8), 0);
         wake += dt;
       }
       cover.visible = veil.value > 0;
@@ -586,8 +596,8 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
     accent.copy(lights[color]).lerp(lights[color + 1], form - color);
 
     // It stays between the pillars and leans with the cursor, or with the phone in the hand.
-    camera.position.x = Math.min(Math.max(camera.position.x, -6.8), 6.8) + lean.x * 0.5;
-    camera.position.y = Math.max(camera.position.y + lean.y * 0.25, FLOOR + 0.5);
+    camera.position.x = Math.min(Math.max(camera.position.x, -6.8), 6.8) + lean.x * 0.8;
+    camera.position.y = Math.max(camera.position.y + lean.y * 0.4, FLOOR + 0.5);
     // Moving fast widens the view and tips it a little.
     const rush = Math.min(Math.abs(speed) / 2.2, 1) * (form > 0.02 ? 1 : 0);
     camera.fov = fov + rush * 13;

@@ -4,6 +4,7 @@ import { type ReactNode, useEffect } from "react";
 import type Lenis from "lenis";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { isLowPower } from "@/lib/device";
+import { glide } from "@/lib/tour";
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion();
@@ -37,9 +38,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       const { default: LenisScroll } = await import("lenis");
       if (disposed) return;
       const instance = new LenisScroll({
-        duration: 0.9,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        anchors: true,
+        // Each frame covers a share of what is left, so turns of the wheel add up instead of starting over.
+        lerp: 0.11,
+        // Links in the page speed up and slow down gently.
+        anchors: { duration: 1.3, easing: glide },
       });
       lenis = instance;
       (window as any).lenis = instance;

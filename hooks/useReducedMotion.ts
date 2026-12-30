@@ -1,9 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { prefersLessMotion, watchMotion } from "@/lib/motion-choice";
+import { prefersLessMotion, watchMotion } from "@/lib/device";
 
-/** Follows the system setting and the pause button. */
+/** Follows the system's reduced-motion setting, also when it changes while the page is open. */
 export function useReducedMotion() {
   return useSyncExternalStore(watchMotion, prefersLessMotion, () => false);
 }

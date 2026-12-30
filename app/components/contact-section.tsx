@@ -1,12 +1,13 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { Check, LoaderCircle } from "lucide-react";
 import { Headline } from "@/components/motion";
 import { contact } from "@/content/profile";
 import ProfileLinks from "./profile-links";
 
 const field =
-  "mt-2 w-full rounded-lg border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-foreground/40";
+  "mt-2 w-full rounded-lg border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-foreground/40 focus:border-foreground/60";
 
 export default function ContactSection() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -39,7 +40,7 @@ export default function ContactSection() {
         id="contact-title"
         className="contact-title"
       >
-        Hiring? Let&apos;s talk.
+        {"Hiring? Let’s\u00a0talk."}
       </Headline>
       <div className="mt-8 grid gap-x-20 gap-y-14 lg:mt-14 lg:grid-cols-2">
         <div>
@@ -61,7 +62,7 @@ export default function ContactSection() {
           <ProfileLinks className="mt-4" />
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-6">
+        <form onSubmit={onSubmit} onInput={() => status !== "sending" && setStatus("idle")} aria-busy={status === "sending"} className="space-y-6">
           <label className="block text-sm font-medium">
             Name
             <input name="name" type="text" required maxLength={100} autoComplete="name" className={`${field} h-12`} />
@@ -81,12 +82,18 @@ export default function ContactSection() {
             </label>
           </div>
           <button type="submit" disabled={status === "sending"} className="button-primary min-w-[10rem] justify-center disabled:opacity-60">
+            {status === "sending" && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {status === "sending" ? "Sending" : "Send message"}
           </button>
           <p role="status" className="min-h-6 text-sm">
-            {status === "sent" && "Message sent. I will reply by email."}
+            {status === "sent" && (
+              <span className="reply inline-flex items-center gap-2">
+                <Check className="h-4 w-4 text-signal" aria-hidden="true" />
+                Message sent. I will reply by email.
+              </span>
+            )}
             {status === "error" && (
-              <span className="text-destructive">
+              <span className="reply inline-block text-destructive">
                 The message did not send. Please email me at {contact.email} instead.
               </span>
             )}

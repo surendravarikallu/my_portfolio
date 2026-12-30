@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { prefersLessMotion } from "@/lib/motion-choice";
-import { checkGraphics, isLowPower } from "@/lib/device";
+import { checkGraphics, isLowPower, prefersLessMotion } from "@/lib/device";
 import type { World } from "./create-world";
 import { shotsFor } from "./places";
 import { StillPortrait } from "./StillPortrait";
@@ -43,7 +42,6 @@ export function WorldCanvas() {
         const response = await fetch(PORTRAIT);
         if (!response.ok) return;
         const data = await response.arrayBuffer();
-        await document.fonts.ready;
         if (!stopped) setPortrait(new Uint16Array(data));
       } catch {
         // The page is complete without the visual.

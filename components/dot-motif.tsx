@@ -20,7 +20,7 @@ const fields: Record<string, Field> = {
   "Bug Bounty": (x, y, t) => {
     const sweep = ((t * 0.35) % 1) * 2.6 - 1.3;
     const spot = near(Math.hypot(x - 0.3, y + 0.08), 0.13);
-    return Math.max(near(x - sweep, 0.07), spot * (sweep > 0.3 ? 1 : 0.25), x < sweep ? 0.14 : 0);
+    return Math.max(near(x - sweep, 0.07), spot * (sweep > 0.3 ? 1 : 0.5), x < sweep ? 0.14 : 0);
   },
   // Blocks join a chain.
   "Algo Assistant": (x, y, t) => {
