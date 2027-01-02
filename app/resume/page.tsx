@@ -93,23 +93,25 @@ export default function ResumePage() {
   return (
     <>
       <Navbar />
-      <main id="main-content" className="mx-auto max-w-5xl px-5 pb-20 pt-24 sm:px-8 lg:pt-28">
+      <main id="main-content" className="mx-auto max-w-4xl px-5 pb-20 pt-24 sm:px-8 lg:pt-28">
         <BackLink href="/">Back to home</BackLink>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
           <h1 className="section-title">Resume</h1>
-          <a href="/resume.pdf?v=2026-12-26" download="Surendra-Varikallu-Resume.pdf" className="button-primary">
-            Download PDF
-            <Download className="h-4 w-4" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <a href="/resume.pdf?v=2026-12-26" target="_blank" rel="noopener noreferrer" className="text-link">
+              Open PDF
+            </a>
+            <a href="/resume.pdf?v=2026-12-26" download="Surendra-Varikallu-Resume.pdf" className="button-primary">
+              Download PDF
+              <Download className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
-        <object
-          data="/resume.pdf?v=2026-12-26#view=FitH"
-          type="application/pdf"
-          aria-label="Resume of Surendra Varikallu"
-          className="mt-10 hidden h-[85vh] w-full rounded-xl border border-border bg-card md:block"
-        >
-          <p className="p-8 text-muted-foreground">This browser cannot show PDFs. Use the download button above.</p>
-        </object>
+        <iframe
+          src="/resume.pdf?v=2026-12-26#toolbar=0&navpanes=0"
+          title="Resume of Surendra Varikallu"
+          className="mt-10 hidden aspect-[210/297] w-full rounded-xl border border-border bg-white md:block"
+        />
         <PhoneResume />
       </main>
       <Footer />

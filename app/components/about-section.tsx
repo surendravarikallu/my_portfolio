@@ -13,7 +13,7 @@ export default function AboutSection() {
             fill
             quality={90}
             sizes="(max-width: 500px) 92vw, 448px"
-            className="object-cover object-top"
+            className="object-cover object-[50%_14%]"
           />
         </div>
 

@@ -466,8 +466,9 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
 
   const draw = (dt: number) => {
     if (!stops.length) return;
+    const snap = Boolean(qualities[level].still);
     const goal = travel(window.scrollY, stops);
-    const jump = progress < 0 || Math.abs(goal - progress) > 2.5;
+    const jump = snap || progress < 0 || Math.abs(goal - progress) > 2.5;
     const before = progress;
     progress = jump ? goal : progress + (goal - progress) * (1 - Math.exp(-dt * 7));
     speed += ((jump || !dt ? 0 : (progress - before) / dt) - speed) * (1 - Math.exp(-dt * 6));
@@ -483,7 +484,11 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
     // Speech comes in phrases, with short pauses.
     voice.value = Math.max(0, Math.sin(time * 1.1) * 0.6 + Math.sin(time * 2.7) * 0.4 + 0.25) * 0.8;
     const intro = dotUniforms.uIntro;
-    if (scattering) {
+    if (snap) {
+      scattering = false;
+      gathering = 1;
+      intro.value = 1;
+    } else if (scattering) {
       intro.value = Math.max(intro.value - dt * 2.4, 0);
       scattering = intro.value > 0;
       gathering = 0;
@@ -504,7 +509,10 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
     if (hall === "ready") {
       // The first few pictures of the hall take longest, so they are drawn while it is still covered.
       warm++;
-      if (warm > 4) {
+      if (snap) {
+        veil.value = 0;
+        wake = Math.max(wake, 1);
+      } else if (warm > 4) {
         veil.value = Math.max(veil.value - dt / (window.scrollY > 40 ? 0.5 : 0.8), 0);
         wake += dt;
       }
@@ -675,15 +683,18 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
     const next = Math.min(level + 1, qualities.length - 1);
     // A steady 30 frames a second, as in battery saver, keeps a light animation.
     if (next === level || (qualities[next].still && average < 45)) return;
-    if (qualities[next].still) return onLost();
     level = next;
     layout();
+    // Stay mounted in scroll-only mode rather than calling onLost(), which would hide the sun/waves and sound toggle.
+    if (qualities[level].still && shown && started) draw(0);
   });
 
   let frame = 0;
+  let scrollFrame = 0;
   let last = 0;
   let started = false;
   const loop = (now: number) => {
+    if (qualities[level].still) return;
     frame = requestAnimationFrame(loop);
     if (!shown || !started) return;
     // Loading is not a sign of a slow device, so the check starts once the hall is there.
@@ -694,6 +705,11 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     draw(dt);
+  };
+  const onScroll = () => {
+    if (!qualities[level].still || !shown || !started) return;
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => draw(0));
   };
 
   const onMove = (event: PointerEvent) => pointer.set((event.clientX / width) * 2 - 1, 1 - (event.clientY / height) * 2);
@@ -725,6 +741,7 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
   window.addEventListener("deviceorientation", onTilt, options);
   window.addEventListener("pointerup", onEnd, options);
   window.addEventListener("pointercancel", onEnd, options);
+  window.addEventListener("scroll", onScroll, options);
   canvas.addEventListener("webglcontextlost", onLost, { once: true, signal: listeners.signal });
 
   renderer
@@ -767,6 +784,7 @@ export function createWorld({ canvas, shade, words, portrait, startLevel, onLost
       live.replay = null;
       Object.assign(live, { rush: 0, burst: 0, voice: 0, sun: 0 });
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(scrollFrame);
       observer.disconnect();
       listeners.abort();
       scene.traverse((item) => {

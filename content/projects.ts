@@ -102,7 +102,7 @@ export const caseStudies: CaseStudy[] = [
       "An online exam and coding-contest platform with live leaderboards, sandboxed code execution and proctoring.",
     cover: { src: "/covers/skillnox.webp", alt: "Skillnox landing page: evaluate your skills with Skillnox" },
     phone: { src: "/covers/skillnox-phone.webp", alt: "Skillnox on a phone" },
-    highlight: { value: "0", label: "failed of 146,045 requests in a load test" },
+    highlight: { value: "0", label: "failed of 146,045 web/cache/DB requests (k6)" },
     url: "https://skillnox.kitaghire.in",
     since: "Since September 2025",
     stack: ["React", "Node.js", "Socket.IO", "PostgreSQL", "Redis", "Docker"],
@@ -189,6 +189,7 @@ export const caseStudies: CaseStudy[] = [
       "Student and alumni records with bulk import and export",
       "Training attendance, tests and results",
       "Excel, PDF and Word reports generated from live data",
+      "A preparation library with past CRT, aptitude and reasoning materials",
       "A section for the college’s National Service Scheme unit, including a blood donor register",
     ],
     path: [

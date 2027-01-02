@@ -12,15 +12,15 @@ export const mainCredentials: Credential[] = [
     "title": "AWS Certified AI Practitioner",
     "issuer": "Amazon Web Services (AWS)",
     "year": "2026",
-    "href": "https://www.linkedin.com/posts/surendravarikallu_aws-artificialintelligence-generativeai-share-7520490773629419520-RNBx/",
-    "source": "LinkedIn"
+    "href": "https://www.credly.com/badges/0162f2ff-2ee2-40b9-9acb-e60431dae869/public_url",
+    "source": "Credly"
   },
   {
     "title": "SAP Certified, Back-End Developer, ABAP Cloud",
     "issuer": "SAP",
     "year": "2026",
-    "href": "https://www.linkedin.com/posts/surendravarikallu_sap-abapcloud-backenddevelopment-share-7520490464433762304-4uaa/",
-    "source": "LinkedIn"
+    "href": "https://www.credly.com/badges/b5c9086f-995b-4bc5-ad48-098e820397dc/public_url",
+    "source": "Credly"
   },
   {
     "title": "ServiceNow Certified System Administrator (CSA)",
